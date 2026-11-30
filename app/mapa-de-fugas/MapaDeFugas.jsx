@@ -123,7 +123,7 @@ const J = {
 const CASES = [
   { tag: 'Fuga en ¿Te ven?', num: '5.4×', lbl: 'más oportunidades de venta', txt: 'Storange tocó techo con Google Ads. Movimos la demanda a Meta + WhatsApp: +62% de clientes nuevos desde el segundo mes.', per: '8 meses · 2025–2026', logo: { src: '/mapa-de-fugas/logo-storange.png', width: 1000, height: 148, alt: 'Storange' } },
   { tag: 'Fuga en ¿Te contactan?', num: '−61.8%', lbl: 'de costo por lead', txt: 'ROVCAL venía de una agencia sin métricas. Ordenamos landings, formularios y trazabilidad: 13 propiedades vendidas.', per: '15 meses · 2025–2026', logo: { src: '/mapa-de-fugas/logo-rovcal.webp', width: 337, height: 116, alt: 'ROVCAL', navy: true } },
-  { tag: 'Fuga en ¿Llegan a la cita?', num: '−51.5%', lbl: 'de costo por asistente', txt: 'Colegio Bertolt Brecht no sabía qué pasaba con cada lead en sus 3 sedes. Con CRM y confirmación automática, +80% de asistentes.', per: '3 meses · 2025', logo: { src: '/mapa-de-fugas/logo-bertolt-brecht.png', width: 140, height: 46, alt: 'Colegio Bertolt Brecht' } },
+  { tag: 'Fuga en ¿Llegan a la cita?', num: '−51.5%', lbl: 'de costo por asistente', txt: 'Colegio Bertolt Brecht no sabía qué pasaba con cada lead en sus 3 sedes. Con CRM y confirmación automática, +80% de asistentes.', per: '3 meses · 2025', logo: { src: '/mapa-de-fugas/logo-bertolt-brecht.png', width: 140, height: 46, alt: 'Colegio Bertolt Brecht', large: true } },
   { tag: 'Fuga en ¿La reunión avanza?', num: '+139%', lbl: 'en ventas generadas', txt: 'SAM Taller venía de dos agencias. No era generar leads: era cerrarlos. El ROAS pasó de 4.98× a 9.48×.', per: 'Q1 · 2026', logo: { src: '/mapa-de-fugas/logo-sam.svg', width: 500, height: 500, alt: 'SAM Taller' } },
 ]
 
@@ -600,7 +600,7 @@ export default function MapaDeFugas() {
                           alt={c.logo.alt}
                           width={c.logo.width}
                           height={c.logo.height}
-                          className={`cs-logo-img${c.logo.navy ? ' cs-logo-navy' : ''}`}
+                          className={`cs-logo-img${c.logo.navy ? ' cs-logo-navy' : ''}${c.logo.large ? ' cs-logo-lg' : ''}`}
                         />
                       ) : (
                         <span className="cs-wordmark">{c.wordmark}</span>

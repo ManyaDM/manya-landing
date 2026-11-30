@@ -230,6 +230,9 @@ body:has(.mdf-v4) { background: #182345; }
 .mdf-v4 .cs-logo { display: flex; align-items: center; height: 40px; min-width: 0; }
 .mdf-v4 .cs-logo-img { width: auto; height: auto; max-width: 150px; max-height: 36px; object-fit: contain; }
 .mdf-v4 .cs-logo-navy { filter: url(#to-navy); }
+/* two-line wordmarks (Colegio Bertolt Brecht) need more height to stay legible */
+.mdf-v4 .cs-logo-img.cs-logo-lg { max-height: 46px; max-width: 180px; }
+.mdf-v4 .cs-logo:has(.cs-logo-lg) { height: 46px; }
 .mdf-v4 .cs-wordmark { font-weight: 800; font-size: 1rem; line-height: 1.1; color: var(--navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .mdf-v4 .cs-num { font-size: clamp(2.4rem, 4vw, 3rem); font-weight: 800; color: var(--rose); line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .mdf-v4 .cs-lbl { font-size: .95rem; font-weight: 700; margin: 8px 0 12px; color: var(--navy); }
