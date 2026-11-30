@@ -21,12 +21,12 @@ const VALID = {
 test('keeps optional RUC, leaks and recorrido when the landing sends them', () => {
   const out = validateLead({
     ...VALID,
-    ruc: '20-123456789',
+    ruc: '20-123456786',
     fugas: ['atraer', 'cerrar'],
     recorrido: 'Landing → WhatsApp → CRM',
   })
   assert.equal(out.ok, true)
-  assert.equal(out.lead.ruc, '20123456789')
+  assert.equal(out.lead.ruc, '20123456786')
   assert.deepEqual(out.lead.fugas, ['Atraer', 'Cerrar'])
   assert.equal(out.lead.recorrido, 'Landing → WhatsApp → CRM')
 })

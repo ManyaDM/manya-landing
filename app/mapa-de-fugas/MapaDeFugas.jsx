@@ -23,6 +23,18 @@ function newId() {
   return h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20)
 }
 
+/** SUNAT RUC level 1 (prefix 10/15/17/20 + module 11 check digit); mirrors lib/agenda/validation.js. */
+function rucOk(v) {
+  const r = String(v).replace(/\D/g, '')
+  if (!/^(10|15|17|20)\d{9}$/.test(r)) return false
+  const w = [5, 4, 3, 2, 7, 6, 5, 4, 3, 2]
+  const s = w.reduce((a, x, i) => a + x * Number(r[i]), 0)
+  let d = 11 - (s % 11)
+  if (d === 10) d = 0
+  else if (d === 11) d = 1
+  return d === Number(r[10])
+}
+
 const JOURNEY_LABELS = { reunion: 'En reunión', chat: 'Por chat', tienda: 'Tienda online' }
 
 const J = {
@@ -255,7 +267,7 @@ export default function MapaDeFugas() {
     const e = {}
     if (!form.nombre.trim()) e.nombre = 'Escribe tu nombre'
     if (!form.empresa.trim()) e.empresa = 'Escribe el nombre de tu empresa'
-    if (!/^\d{11}$/.test(form.ruc.replace(/\D/g, ''))) e.ruc = 'Revisa tu RUC: debe tener 11 dígitos'
+    if (!rucOk(form.ruc)) e.ruc = 'Revisa tu RUC: debe tener 11 dígitos y ser válido'
     if (form.telefono.replace(/\D/g, '').length < 6) e.telefono = 'Escribe tu número de WhatsApp'
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.correo.trim())) e.correo = 'Escribe un correo válido'
     if (!form.inversion) e.inversion = 'Elige un rango de inversión'
@@ -484,7 +496,7 @@ export default function MapaDeFugas() {
                     </div>
                     <div className={`fld${errors.ruc ? ' bad' : ''}`} data-field="ruc">
                       <label htmlFor="ruc">RUC</label>
-                      <input id="ruc" name="ruc" inputMode="numeric" maxLength={11} placeholder="20123456789" value={form.ruc} onChange={(e) => setField('ruc', e.target.value)} />
+                      <input id="ruc" name="ruc" inputMode="numeric" maxLength={11} placeholder="20123456789" value={form.ruc} onChange={(e) => setField('ruc', e.target.value)} onBlur={() => { const v = form.ruc.replace(/\D/g, ''); if (v && !rucOk(v)) setErrors((prev) => ({ ...prev, ruc: 'Revisa tu RUC: debe tener 11 dígitos y ser válido' })) }} />
                       {errors.ruc && <p className="msg">{errors.ruc}</p>}
                     </div>
                   </div>
