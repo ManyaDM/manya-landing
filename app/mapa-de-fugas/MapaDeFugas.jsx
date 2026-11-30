@@ -468,7 +468,8 @@ export default function MapaDeFugas() {
   }, [])
 
   const selectedDay = days.find((d) => d.date === selectedDate)
-  const shownDays = days.slice(0, 5)
+  // All days with availability (every active person, merged); the day rail scrolls with arrows.
+  const shownDays = days
 
   return (
     <div className={`mdf-v4 ${dmMono.variable}`}>
