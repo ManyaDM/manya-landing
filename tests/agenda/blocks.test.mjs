@@ -14,6 +14,7 @@ test('title matcher accepts Spanish and English variants, any case, with or with
   for (const t of [
     '30 minutos con Maddy', '30 min con Patti', '30 min with Maddy', '30 minutes with Patti',
     '30min', '30 MIN', '30 Minutos', '30 mins', '30 minuto', 'Reunión de 30 minutos', 'Café · 30 mínutos',
+    'Disponible Comercial', 'disponible comercial', 'DISPONIBLE  COMERCIAL',
   ]) assert.equal(isAvailabilityTitle(t), true, t)
 })
 
@@ -21,6 +22,7 @@ test('title matcher rejects lookalikes', () => {
   for (const t of [
     'Reunión 1:30', '1:30 min', '300 min', '130 minutos', '2.30 min', '30 minas', '45 min con Maddy',
     'Almuerzo', '', null, undefined, 'min 30',
+    'No disponible', 'Disponible', 'Comercial', 'Disponible-Comercial',
   ]) assert.equal(isAvailabilityTitle(t), false, String(t))
 })
 

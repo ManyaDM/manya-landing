@@ -32,6 +32,12 @@ test('a client whose name looks like an availability block cannot be re-read as 
   assert.match(title, /30-min/) // the token was disarmed, not dropped
 })
 
+test('a client named like "Disponible Comercial" cannot be re-read as availability', () => {
+  const title = bookingEventTitle({ nombre: 'Disponible Comercial SAC', empresa: '' }, 'presencial')
+  assert.equal(isAvailabilityTitle(title), false)
+  assert.match(title, /Disponible-Comercial/)
+})
+
 test('caps the title without dropping the modality', () => {
   const title = bookingEventTitle({ nombre: 'A'.repeat(300), empresa: 'B'.repeat(300) }, 'presencial')
   assert.ok(title.length <= BOOKING_TITLE_MAX, title.length + ' chars')
