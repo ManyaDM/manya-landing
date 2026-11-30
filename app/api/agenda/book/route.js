@@ -3,7 +3,7 @@ import { json, readJson } from '@/lib/agenda/http'
 import { clientIp, createRateLimiter } from '@/lib/agenda/ratelimit'
 import { AgendaError, bookSlot } from '@/lib/agenda/service'
 import { DISPLAY_TZ, spokenDate, spokenTime, toZonedIso } from '@/lib/agenda/slots'
-import { cleanClickIds, cleanPageUrl, cleanUtms, leadLabels, qualify, validateLead } from '@/lib/agenda/validation'
+import { OFFICE_ADDRESS, cleanClickIds, cleanPageUrl, cleanUtms, leadLabels, qualify, validateLead, validateModality } from '@/lib/agenda/validation'
 import { sendToMake } from '@/lib/agenda/webhook'
 import { eventIds, hashedUserData } from '@/lib/tracking'
 
@@ -14,8 +14,8 @@ const limiter = createRateLimiter({ windowMs: 10 * 60_000, max: 5 })
 
 /**
  * POST /api/agenda/book
- * body: { start: ISO, lead: {...form fields}, utms: {...}, page_url, honeypot }
- * → { ok, start, end, minutes, meet_link } (minutes = the assigned person's meeting length)
+ * body: { start: ISO, lead: {...form fields}, modality: 'presencial'|'virtual' (default 'virtual'), utms: {...}, page_url, honeypot }
+ * → { ok, start, end, minutes, meet_link, modality } (minutes = the assigned person's meeting length; meet_link '' in person)
  */
 export async function POST(request) {
   if (!bookingConfigured()) return json({ error: 'not_configured' }, 503)
@@ -25,7 +25,7 @@ export async function POST(request) {
   const body = await readJson(request)
   if (!body) return json({ error: 'invalid_body' }, 400)
   // Bots that fill the hidden field get a plausible success and nothing is booked.
-  if (body.honeypot) return json({ ok: true, start: body.start || null, end: null, minutes: null, meet_link: '' })
+  if (body.honeypot) return json({ ok: true, start: body.start || null, end: null, minutes: null, meet_link: '', modality: validateModality(body.modality).modality || 'virtual' })
 
   const startMs = typeof body.start === 'string' ? Date.parse(body.start) : NaN
   if (!Number.isFinite(startMs) || startMs % 60000 !== 0) return json({ error: 'invalid_start' }, 400)
@@ -33,13 +33,15 @@ export async function POST(request) {
   if (!v.ok) return json({ error: 'invalid_lead', fields: v.errors }, 400)
   const fit = qualify(v.lead)
   if (fit.level === 'no_apto') return json({ error: 'not_eligible' }, 403)
+  const mod = validateModality(body.modality)
+  if (!mod.ok) return json({ error: 'invalid_modality' }, 400)
   const utms = cleanUtms(body.utms)
   const clickIds = cleanClickIds(body.click_ids)
   const pageUrl = cleanPageUrl(body.page_url) || cleanPageUrl(request.headers.get('referer'))
 
   let result
   try {
-    result = await bookSlot({ startMs, lead: v.lead, fit, utms, clickIds, pageUrl })
+    result = await bookSlot({ startMs, lead: v.lead, fit, utms, clickIds, pageUrl, modality: mod.modality })
   } catch (e) {
     if (e instanceof AgendaError) return json({ error: e.code }, e.status)
     console.error('[agenda] booking failed', e.message)
@@ -70,6 +72,8 @@ export async function POST(request) {
       staff_name: result.staff.name,
       staff_email: result.staff.email,
       meet_link: result.meetLink,
+      modality: result.modality, // 'presencial' | 'virtual'
+      location: result.modality === 'presencial' ? OFFICE_ADDRESS : '',
       event_id: result.eventId,
     },
     utms,
@@ -80,5 +84,5 @@ export async function POST(request) {
     created_at: toZonedIso(Date.now()), // hora de Lima (-05:00)
   })
 
-  return json({ ok: true, start, end, minutes: result.minutes, meet_link: result.meetLink })
+  return json({ ok: true, start, end, minutes: result.minutes, meet_link: result.meetLink, modality: result.modality })
 }
