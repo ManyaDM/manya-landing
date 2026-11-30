@@ -506,7 +506,7 @@ export default function MapaDeFugas() {
                   }}
                 >Ver el embudo →</a>
               </div>
-              <ul className="trust" aria-label="Credenciales de Manya">
+              <ul className="trust hide-sm" aria-label="Credenciales de Manya">
                 <li><b>+16</b><span>años</span></li>
                 <li className="hide-sm"><b>Kommo</b><span>partner certificado</span></li>
               </ul>
