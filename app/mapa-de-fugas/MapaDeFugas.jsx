@@ -377,13 +377,21 @@ export default function MapaDeFugas() {
       <div id="inicio">
         <section className="hero">
           <div className="v4-wrap">
-            <div>
-              <span className="chip"><i />Mapa de Fugas</span>
-              <h1>Inviertes en marketing.<br /><span className="mark">Esperabas más ventas.</span></h1>
+            <div className="hero-copy">
+              <span className="chip">Prediagnóstico gratis · 30 min</span>
+              <h1>
+                <span className="ln">Inviertes en marketing.</span>
+                <span className="line2"><span className="hot">Esperabas más</span> <mark className="hl">ventas.</mark></span>
+              </h1>
               <p className="sub">En 30 minutos revisamos cómo te encuentran tus clientes, dónde se frenan y qué conviene comprobar primero.</p>
-              <div className="hero-cta">
+              <div className="hero-ctas">
                 <button className="v4-btn v4-btn-pri" data-cta="hero" data-open-book onClick={() => openBook('hero')}>Agendar prediagnóstico gratis</button>
+                <a className="text-link" href="#embudo">Ver el embudo →</a>
               </div>
+              <ul className="trust" aria-label="Credenciales de Manya">
+                <li><b>+16</b><span>años</span></li>
+                <li><b>Kommo</b><span>partner certificado</span></li>
+              </ul>
             </div>
 
             <div className="fn-wrap" id="embudo">
