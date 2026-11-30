@@ -1,7 +1,8 @@
 'use client'
 import { useEffect, useRef } from 'react'
 import { Poppins, DM_Mono, Caveat } from 'next/font/google'
-import { captureUtms, readAttribution } from '@/lib/utm'
+import { captureClickIds, captureUtms } from '@/lib/utm'
+import { eventIds, hashedUserData } from '@/lib/tracking'
 import { addMonths, compareMonths, monthGrid, monthOf, todayIn } from '@/lib/agenda/calendar'
 import './mapa-de-fugas.css'
 
@@ -16,14 +17,14 @@ const poppins = Poppins({
 const dmMono = DM_Mono({ subsets: ['latin'], weight: ['400', '500'], display: 'swap', variable: '--mdf-dmmono' })
 const caveat = Caveat({ subsets: ['latin'], weight: ['700'], display: 'swap', variable: '--mdf-caveat' })
 
-/* Configuración. La agenda y el envío a Make viven en el servidor (/api/agenda/*): el navegador no conoce esas URLs. */
+/* ConfiguraciÃ³n. La agenda y el envÃ­o a Make viven en el servidor (/api/agenda/*): el navegador no conoce esas URLs. */
 const MANYA_CONFIG = {
   whatsappPhone: '51997510692',
 }
 const DEV_SKIP_VALIDATION = false // true = "Continuar" avanza sin completar campos (solo para pruebas locales)
 const AGENDA_TZ = 'America/Lima'
 
-/* Analítica: dataLayer (GTM lo carga el layout); los eventos de esta landing llevan el prefijo mdf_ */
+/* AnalÃ­tica: dataLayer (GTM lo carga el layout); los eventos de esta landing llevan el prefijo mdf_ */
 const trackEvent = (event, data = {}) => {
   window.dataLayer = window.dataLayer || []
   window.dataLayer.push(Object.assign({ event: 'mdf_' + event }, data))
@@ -39,9 +40,6 @@ const NOSCRIPT_CSS =
 
 export default function MapaDeFugas() {
   const rootRef = useRef(null)
-
-  // Capture UTMs and ad click ids on mount: the page keeps its own attribution even if the site header is absent.
-  useEffect(() => { captureUtms() }, [])
 
   useEffect(() => {
     const root = rootRef.current
@@ -88,14 +86,14 @@ export default function MapaDeFugas() {
       if (a) trackEvent('cta_click', { location: a.dataset.cta || 'sin-etiqueta' })
     })
 
-    /* ---------- pestañas de las cinco fugas ---------- */
+    /* ---------- pestaÃ±as de las cinco fugas ---------- */
     ;(() => {
       const tabs = $$('.fugas-tabs [role="tab"]')
       const panels = $$('.fuga-panel')
       if (!tabs.length || !panels.length) return
       const flow = $$('[data-flow-step]')
       const flowLoss = $('[data-flow-loss]')
-      const LOSS = ['start', '−36', '−59', '−72', '−88']
+      const LOSS = ['start', 'âˆ’36', 'âˆ’59', 'âˆ’72', 'âˆ’88']
       let active = 0
 
       // contador de la derecha: baja de etapa en etapa
@@ -117,9 +115,9 @@ export default function MapaDeFugas() {
         cRaf = raf(tick)
       }
 
-      // Pestañas en todos los anchos: un panel visible a la vez (sin JS, los paneles se apilan).
+      // PestaÃ±as en todos los anchos: un panel visible a la vez (sin JS, los paneles se apilan).
       const tabList = tabs[0].parentElement
-      // pista de "hay más pestañas": fundido a la derecha mientras quede contenido por desplazar
+      // pista de "hay mÃ¡s pestaÃ±as": fundido a la derecha mientras quede contenido por desplazar
       const markMore = () => { tabList.dataset.more = String(tabList.scrollLeft + tabList.clientWidth < tabList.scrollWidth - 4) }
       on(tabList, 'scroll', markMore, { passive: true })
       on(window, 'resize', markMore)
@@ -131,7 +129,7 @@ export default function MapaDeFugas() {
           t.setAttribute('aria-selected', String(isOn))
           t.tabIndex = isOn ? 0 : -1
         })
-        // en móvil la fila de pestañas se desplaza sola (sólo en horizontal) para mostrar la activa
+        // en mÃ³vil la fila de pestaÃ±as se desplaza sola (sÃ³lo en horizontal) para mostrar la activa
         if (tabList.scrollWidth > tabList.clientWidth) {
           const t = tabs[active]
           tabList.scrollTo({ left: t.offsetLeft - (tabList.clientWidth - t.offsetWidth) / 2, behavior: still ? 'auto' : 'smooth' })
@@ -172,8 +170,8 @@ export default function MapaDeFugas() {
           tabs[n].focus()
         })
       })
-      // Avance automático: sólo con movimiento permitido. Se detiene con hover/foco
-      // y queda detenido para siempre en cuanto alguien elige una pestaña.
+      // Avance automÃ¡tico: sÃ³lo con movimiento permitido. Se detiene con hover/foco
+      // y queda detenido para siempre en cuanto alguien elige una pestaÃ±a.
       ;(() => {
         const shell = $('.fugas-shell')
         const top = $('.fugas-top')
@@ -185,7 +183,7 @@ export default function MapaDeFugas() {
           cleanups.push(() => i.remove())
           return i
         })
-        // Sin botón: avanza solo hasta que alguien elige una pestaña; desde ahí se queda quieto.
+        // Sin botÃ³n: avanza solo hasta que alguien elige una pestaÃ±a; desde ahÃ­ se queda quieto.
         const setPaused = (v) => { paused = v; if (v) bars.forEach((b) => b.style.setProperty('--p', 0)) }
         on(shell, 'pointerenter', (e) => { if (e.pointerType === 'mouse') hover = true })
         on(shell, 'pointerleave', () => { hover = false })
@@ -242,7 +240,7 @@ export default function MapaDeFugas() {
       if (!leads || !close || !ticket || !big) return
       const fmt = (n) => 'S/ ' + Math.round(n).toLocaleString('en-US')
       let shown = 12000, anim = 0, timer = 0, first = true, target = 12000
-      // primera vez que la cifra entra en pantalla: cuenta desde 0; luego, actualización en vivo normal
+      // primera vez que la cifra entra en pantalla: cuenta desde 0; luego, actualizaciÃ³n en vivo normal
       let revealed = reduceMotion || !('IntersectionObserver' in window)
 
       function sync(s) {
@@ -296,7 +294,7 @@ export default function MapaDeFugas() {
       }
     })()
 
-    /* ---------- validación accesible + formulario por pasos ---------- */
+    /* ---------- validaciÃ³n accesible + formulario por pasos ---------- */
     ;(() => {
       const form = byId('leadForm')
       if (!form) return
@@ -331,15 +329,15 @@ export default function MapaDeFugas() {
       on(root, 'invalid', (e) => { touched.add(e.target); syncAria(e.target) }, true)
 
       const LABELS = {
-        1: ['Paso 1 de 4 · Encaje', '25%'],
-        2: ['Paso 2 de 4 · Tus datos', '50%'],
-        3: ['Paso 3 de 4 · Tu negocio', '75%'],
-        4: ['Paso 4 de 4 · Tu horario', '100%'],
+        1: ['Paso 1 de 4 Â· Encaje', '25%'],
+        2: ['Paso 2 de 4 Â· Tus datos', '50%'],
+        3: ['Paso 3 de 4 Â· Tu negocio', '75%'],
+        4: ['Paso 4 de 4 Â· Tu horario', '100%'],
         0: ['Resultado de tu solicitud', '100%'],
       }
 
       function show(view) {
-        trackEvent('step_view', { step: typeof view === 'number' ? view : (view === 'agenda' ? 4 : 0) })
+        trackEvent('form_step', { step: typeof view === 'number' ? view : (view === 'agenda' ? 4 : 0) })
         Object.values(steps).forEach((s) => s.classList.add('hidden'))
         step4.classList.add('hidden')
         stepNoFit.classList.add('hidden')
@@ -357,8 +355,8 @@ export default function MapaDeFugas() {
       }
       function setHead(n) { stepLabel.textContent = LABELS[n][0]; bar.style.width = LABELS[n][1] }
 
-      // El paso 1 se ve al cargar (no pasa por show()), así que se registra acá.
-      trackEvent('step_view', { step: 1 })
+      // El paso 1 se ve al cargar (no pasa por show()), asÃ­ que se registra acÃ¡.
+      trackEvent('form_step', { step: 1 })
 
       $$('.chip-btn').forEach((chip) => {
         on(chip, 'click', () => {
@@ -375,14 +373,14 @@ export default function MapaDeFugas() {
       /* cada campo acepta solo los caracteres que le corresponden */
       /* WhatsApp internacional: +51 por defecto; el selector ajusta largo esperado, formato y mensajes */
       const PHONE_RULES = {
-        51: { len: 9, start: '9', ph: '9XX XXX XXX', hint: 'Tu número de 9 dígitos, sin el +51.' },
-        52: { len: 10, ph: 'XX XXXX XXXX', hint: 'Tu número de 10 dígitos, sin el +52.' },
-        56: { len: 9, ph: 'X XXXX XXXX', hint: 'Tu número de 9 dígitos, sin el +56.' },
-        57: { len: 10, ph: 'XXX XXX XXXX', hint: 'Tu número de 10 dígitos, sin el +57.' },
-        54: { len: 10, ph: 'XX XXXX XXXX', hint: 'Tu número de 10 dígitos, sin el +54.' },
-        593: { len: 9, ph: 'X XXXX XXXX', hint: 'Tu número de 9 dígitos, sin el +593.' },
-        34: { len: 9, ph: 'XXX XXX XXX', hint: 'Tu número de 9 dígitos, sin el +34.' },
-        1: { len: 10, ph: 'XXX XXX XXXX', hint: 'Tu número de 10 dígitos, sin el +1.' },
+        51: { len: 9, start: '9', ph: '9XX XXX XXX', hint: 'Tu nÃºmero de 9 dÃ­gitos, sin el +51.' },
+        52: { len: 10, ph: 'XX XXXX XXXX', hint: 'Tu nÃºmero de 10 dÃ­gitos, sin el +52.' },
+        56: { len: 9, ph: 'X XXXX XXXX', hint: 'Tu nÃºmero de 9 dÃ­gitos, sin el +56.' },
+        57: { len: 10, ph: 'XXX XXX XXXX', hint: 'Tu nÃºmero de 10 dÃ­gitos, sin el +57.' },
+        54: { len: 10, ph: 'XX XXXX XXXX', hint: 'Tu nÃºmero de 10 dÃ­gitos, sin el +54.' },
+        593: { len: 9, ph: 'X XXXX XXXX', hint: 'Tu nÃºmero de 9 dÃ­gitos, sin el +593.' },
+        34: { len: 9, ph: 'XXX XXX XXX', hint: 'Tu nÃºmero de 9 dÃ­gitos, sin el +34.' },
+        1: { len: 10, ph: 'XXX XXX XXXX', hint: 'Tu nÃºmero de 10 dÃ­gitos, sin el +1.' },
       }
       const phoneDigits = (v, cc = '51') => {
         const r = PHONE_RULES[cc] || PHONE_RULES[51]
@@ -395,13 +393,13 @@ export default function MapaDeFugas() {
         const d = phoneDigits(v, cc)
         return d.length === r.len && (!r.start || d.startsWith(r.start))
       }
-      const phoneMask = (v, cc = '51') => { // 9 dígitos: 3-3-3 (9XX XXX XXX); 10 dígitos: 3-3-4
+      const phoneMask = (v, cc = '51') => { // 9 dÃ­gitos: 3-3-3 (9XX XXX XXX); 10 dÃ­gitos: 3-3-4
         const d = phoneDigits(v, cc)
         if (d.length === 10) return d.slice(0, 3) + ' ' + d.slice(3, 6) + ' ' + d.slice(6)
         return (d.match(/\d{1,3}/g) || []).join(' ')
       }
       const FIELD_RULES = {
-        nombre: { strip: /[^\p{L}\p{M}\s'’\-]/gu, check: (v) => (v.match(/\p{L}/gu) || []).length >= 2 },
+        nombre: { strip: /[^\p{L}\p{M}\s'â€™\-]/gu, check: (v) => (v.match(/\p{L}/gu) || []).length >= 2 },
         empresa: { strip: /[\u0000-\u001f<>]/g, check: (v) => /[\p{L}\p{N}]/u.test(v) && v.trim().length >= 2 },
         correo: { strip: /[\s\u0000-\u001f<>()[\],;:"\\]/g, check: (v) => /^[^@\s]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/.test(v) },
         telefono: { strip: /[^\d\s+]/g, fix: (v) => phoneMask(v, byId('pais').value), check: (v) => phoneOk(v, byId('pais').value) },
@@ -418,7 +416,7 @@ export default function MapaDeFugas() {
           if (r.fix) v = r.fix(v)
           if (el.maxLength > 0) v = v.slice(0, el.maxLength)
           v = v.replace(/\s{2,}/g, ' ').replace(/^\s+/, '')
-          if (v !== el.value) { const pos = el.selectionStart - (el.value.length - v.length); el.value = v; try { el.setSelectionRange(pos, pos) } catch (_) { /* tipo sin selección */ } }
+          if (v !== el.value) { const pos = el.selectionStart - (el.value.length - v.length); el.value = v; try { el.setSelectionRange(pos, pos) } catch (_) { /* tipo sin selecciÃ³n */ } }
           if (r.check) el.setCustomValidity(!v.trim() || r.check(v) ? '' : 'formato')
         }
         on(el, 'input', run); run()
@@ -429,7 +427,7 @@ export default function MapaDeFugas() {
         })
       })
 
-      /* el país cambia el largo esperado y el formato del número (se guarda en E.164 al enviar) */
+      /* el paÃ­s cambia el largo esperado y el formato del nÃºmero (se guarda en E.164 al enviar) */
       const paisSel = byId('pais'), telInput = byId('telefono')
       if (paisSel && telInput) {
         const syncPhone = () => {
@@ -438,8 +436,8 @@ export default function MapaDeFugas() {
           telInput.placeholder = r.ph
           byId('h-tel').textContent = r.hint
           byId('e-tel').textContent = cc === '51'
-            ? 'Escribe tu celular: 9 dígitos que empiezan con 9 (9XX XXX XXX).'
-            : 'Escribe tu número: ' + r.len + ' dígitos, sin el +' + cc + '.'
+            ? 'Escribe tu celular: 9 dÃ­gitos que empiezan con 9 (9XX XXX XXX).'
+            : 'Escribe tu nÃºmero: ' + r.len + ' dÃ­gitos, sin el +' + cc + '.'
           telInput.dispatchEvent(new Event('input'))
           syncAria(telInput)
         }
@@ -465,7 +463,7 @@ export default function MapaDeFugas() {
         return ok
       }
 
-      /* valida un paso; con DEV_SKIP_VALIDATION nunca bloquea (la validación real queda intacta) */
+      /* valida un paso; con DEV_SKIP_VALIDATION nunca bloquea (la validaciÃ³n real queda intacta) */
       function stepOk(n) {
         if (DEV_SKIP_VALIDATION) return true
         if (!validRequired(steps[n])) return false
@@ -473,18 +471,16 @@ export default function MapaDeFugas() {
         return true
       }
       $$('[data-next]').forEach((b) => on(b, 'click', () => goNext(Number(b.dataset.next) - 1)))
-      /* mismo camino para el botón y para Enter: el paso 1 siempre pasa por el filtro de encaje */
+      /* mismo camino para el botÃ³n y para Enter: el paso 1 siempre pasa por el filtro de encaje */
       function goNext(from) {
         if (!stepOk(from)) return
         if (from === 1) {
           const level = qualify({ pauta: byId('pauta').value, equipo: byId('equipo').value, urgencia: '' })
           if (level.level === 'no_apto') {
-            trackEvent('qualify_fail', { reason: level.reason })
             renderNoFit(level.reason, {})
             show('nofit')
             return
           }
-          trackEvent('qualify_pass', { level: level.level })
         }
         show(from + 1)
       }
@@ -492,15 +488,15 @@ export default function MapaDeFugas() {
 
       on(byId('modelo'), 'change', (e) => {
         byId('equipoLabel').textContent =
-          e.target.value === 'ecommerce' ? '¿Quién gestiona hoy la tienda y sus oportunidades?' : '¿Quién atiende hoy las oportunidades que llegan?'
+          e.target.value === 'ecommerce' ? 'Â¿QuiÃ©n gestiona hoy la tienda y sus oportunidades?' : 'Â¿QuiÃ©n atiende hoy las oportunidades que llegan?'
       })
 
       ;(() => { // encaje en vivo junto al formulario
         const box = $('.fit-live'); if (!box) return
         const MSG = {
-          pauta: { nada: ['no', 'Aún no inviertes en pauta.'], bajo: ['no', 'Menos de USD 500 al mes: poca evidencia que revisar.'], _: ['ok', 'Inviertes lo suficiente para tener evidencia.'] },
+          pauta: { nada: ['no', 'AÃºn no inviertes en pauta.'], bajo: ['no', 'Menos de USD 500 al mes: poca evidencia que revisar.'], _: ['ok', 'Inviertes lo suficiente para tener evidencia.'] },
           equipo: { nadie: ['no', 'Hoy nadie atiende de forma consistente.'], _: ['ok', 'Hay quien atiende las oportunidades.'] },
-          ticket: { lt100: ['warn', 'Ticket bajo: el Mapa rinde más donde una venta pesa.'], _: ['ok', 'El valor de una venta alcanza para el Mapa.'] },
+          ticket: { lt100: ['warn', 'Ticket bajo: el Mapa rinde mÃ¡s donde una venta pesa.'], _: ['ok', 'El valor de una venta alcanza para el Mapa.'] },
         }
         const base = {}
         box.querySelectorAll('[data-fit]').forEach((li) => { base[li.dataset.fit] = li.querySelector('em').textContent })
@@ -512,8 +508,8 @@ export default function MapaDeFugas() {
             const [state, msg] = v ? (MSG[k][v] || MSG[k]._) : ['wait', base[k]]
             li.dataset.state = state; li.querySelector('em').textContent = msg; st.push(state)
           })
-          const [vs, vt] = st.includes('no') ? ['no', 'Por ahora no encaja. Al final te decimos por qué y qué te falta.']
-            : st.includes('wait') ? ['wait', st.every((x) => x === 'wait') ? 'Aquí verás si el Mapa de Fugas encaja contigo.' : 'Vas bien. Completa las preguntas para ver el resultado.']
+          const [vs, vt] = st.includes('no') ? ['no', 'Por ahora no encaja. Al final te decimos por quÃ© y quÃ© te falta.']
+            : st.includes('wait') ? ['wait', st.every((x) => x === 'wait') ? 'AquÃ­ verÃ¡s si el Mapa de Fugas encaja contigo.' : 'Vas bien. Completa las preguntas para ver el resultado.']
               : st.includes('warn') ? ['warn', 'Encaja, con un punto que vemos en la llamada.']
                 : ['ok', 'Encaja. Al terminar eliges tu horario con Maddy.']
           verdict.dataset.state = vs; verdict.textContent = vt
@@ -528,8 +524,8 @@ export default function MapaDeFugas() {
         return { level: 'precalificado', reason: '' }
       }
       const NO_FIT_COPY = {
-        pauta: 'El diagnóstico analiza un recorrido comercial que ya está recibiendo inversión. Con la pauta que manejas hoy, no habría suficiente evidencia que revisar.',
-        equipo: 'El diagnóstico revisa cómo se atienden y se cierran las oportunidades. Si hoy nadie las atiende de forma consistente, el problema está antes del análisis.',
+        pauta: 'El diagnÃ³stico analiza un recorrido comercial que ya estÃ¡ recibiendo inversiÃ³n. Con la pauta que manejas hoy, no habrÃ­a suficiente evidencia que revisar.',
+        equipo: 'El diagnÃ³stico revisa cÃ³mo se atienden y se cierran las oportunidades. Si hoy nadie las atiende de forma consistente, el problema estÃ¡ antes del anÃ¡lisis.',
       }
       function waLink(text, msg) {
         const phone = MANYA_CONFIG.whatsappPhone.replace(/[^0-9]/g, '')
@@ -544,8 +540,8 @@ export default function MapaDeFugas() {
         alt.textContent = ''
         if (MANYA_CONFIG.whatsappPhone) {
           const who = lead.nombre ? 'Hola, soy ' + lead.nombre + (lead.empresa ? ' de ' + lead.empresa : '') + '. ' : 'Hola. '
-          alt.append('¿Crees que tu caso es distinto? ',
-            waLink('Cuéntanos por WhatsApp', who + 'Vi que el Mapa de Fugas no encaja con mi situación actual y quiero saber por dónde empezar.'), '.')
+          alt.append('Â¿Crees que tu caso es distinto? ',
+            waLink('CuÃ©ntanos por WhatsApp', who + 'Vi que el Mapa de Fugas no encaja con mi situaciÃ³n actual y quiero saber por dÃ³nde empezar.'), '.')
         }
       }
 
@@ -566,7 +562,7 @@ export default function MapaDeFugas() {
             return
           }
           optinBtn.disabled = true
-          optinMsg.textContent = 'Guardando…'
+          optinMsg.textContent = 'Guardandoâ€¦'
           optinMsg.dataset.state = ''
           try {
             const res = await fetch('/api/agenda/optin', {
@@ -576,20 +572,18 @@ export default function MapaDeFugas() {
                 email,
                 answers: { pauta: byId('pauta').value, equipo: byId('equipo').value, ticket: byId('ticket').value },
                 utms: captureUtms(),
-                attribution: readAttribution(),
+                click_ids: captureClickIds(),
                 page_url: location.href,
                 honeypot: byId('optinSitio').value,
               }),
             })
             const data = await res.json().catch(() => ({}))
             if (!res.ok || !data.ok) throw new Error(data.error || 'failed')
-            trackEvent('optin_submit', { ok: true })
             optinMsg.textContent = 'Listo. Te aviso en ' + email + ' cuando haya algo para tu etapa.'
             optinMsg.dataset.state = 'ok'
             optinForm.reset()
           } catch (_) {
-            trackEvent('optin_submit', { ok: false })
-            optinMsg.textContent = 'No pudimos guardar tu correo. Inténtalo otra vez en un momento.'
+            optinMsg.textContent = 'No pudimos guardar tu correo. IntÃ©ntalo otra vez en un momento.'
             optinMsg.dataset.state = 'err'
           } finally { optinBtn.disabled = false }
         })
@@ -615,7 +609,7 @@ export default function MapaDeFugas() {
       const fmtTime = new Intl.DateTimeFormat('es-PE', { timeZone: AGENDA_TZ, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
       const partsOf = (fmt, d) => Object.fromEntries(fmt.formatToParts(d).map((p) => [p.type, p.value.replace(/\.$/, '')]))
       const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1)
-      const dayDate = (ymd) => new Date(ymd + 'T12:00:00-05:00') // mediodía en Lima (sin horario de verano)
+      const dayDate = (ymd) => new Date(ymd + 'T12:00:00-05:00') // mediodÃ­a en Lima (sin horario de verano)
       const newId = () => {
         if (window.crypto?.randomUUID) return window.crypto.randomUUID()
         const b = window.crypto.getRandomValues(new Uint8Array(16)); b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128
@@ -623,14 +617,14 @@ export default function MapaDeFugas() {
         return h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20)
       }
       const leadId = newId() // une el lead y la reserva en Make
-      const agenda = { lead: null, utms: null, attribution: null, honeypot: '', days: [], day: -1, slot: null, view: 'calendar', month: null, booking: false, seq: 0, minutes: 20 }
-      const WEEKDAYS = [['Lu', 'lunes'], ['Ma', 'martes'], ['Mi', 'miércoles'], ['Ju', 'jueves'], ['Vi', 'viernes'], ['Sá', 'sábado'], ['Do', 'domingo']]
+      const agenda = { lead: null, utms: null, clickIds: null, level: '', userData: null, honeypot: '', days: [], day: -1, slot: null, view: 'calendar', month: null, booking: false, seq: 0, minutes: 20 }
+      const WEEKDAYS = [['Lu', 'lunes'], ['Ma', 'martes'], ['Mi', 'miÃ©rcoles'], ['Ju', 'jueves'], ['Vi', 'viernes'], ['SÃ¡', 'sÃ¡bado'], ['Do', 'domingo']]
       const fmtMonth = new Intl.DateTimeFormat('es-PE', { timeZone: 'UTC', month: 'long', year: 'numeric' })
       const monthLabel = (mo) => cap(fmtMonth.format(new Date(Date.UTC(mo.y, mo.m - 1, 15))).replace(/ de /, ' '))
       const longDay = (ymdStr) => { const p = partsOf(fmtLong, dayDate(ymdStr)); return cap(p.weekday) + ' ' + p.day + ' de ' + p.month }
       const shortDay = (ymdStr) => { const p = partsOf(fmtDay, dayDate(ymdStr)); return cap(p.weekday) + ' ' + p.day + ' ' + p.month }
       const slotTime = (s) => s.time || fmtTime.format(new Date(s.start))
-      /* Duración de un horario: la de la persona que lo recibiría (puede diferir de la general). */
+      /* DuraciÃ³n de un horario: la de la persona que lo recibirÃ­a (puede diferir de la general). */
       const slotMinutes = (s) => {
         const m = Number(s.minutes) || Math.round((Date.parse(s.end) - Date.parse(s.start)) / 60000)
         return m > 0 ? m : agenda.minutes
@@ -639,19 +633,19 @@ export default function MapaDeFugas() {
 
       function waAgenda(text) {
         const l = agenda.lead || {}
-        return waLink(text, 'Hola, soy ' + (l.nombre || '') + ' de ' + (l.empresa || '') + '. Completé el formulario del Mapa de Fugas y quiero coordinar la llamada.')
+        return waLink(text, 'Hola, soy ' + (l.nombre || '') + ' de ' + (l.empresa || '') + '. CompletÃ© el formulario del Mapa de Fugas y quiero coordinar la llamada.')
       }
       function renderAgendaAlt() {
         const alt = byId('agendaAlt')
         alt.textContent = ''
-        if (MANYA_CONFIG.whatsappPhone) alt.append('¿Ningún horario te sirve? ', waAgenda('Escríbenos por WhatsApp'), '.')
+        if (MANYA_CONFIG.whatsappPhone) alt.append('Â¿NingÃºn horario te sirve? ', waAgenda('EscrÃ­benos por WhatsApp'), '.')
       }
       function setBusy(v) { v ? slotPicker.setAttribute('aria-busy', 'true') : slotPicker.removeAttribute('aria-busy') }
       function renderSkeleton() {
         setBusy(true)
         const first = mk('span', 'sk sk-first'), head = mk('span', 'sk sk-month'), grid = mk('div', 'dp-grid is-skel')
         for (let i = 0; i < 35; i++) grid.append(mk('span', 'sk sk-cell'))
-        slotsBody.replaceChildren(mk('span', 'visually-hidden', 'Cargando horarios…'), first, head, grid)
+        slotsBody.replaceChildren(mk('span', 'visually-hidden', 'Cargando horariosâ€¦'), first, head, grid)
       }
       function renderMessage(kind, title, text, action) {
         setBusy(false)
@@ -662,23 +656,23 @@ export default function MapaDeFugas() {
         slotsBody.replaceChildren(box)
       }
       const waButton = () => {
-        const a = waAgenda('Escríbenos por WhatsApp')
+        const a = waAgenda('EscrÃ­benos por WhatsApp')
         a.className = 'btn wide'
         return a
       }
       function renderUnavailable() {
-        renderMessage('off', 'La agenda en línea no está disponible ahora.', 'Escríbenos por WhatsApp y coordinamos tu llamada en minutos.', MANYA_CONFIG.whatsappPhone ? waButton() : null)
+        renderMessage('off', 'La agenda en lÃ­nea no estÃ¡ disponible ahora.', 'EscrÃ­benos por WhatsApp y coordinamos tu llamada en minutos.', MANYA_CONFIG.whatsappPhone ? waButton() : null)
         byId('agendaAlt').textContent = ''
       }
       function renderEmpty() {
-        renderMessage('empty', 'No hay horarios disponibles en los próximos días.', 'Escríbenos por WhatsApp y buscamos un espacio para ti.', MANYA_CONFIG.whatsappPhone ? waButton() : null)
+        renderMessage('empty', 'No hay horarios disponibles en los prÃ³ximos dÃ­as.', 'EscrÃ­benos por WhatsApp y buscamos un espacio para ti.', MANYA_CONFIG.whatsappPhone ? waButton() : null)
         byId('agendaAlt').textContent = ''
       }
       function renderError() {
-        renderMessage('error', 'No pudimos cargar los horarios.', 'Revisa tu conexión e inténtalo de nuevo.', button('btn quiet wide', 'Reintentar', { action: 'retry' }))
+        renderMessage('error', 'No pudimos cargar los horarios.', 'Revisa tu conexiÃ³n e intÃ©ntalo de nuevo.', button('btn quiet wide', 'Reintentar', { action: 'retry' }))
       }
 
-      /* Paso a paso: (1) día en un calendario mensual → (2) hora de ese día → confirmar. */
+      /* Paso a paso: (1) dÃ­a en un calendario mensual â†’ (2) hora de ese dÃ­a â†’ confirmar. */
       const dayIndex = (date) => agenda.days.findIndex((d) => d.date === date)
       const firstMonth = () => monthOf(agenda.days[0].date)
       const lastMonth = () => monthOf(agenda.days[agenda.days.length - 1].date)
@@ -697,17 +691,17 @@ export default function MapaDeFugas() {
         const view = byId('dpView')
         const first = agenda.days[0], s0 = first.slots[0]
         const shortcut = button('dp-first', null, { action: 'first' })
-        shortcut.append(mk('span', 'dp-first-k', 'Primer horario disponible'), mk('span', 'dp-first-v', shortDay(first.date) + ' · ' + slotTime(s0)))
-        const arrow = mk('span', 'dp-first-go', '→'); arrow.setAttribute('aria-hidden', 'true')
+        shortcut.append(mk('span', 'dp-first-k', 'Primer horario disponible'), mk('span', 'dp-first-v', shortDay(first.date) + ' Â· ' + slotTime(s0)))
+        const arrow = mk('span', 'dp-first-go', 'â†’'); arrow.setAttribute('aria-hidden', 'true')
         shortcut.append(arrow)
         shortcut.setAttribute('aria-label', 'Primer horario disponible: ' + longDay(first.date) + ' a las ' + slotTime(s0) + '. Elegirlo')
 
         const mo = agenda.month
         const head = mk('div', 'dp-head')
-        const prev = button('dp-nav', '‹', { action: 'prev-month' })
+        const prev = button('dp-nav', 'â€¹', { action: 'prev-month' })
         prev.setAttribute('aria-label', 'Mes anterior')
         prev.disabled = compareMonths(mo, firstMonth()) <= 0
-        const next = button('dp-nav', '›', { action: 'next-month' })
+        const next = button('dp-nav', 'â€º', { action: 'next-month' })
         next.setAttribute('aria-label', 'Mes siguiente')
         next.disabled = compareMonths(mo, lastMonth()) >= 0
         const title = mk('p', 'dp-month', monthLabel(mo))
@@ -732,7 +726,7 @@ export default function MapaDeFugas() {
         })
         const hint = mk('p', 'dp-hint')
         const dot = mk('span', 'dp-dot'); dot.setAttribute('aria-hidden', 'true')
-        hint.append(dot, 'Días con horarios libres · hora de Lima')
+        hint.append(dot, 'DÃ­as con horarios libres Â· hora de Lima')
         view.replaceChildren(shortcut, head, grid, hint)
         if (focus === 'month') (prev.disabled ? next : prev).focus({ preventScroll: true })
         else if (focus === 'day') (grid.querySelector('.dp-day[aria-pressed="true"]') || shortcut).focus({ preventScroll: true })
@@ -742,11 +736,11 @@ export default function MapaDeFugas() {
         const view = byId('dpView')
         const d = agenda.days[agenda.day]
         const back = button('dp-back', null, { action: 'back' })
-        const arrow = mk('span', '', '←'); arrow.setAttribute('aria-hidden', 'true')
-        back.append(arrow, ' Cambiar día')
+        const arrow = mk('span', '', 'â†'); arrow.setAttribute('aria-hidden', 'true')
+        back.append(arrow, ' Cambiar dÃ­a')
         const title = mk('p', 'dp-date', longDay(d.date))
         title.id = 'dpDate'; title.tabIndex = -1
-        const k = mk('p', 'slots-k', 'Elige la hora · Lima')
+        const k = mk('p', 'slots-k', 'Elige la hora Â· Lima')
         k.id = 'dpTimesK'
         const grid = mk('div', 'slots-grid')
         grid.setAttribute('role', 'group'); grid.setAttribute('aria-labelledby', 'dpDate dpTimesK')
@@ -773,7 +767,7 @@ export default function MapaDeFugas() {
 
       function slotText(s) {
         const p = partsOf(fmtLong, new Date(s.start))
-        return cap(p.weekday) + ' ' + p.day + ' de ' + p.month + ' · ' + slotTime(s) + (odd(s) ? ' · ' + slotMinutes(s) + ' min' : '')
+        return cap(p.weekday) + ' ' + p.day + ' de ' + p.month + ' Â· ' + slotTime(s) + (odd(s) ? ' Â· ' + slotMinutes(s) + ' min' : '')
       }
       function updatePick() {
         const pick = byId('slotsPick'), btn = slotsBody.querySelector('[data-action="book"]')
@@ -809,7 +803,7 @@ export default function MapaDeFugas() {
         agenda.day = -1
         agenda.view = 'calendar'
         agenda.month = firstMonth()
-        // Subtítulo: duración general (meeting_minutes); servidores antiguos no la envían → la del primer horario.
+        // SubtÃ­tulo: duraciÃ³n general (meeting_minutes); servidores antiguos no la envÃ­an â†’ la del primer horario.
         const first = agenda.days[0].slots[0]
         const general = Number(data.meeting_minutes)
         agenda.minutes = general > 0 ? general : Math.round((Date.parse(first.end) - Date.parse(first.start)) / 60000) || 20
@@ -828,14 +822,14 @@ export default function MapaDeFugas() {
         ic.setAttribute('aria-hidden', 'true')
         ic.innerHTML = '<svg><use href="#i-check" /></svg>'
         const firstName = (agenda.lead.nombre || '').split(' ')[0]
-        const h = mk('h3', 'h3', '¡Listo' + (firstName ? ', ' + firstName : '') + '! Tu llamada quedó agendada.')
+        const h = mk('h3', 'h3', 'Â¡Listo' + (firstName ? ', ' + firstName : '') + '! Tu llamada quedÃ³ agendada.')
         h.tabIndex = -1
         const when = mk('p', 'done-when')
-        // Duración real: la de la persona asignada (el servidor la devuelve; puede cambiar si se ocupó quien se mostraba).
+        // DuraciÃ³n real: la de la persona asignada (el servidor la devuelve; puede cambiar si se ocupÃ³ quien se mostraba).
         const endMs = Date.parse(data.end)
         const mins = Number(data.minutes) || (Number.isFinite(endMs) ? Math.round((endMs - start.getTime()) / 60000) : slotMinutes(slot))
-        when.append(mk('span', 'done-day', cap(p.weekday) + ' ' + p.day + ' de ' + p.month), mk('span', 'done-time', fmtTime.format(start)), mk('small', '', mins + ' min · hora de Lima'))
-        box.append(ic, h, when, mk('p', '', 'Te enviamos la invitación a tu correo con el link de Meet.'))
+        when.append(mk('span', 'done-day', cap(p.weekday) + ' ' + p.day + ' de ' + p.month), mk('span', 'done-time', fmtTime.format(start)), mk('small', '', mins + ' min Â· hora de Lima'))
+        box.append(ic, h, when, mk('p', '', 'Te enviamos la invitaciÃ³n a tu correo con el link de Meet.'))
         if (typeof data.meet_link === 'string' && data.meet_link.startsWith('https://meet.google.com/')) {
           const a = mk('a', 'link', 'Abrir el link de Meet')
           a.href = data.meet_link; a.target = '_blank'; a.rel = 'noopener'
@@ -854,21 +848,25 @@ export default function MapaDeFugas() {
         const date = agenda.days[agenda.day]?.date || ''
         const btn = slotsBody.querySelector('[data-action="book"]')
         btn.disabled = true
-        btn.textContent = 'Agendando…'
+        btn.textContent = 'Agendandoâ€¦'
         showBookError('')
         let res = null, data = {}
         try {
           res = await fetch('/api/agenda/book', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ start: slot.start, lead: agenda.lead, utms: agenda.utms, attribution: agenda.attribution, page_url: location.href, honeypot: agenda.honeypot }),
+            body: JSON.stringify({ start: slot.start, lead: agenda.lead, utms: agenda.utms, click_ids: agenda.clickIds, page_url: location.href, honeypot: agenda.honeypot }),
           })
           data = await res.json().catch(() => ({}))
         } catch (_) { res = null }
         if (!alive) return
         agenda.booking = false
         if (res && res.ok && data.ok) {
-          trackEvent('booking_success', { date, time: slot.time || '' })
+          // ConversiÃ³n de reuniÃ³n agendada: mismo event_id que envÃ­a Make a la API de conversiones (deduplicaciÃ³n)
+          trackEvent('booking_success', {
+            date, time: slot.time || '', level: agenda.level,
+            event_id: eventIds(leadId).booking, ...(agenda.userData ? { user_data: agenda.userData } : {}),
+          })
           renderSuccess(data, slot)
           return
         }
@@ -876,7 +874,7 @@ export default function MapaDeFugas() {
         trackEvent('booking_error', { reason: code })
         if (code === 'not_configured') { renderUnavailable(); return }
         if (code === 'slot_taken' || code === 'slot_unavailable') {
-          // Todas las personas libres a esa hora se ocuparon: recarga los horarios y vuelve al día si aún tiene cupos.
+          // Todas las personas libres a esa hora se ocuparon: recarga los horarios y vuelve al dÃ­a si aÃºn tiene cupos.
           await loadSlots()
           if (!alive || !agenda.days.length) return
           const idx = dayIndex(date)
@@ -887,8 +885,8 @@ export default function MapaDeFugas() {
         btn.textContent = 'Confirmar horario'
         updatePick()
         showBookError(code === 'rate_limited'
-          ? 'Hiciste varios intentos seguidos. Espera unos minutos o escríbenos por WhatsApp.'
-          : 'No pudimos agendar tu horario. Inténtalo de nuevo o escríbenos por WhatsApp.')
+          ? 'Hiciste varios intentos seguidos. Espera unos minutos o escrÃ­benos por WhatsApp.'
+          : 'No pudimos agendar tu horario. IntÃ©ntalo de nuevo o escrÃ­benos por WhatsApp.')
       }
 
       function openDay(idx, slot) {
@@ -936,8 +934,8 @@ export default function MapaDeFugas() {
         }
       })
 
-      function startAgenda(lead, utms, attribution, honeypot) {
-        Object.assign(agenda, { lead, utms, attribution, honeypot })
+      function startAgenda(lead, utms, clickIds, honeypot) {
+        Object.assign(agenda, { lead, utms, clickIds, honeypot })
         slotsHead.classList.remove('hidden')
         slotsDur.textContent = '20 min'
         byId('agendaAlt').textContent = ''
@@ -954,29 +952,35 @@ export default function MapaDeFugas() {
         delete v.sitio
         const pais = v.pais || '51'
         delete v.pais
-        if (v.telefono) v.telefono = '+' + pais + phoneDigits(v.telefono, pais) // E.164 con el país elegido
+        if (v.telefono) v.telefono = '+' + pais + phoneDigits(v.telefono, pais) // E.164 con el paÃ­s elegido
         if (v.correo) v.correo = v.correo.trim().toLowerCase()
         // Solo se manda el lead cuando hay datos de contacto: el paso 1 (encaje) no los pide.
         if (!v.nombre || !v.correo || !v.telefono) { sending = false; show(2); return }
         const { level, reason } = qualify(v)
-        trackEvent('form_qualified', { level })
         const lead = { ...v, lead_id: leadId }
-        // UTMs: los de la URL actual o, si no hay, los guardados por el sitio (last touch, 30 días)
+        agenda.level = level
+        // ConversiÃ³n de lead: datos hasheados (SHA-256) para conversiones mejoradas de Google Ads y Meta;
+        // nunca se envÃ­an datos personales en texto plano al dataLayer.
+        const leadEventId = eventIds(leadId).lead
+        hashedUserData(lead)
+          .then((ud) => { agenda.userData = ud; trackEvent('form_qualified', { level, event_id: leadEventId, user_data: ud }) })
+          .catch(() => trackEvent('form_qualified', { level, event_id: leadEventId })) // sin crypto.subtle (http no seguro)
+        // UTMs: los de la URL actual o, si no hay, los guardados por el sitio (last touch, 30 dÃ­as)
         const utms = captureUtms()
-        // extra: ids de clic de anuncios (gclid/fbclid/ttclid…) y primera fuente, para Make / conversiones
-        const attribution = readAttribution()
-        // Todo formulario completo llega a Make vía el servidor (encaje o no); la reserva llega aparte con el mismo lead_id.
+        // IDs de clic de anuncios (gclid, fbclid/fbc, ttclidâ€¦) para conversiones offline; los mismos viajan en la reserva
+        const clickIds = captureClickIds()
+        // Todo formulario completo llega a Make vÃ­a el servidor (encaje o no); la reserva llega aparte con el mismo lead_id.
         fetch('/api/agenda/lead', {
           method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ lead, utms, attribution, page_url: location.href, honeypot }),
+          body: JSON.stringify({ lead, utms, click_ids: clickIds, page_url: location.href, honeypot }),
         }).catch(() => { /* el registro no bloquea la agenda */ })
         if (level === 'no_apto') { renderNoFit(reason, lead); show('nofit') }
-        else { show('agenda'); startAgenda(lead, utms, attribution, honeypot) }
+        else { show('agenda'); startAgenda(lead, utms, clickIds, honeypot) }
         sending = false
       }
       on(submitBtn, 'click', enviarLead)
       on(form, 'submit', (e) => { e.preventDefault(); enviarLead() })
-      /* Enter ("siguiente" en el teclado del celular): pasa al próximo campo; en el último, continúa */
+      /* Enter ("siguiente" en el teclado del celular): pasa al prÃ³ximo campo; en el Ãºltimo, continÃºa */
       on(form, 'keydown', (e) => {
         if (e.key !== 'Enter' || e.target.tagName === 'BUTTON') return
         e.preventDefault()
@@ -1028,7 +1032,7 @@ export default function MapaDeFugas() {
       items.forEach((el) => io.observe(el))
     })()
 
-    /* ---------- casos en móvil: carrusel con puntos sincronizados ---------- */
+    /* ---------- casos en mÃ³vil: carrusel con puntos sincronizados ---------- */
     ;(() => {
       const track = $('.case-grid'), dots = $$('.case-dots i')
       if (!track || !dots.length) return
@@ -1044,13 +1048,13 @@ export default function MapaDeFugas() {
       }, { passive: true })
     })()
 
-    /* ---------- tubería viva: entran 100, 88 se fugan en el quiebre, 12 compran ---------- */
+    /* ---------- tuberÃ­a viva: entran 100, 88 se fugan en el quiebre, 12 compran ---------- */
     ;(() => {
       const svg = $('.hero-art .pipe'), layer = byId('pipeFlow'), drop = byId('pipeDrop')
       const rig = byId('pipeRig')
       if (!rig) return
-      // El ángulo visible lo pone el CSS (en móvil --rig-angle sobrescribe el atributo desde el primer pintado,
-      // sin saltos al recargar); aquí sólo se lee para que las gotas caigan desde el corte correcto.
+      // El Ã¡ngulo visible lo pone el CSS (en mÃ³vil --rig-angle sobrescribe el atributo desde el primer pintado,
+      // sin saltos al recargar); aquÃ­ sÃ³lo se lee para que las gotas caigan desde el corte correcto.
       const narrowPipe = matchMedia('(max-width: 720px)'), BASE_ANGLE = +rig.dataset.angle || 0
       let CA = 1, SA = 0
       const readAngle = () => {
@@ -1069,15 +1073,15 @@ export default function MapaDeFugas() {
       let fate = [], spawned = 0, sold = 0, leaked = 0, since = 0, hold = 0, last = 0, id = 0, running = false
       const balls = []
       // Invariante de coherencia en cada frame: spawned = sold + leaked + bolas dentro del tubo (balls),
-      // así que "entran = compran + se fugan + los que siguen" se cumple siempre, no solo al final.
-      // Al cerrar el ciclo descansa 4.5 s con 100 / −88 / 12 antes de barajar y volver a empezar.
+      // asÃ­ que "entran = compran + se fugan + los que siguen" se cumple siempre, no solo al final.
+      // Al cerrar el ciclo descansa 4.5 s con 100 / âˆ’88 / 12 antes de barajar y volver a empezar.
 
       function deal() { // exactamente 12 de cada 100 llegan a comprar
         fate = Array.from({ length: TOTAL }, (_, i) => i < SOLD)
         for (let i = fate.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [fate[i], fate[j]] = [fate[j], fate[i]] }
         spawned = sold = leaked = 0; paint()
       }
-      function paint() { tIn.textContent = spawned; tOut.textContent = sold; tLeak.textContent = leaked ? '−' + leaked : '0' }
+      function paint() { tIn.textContent = spawned; tOut.textContent = sold; tLeak.textContent = leaked ? 'âˆ’' + leaked : '0' }
       function spawn() {
         const c = document.createElementNS(NS, 'circle')
         c.setAttribute('r', 9); c.setAttribute('fill', '#DEEAFB'); c.setAttribute('stroke', '#0b63b8'); c.setAttribute('stroke-width', 2.5)
@@ -1103,7 +1107,7 @@ export default function MapaDeFugas() {
           else { b.x += b.vx * dt }
           let o = 1
           if (b.state === 'fall') o = Math.max(0, 1 - (b.y - 380) / (FLOOR - 380))
-          const dy = b.state === 'kept' && b.x > 340 ? (b.x - 352) * TILT + 8 : 0 // el tramo derecho baja 7°
+          const dy = b.state === 'kept' && b.x > 340 ? (b.x - 352) * TILT + 8 : 0 // el tramo derecho baja 7Â°
           b.el.setAttribute('cx', b.x.toFixed(1)); b.el.setAttribute('cy', (b.y + dy).toFixed(1)); b.el.setAttribute('opacity', o.toFixed(2))
           const gone = (b.state === 'fall' && b.y >= FLOOR) || (b.state === 'kept' && b.x >= EXIT)
           if (gone) { if (b.state === 'kept') { sold++; paint() } b.el.remove(); balls.splice(i, 1) }
@@ -1123,7 +1127,7 @@ export default function MapaDeFugas() {
       on(document, 'visibilitychange', () => { document.hidden ? stop() : start() })
     })()
 
-    /* ---------- lente flotante: el círculo y las etiquetas flotan y siguen al mouse; la tubería queda quieta ---------- */
+    /* ---------- lente flotante: el cÃ­rculo y las etiquetas flotan y siguen al mouse; la tuberÃ­a queda quieta ---------- */
     ;(() => {
       const svg = $('.hero-art .pipe')
       const lens = ['lensBg', 'lensClip', 'lensRing'].map(byId)
@@ -1151,7 +1155,7 @@ export default function MapaDeFugas() {
       }
       const start = () => { if (!running) { running = true; id = raf(frame) } }
       const stop = () => { running = false; caf(id) }
-      // en móvil no hay lente (la oculta el CSS): el bucle no corre
+      // en mÃ³vil no hay lente (la oculta el CSS): el bucle no corre
       const narrow = matchMedia('(max-width: 720px)')
       let inView = false
       const sync = () => {
@@ -1164,7 +1168,7 @@ export default function MapaDeFugas() {
       on(narrow, 'change', sync)
     })()
 
-    /* ---------- calculadora: la fórmula en vivo ---------- */
+    /* ---------- calculadora: la fÃ³rmula en vivo ---------- */
     ;(() => {
       const form = byId('calc'); if (!form) return
       const m = (k) => root.querySelector('[data-m="' + k + '"]')
@@ -1178,7 +1182,7 @@ export default function MapaDeFugas() {
       on(form, 'input', paint); on(form, 'change', paint); paint()
     })()
 
-    /* ---------- tuberías de la calculadora: bajan con el scroll de la sección ---------- */
+    /* ---------- tuberÃ­as de la calculadora: bajan con el scroll de la secciÃ³n ---------- */
     ;(() => {
       const sec = byId('calculadora')
       if (!sec || !sec.querySelector('.drip-pipe') || !matchMedia('(prefers-reduced-motion: no-preference)').matches) return
@@ -1186,7 +1190,7 @@ export default function MapaDeFugas() {
       const update = () => {
         id = 0
         const r = sec.getBoundingClientRect(), vh = innerHeight
-        const p = Math.min(1, Math.max(0, (vh * 0.5 - r.top) / r.height)) // 0 cuando la sección llega a media pantalla, 1 cuando su final pasa por ahí
+        const p = Math.min(1, Math.max(0, (vh * 0.5 - r.top) / r.height)) // 0 cuando la secciÃ³n llega a media pantalla, 1 cuando su final pasa por ahÃ­
         sec.style.setProperty('--drift', p.toFixed(3))
       }
       on(window, 'scroll', () => { if (!id) id = raf(update) }, { passive: true })
@@ -1245,16 +1249,16 @@ export default function MapaDeFugas() {
       <symbol id="i-tag" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3.5 12.6V4.5a1 1 0 0 1 1-1h8.1l8 8a1.5 1.5 0 0 1 0 2.1l-7 7a1.5 1.5 0 0 1-2.1 0z" /><circle cx="8.3" cy="8.3" r="1.4" /></g></symbol>
       <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /><path d="M14 3v4h4M9 13h6M9 17h6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></symbol>
       </svg>
-      {/* ================= 1 · HERO ESTÁTICO ================= */}
+      {/* ================= 1 Â· HERO ESTÃTICO ================= */}
       <section className="hero navy" id="inicio" aria-labelledby="hero-title">
       <div className="wrap hero-grid">
         <div className="hero-copy">
           <ul className="price-pills is-dark" aria-label="Precio">
-            <li className="pill pill-free"><svg aria-hidden="true"><use href="#i-check" /></svg><span>Llamada sin costo<span className="pill-sep">{" "}·{" "}</span><b>20 min</b></span></li>
-            <li className="pill pill-price"><span>Mapa de Fugas<span className="pill-sep">{" "}·{" "}</span><b>USD 600 + IGV</b><span className="pill-sub">se acreditan íntegros si corriges con nosotros</span></span></li>
+            <li className="pill pill-free"><svg aria-hidden="true"><use href="#i-check" /></svg><span>Llamada sin costo<span className="pill-sep">{" "}Â·{" "}</span><b>20 min</b></span></li>
+            <li className="pill pill-price"><span>Mapa de Fugas<span className="pill-sep">{" "}Â·{" "}</span><b>USD 600 + IGV</b><span className="pill-sub">se acreditan Ã­ntegros si corriges con nosotros</span></span></li>
           </ul>
           <h1 id="hero-title"><span className="ln">No te faltan leads.</span>{" "}<span className="hot">Te sobran{" "}<mark className="hl">fugas.</mark></span></h1>
-          <p className="lead">En{" "}<strong>7 días</strong>{" "}encontramos dónde se escapan tus ventas y qué corregir primero.</p>
+          <p className="lead">En{" "}<strong>7 dÃ­as</strong>{" "}encontramos dÃ³nde se escapan tus ventas y quÃ© corregir primero.</p>
           <div className="blind-wrap">
             <p className="blind-k">Antes de</p>
             <ul className="blind">
@@ -1265,14 +1269,14 @@ export default function MapaDeFugas() {
           </div>
           <div className="hero-ctas">{" "}
             <a className="btn hero-btn" href="#agendar" data-cta="hero">Agendar llamada de 20 min</a>{" "}
-            <a className="text-link" href="#fugas">Ver cómo funciona{" "}<svg aria-hidden="true"><use href="#i-arrow" /></svg></a>{" "}
+            <a className="text-link" href="#fugas">Ver cÃ³mo funciona{" "}<svg aria-hidden="true"><use href="#i-arrow" /></svg></a>{" "}
           </div>
           <p className="hero-meta-mobile">
-            <span>Mapa de Fugas: USD 600 + IGV · se acreditan íntegros si corriges con nosotros</span>
+            <span>Mapa de Fugas: USD 600 + IGV Â· se acreditan Ã­ntegros si corriges con nosotros</span>
             <span>Para negocios con pauta activa desde USD 500/mes</span>
           </p>
           <ul className="trust" aria-label="Credenciales de Manya">
-            <li><b>+16</b><span>años</span></li>
+            <li><b>+16</b><span>aÃ±os</span></li>
             <li><b>+800</b><span>clientes</span></li>
             <li><b>Kommo</b><span>partner certificado</span></li>
             <li className="trust-fit"><span>Para negocios con pauta activa desde{" "}<b>USD 500/mes</b></span></li>
@@ -1280,8 +1284,8 @@ export default function MapaDeFugas() {
         </div>
         <figure className="hero-art">{" "}
           <svg className="pipe" viewBox="36 0 572 492" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="heroArtTitle heroArtDesc" xmlns="http://www.w3.org/2000/svg">
-            <title id="heroArtTitle">La tubería de ventas, cortada en dos</title>
-            <desc id="heroArtDesc">Entran 100 oportunidades por una tubería azul. Dentro avanzan los leads azules; por el corte se escapan 88 leads rojos y solo 12 llegan a comprar.</desc>
+            <title id="heroArtTitle">La tuberÃ­a de ventas, cortada en dos</title>
+            <desc id="heroArtDesc">Entran 100 oportunidades por una tuberÃ­a azul. Dentro avanzan los leads azules; por el corte se escapan 88 leads rojos y solo 12 llegan a comprar.</desc>
             <defs>
               <radialGradient id="pipeHeat" cx="50%" cy="50%" r="50%">
                 <stop offset="0" stopColor="#FF006E" stopOpacity=".3" />
@@ -1301,16 +1305,16 @@ export default function MapaDeFugas() {
             <circle id="lensBg" cx="320" cy="245" r="232" fill="#e6eefb" />
             <g className="lens-clip" clipPath="url(#pipeLens)">
               <g id="pipeRig" data-angle="6" transform="rotate(6 320 245)">
-                {/* 1 · interior del tubo */}
+                {/* 1 Â· interior del tubo */}
                 <path d="M-30 184H286L297 199L284 213L299 229L286 244L301 261L290 276H-30Z" fill="#0d55ad" />
                 <g transform="rotate(7 352 230) translate(-5 8)"><path d="M352 184L341 199L356 214L343 230L358 246L345 262L356 276H700V184Z" fill="#0d55ad" /></g>
-                {/* 2 · leads dentro del tubo (los dibuja el script) */}
+                {/* 2 Â· leads dentro del tubo (los dibuja el script) */}
                 <g className="pipe-static" fill="#DEEAFB" stroke="#0b63b8" strokeWidth="2.5">
                   <circle cx="176" cy="214" r="9" /><circle cx="204" cy="244" r="9" /><circle cx="232" cy="220" r="9" /><circle cx="258" cy="246" r="9" />
                   <g transform="rotate(7 352 230) translate(-5 8)"><circle cx="430" cy="218" r="9" /><circle cx="476" cy="244" r="9" /></g>
                 </g>
                 <g id="pipeFlow" />
-                {/* 3 · pared frontal translúcida, quiebre y bridas */}
+                {/* 3 Â· pared frontal translÃºcida, quiebre y bridas */}
                 <g clipPath="url(#pipeL)">
                   <rect x="-40" y="184" width="760" height="92" fill="#2396FE" opacity=".48" />
                   <rect x="-40" y="184" width="760" height="6" fill="#0b63b8" />
@@ -1369,7 +1373,7 @@ export default function MapaDeFugas() {
               <path d="M426 134C420 166 372 186 326 200" fill="none" stroke="#FF006E" strokeWidth="2.5" strokeLinecap="round" strokeDasharray="5 6" markerEnd="url(#leakArrow)" />
               <text x="402" y="114" fontSize="32" fontWeight="700" fill="#FF006E" transform="rotate(-8 402 114)" style={{ fontFamily: "var(--mdf-caveat), cursive" }}>la fuga</text>
             </g></g>
-            {/* móvil: misma nota que en desktop (arriba a la derecha) pero con la flecha más corta, sin tocar el tubo */}
+            {/* mÃ³vil: misma nota que en desktop (arriba a la derecha) pero con la flecha mÃ¡s corta, sin tocar el tubo */}
             <g className="px-mid"><g className="leak-note leak-note-m">
               <path d="M426 134C422 152 396 164 362 170" fill="none" stroke="#FF006E" strokeWidth="2.5" strokeLinecap="round" strokeDasharray="5 6" markerEnd="url(#leakArrow)" />
               <text x="402" y="114" fontSize="32" fontWeight="700" fill="#FF006E" transform="rotate(-8 402 114)" style={{ fontFamily: "var(--mdf-caveat), cursive" }}>la fuga</text>
@@ -1387,20 +1391,20 @@ export default function MapaDeFugas() {
             </g></g>
             <g className="px-far"><g className="chip-leak" transform="translate(268 80)">
               <rect width="104" height="52" rx="11" fill="#FF006E" />
-              <text x="52" y="24" textAnchor="middle" fontSize="20" fontWeight="800" fill="#fff" id="pv-leak" style={{ fontFamily: "var(--mdf-poppins), sans-serif" }}>−88</text>
+              <text x="52" y="24" textAnchor="middle" fontSize="20" fontWeight="800" fill="#fff" id="pv-leak" style={{ fontFamily: "var(--mdf-poppins), sans-serif" }}>âˆ’88</text>
               <text x="52" y="40" textAnchor="middle" fontSize="9.5" fontWeight="500" letterSpacing="1.4" fill="#fff" style={{ fontFamily: "var(--mdf-dmmono), monospace" }}>SE FUGAN</text>
             </g></g>
           </svg>{" "}
         </figure>
       </div>
       </section>
-      {/* ================= 2 · LAS CINCO FUGAS ================= */}
+      {/* ================= 2 Â· LAS CINCO FUGAS ================= */}
       <section className="section" id="fugas" aria-labelledby="fugas-title">
       <div className="wrap">
         <div className="section-head mdf-reveal">
           <p className="kicker">El problema</p>
           <h2 className="h2" id="fugas-title">No se fugan todas juntas.{" "}<span className="lite">Se fugan en cinco lugares.</span></h2>
-          <p className="lead">Sobre 100 oportunidades que ya pagaste: así se van cayendo, etapa por etapa.</p>
+          <p className="lead">Sobre 100 oportunidades que ya pagaste: asÃ­ se van cayendo, etapa por etapa.</p>
         </div>
         <div className="fugas-shell">
           <div className="fugas-top">
@@ -1408,7 +1412,7 @@ export default function MapaDeFugas() {
             <button type="button" role="tab" id="tab-atraer" aria-controls="panel-atraer" aria-selected="true" tabIndex="0" data-stage="atraer"><small aria-hidden="true">01</small>Atraer</button>{" "}
             <button type="button" role="tab" id="tab-captar" aria-controls="panel-captar" aria-selected="false" tabIndex="-1" data-stage="captar"><small aria-hidden="true">02</small>Captar</button>{" "}
             <button type="button" role="tab" id="tab-atender" aria-controls="panel-atender" aria-selected="false" tabIndex="-1" data-stage="atender"><small aria-hidden="true">03</small>Atender</button>{" "}
-            <button type="button" role="tab" id="tab-acompanar" aria-controls="panel-acompanar" aria-selected="false" tabIndex="-1" data-stage="acompanar"><small aria-hidden="true">04</small>Acompañar</button>{" "}
+            <button type="button" role="tab" id="tab-acompanar" aria-controls="panel-acompanar" aria-selected="false" tabIndex="-1" data-stage="acompanar"><small aria-hidden="true">04</small>AcompaÃ±ar</button>{" "}
             <button type="button" role="tab" id="tab-cerrar" aria-controls="panel-cerrar" aria-selected="false" tabIndex="-1" data-stage="cerrar"><small aria-hidden="true">05</small>Cerrar</button>{" "}
           </div>
           <div className="fugas-count" aria-hidden="true" style={{ "--v": "100" }}>
@@ -1432,19 +1436,19 @@ export default function MapaDeFugas() {
               <div className="fuga-body">
                 <div className="fuga-copy">
                   <p className="fuga-fig"><b>100</b><span>hacen clic en tu anuncio</span></p>
-                  <p className="fuga-leak">Tu plataforma solo mide hasta aquí.</p>
-                  <p className="fuga-say">100 personas hacen clic. La plataforma te dice que la campaña va bien, pero solo mide hasta aquí.</p>
+                  <p className="fuga-leak">Tu plataforma solo mide hasta aquÃ­.</p>
+                  <p className="fuga-say">100 personas hacen clic. La plataforma te dice que la campaÃ±a va bien, pero solo mide hasta aquÃ­.</p>
                 </div>
-                <figure className="mock mock-ad fuga-mock" aria-label="Ejemplo ilustrativo de anuncio de búsqueda">
-                  <p className="mk-hand" aria-hidden="true"><span className="mh-say">100 clics… ¿y después?</span></p>
+                <figure className="mock mock-ad fuga-mock" aria-label="Ejemplo ilustrativo de anuncio de bÃºsqueda">
+                  <p className="mk-hand" aria-hidden="true"><span className="mh-say">100 clicsâ€¦ Â¿y despuÃ©s?</span></p>
                   <div className="ad-search"><svg aria-hidden="true"><use href="#i-search" /></svg><span className="ad-q">implantes dentales lima precio</span></div>
                   <div className="ad-card">{" "}
                     <span className="ad-tag">Patrocinado</span>{" "}
-                    <span className="ad-url">tunegocio.pe › implantes</span>{" "}
+                    <span className="ad-url">tunegocio.pe â€º implantes</span>{" "}
                     <b className="ad-title">Implantes dentales en Lima | Consulta gratis</b>{" "}
                   </div>
                   <div className="ad-metrics mono"><span>Clics{" "}<b>100</b></span><span>CTR{" "}<b>6.2%</b></span><span>CPC{" "}<b>S/ 2.40</b></span><span className="mk-miss">Ventas{" "}<b>?</b></span></div>
-                  <p className="mk-flag">La plataforma no ve qué pasa después del clic.</p>
+                  <p className="mk-flag">La plataforma no ve quÃ© pasa despuÃ©s del clic.</p>
                 </figure>
               </div>
               <ul className="fuga-table" aria-label="Lo que revisamos y lo que encontramos">
@@ -1458,22 +1462,22 @@ export default function MapaDeFugas() {
                 <span className="fuga-ico" aria-hidden="true"><svg><use href="#s-captar" /></svg></span>{" "}
                 <h3 id="fuga-captar">Captar</h3>{" "}
                 <span className="fuga-step">2 de 5</span>{" "}
-                <span className="fuga-loss"><b>−36</b>{" "}leads</span>{" "}
+                <span className="fuga-loss"><b>âˆ’36</b>{" "}leads</span>{" "}
               </div>
               <div className="fuga-body">
                 <div className="fuga-copy">
                   <p className="fuga-fig"><b>64</b><span>de 100 siguen</span></p>
                   <p className="fuga-leak"><b>36</b>{" "}se van sin dejar sus datos</p>
-                  <p className="fuga-say">Llegan a la landing, empiezan el formulario o el WhatsApp, y lo abandonan. Fricción, campos de más, una página lenta.</p>
+                  <p className="fuga-say">Llegan a la landing, empiezan el formulario o el WhatsApp, y lo abandonan. FricciÃ³n, campos de mÃ¡s, una pÃ¡gina lenta.</p>
                 </div>
                 <figure className="mock mock-form fuga-mock" aria-label="Ejemplo ilustrativo de formulario abandonado">
-                  <p className="mk-hand" aria-hidden="true"><span className="mh-loss">−36<svg viewBox="0 0 120 64" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M26 10 C52 0 100 2 113 22 C124 40 100 60 60 61 C24 62 3 50 7 31 C10 18 26 8 52 5" /></svg></span><span className="mh-say">¡formulario eterno!</span></p>
-                  <div className="mf-top mono"><span>Paso 1 de 3</span><span className="mk-slow">Cargando… 6.4 s</span></div>
-                  <div className="mf-row"><span>Nombre</span><i>María T.</i></div>
-                  <div className="mf-row"><span>Teléfono</span><i>+51 98</i></div>
+                  <p className="mk-hand" aria-hidden="true"><span className="mh-loss">âˆ’36<svg viewBox="0 0 120 64" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M26 10 C52 0 100 2 113 22 C124 40 100 60 60 61 C24 62 3 50 7 31 C10 18 26 8 52 5" /></svg></span><span className="mh-say">Â¡formulario eterno!</span></p>
+                  <div className="mf-top mono"><span>Paso 1 de 3</span><span className="mk-slow">Cargandoâ€¦ 6.4 s</span></div>
+                  <div className="mf-row"><span>Nombre</span><i>MarÃ­a T.</i></div>
+                  <div className="mf-row"><span>TelÃ©fono</span><i>+51 98</i></div>
                   <div className="mf-row mk-bad"><span>Distrito</span><i /></div>
-                  <div className="mf-more mono">+ 6 campos obligatorios más</div>
-                  <p className="mk-flag">9 campos y una página lenta: se van antes de enviar.</p>
+                  <div className="mf-more mono">+ 6 campos obligatorios mÃ¡s</div>
+                  <p className="mk-flag">9 campos y una pÃ¡gina lenta: se van antes de enviar.</p>
                 </figure>
               </div>
               <ul className="fuga-table" aria-label="Lo que revisamos y lo que encontramos">
@@ -1488,22 +1492,22 @@ export default function MapaDeFugas() {
                 <span className="fuga-ico" aria-hidden="true"><svg><use href="#s-atender" /></svg></span>{" "}
                 <h3 id="fuga-atender">Atender</h3>{" "}
                 <span className="fuga-step">3 de 5</span>{" "}
-                <span className="fuga-loss"><b>−59</b>{" "}leads</span>{" "}
+                <span className="fuga-loss"><b>âˆ’59</b>{" "}leads</span>{" "}
               </div>
               <div className="fuga-body">
                 <div className="fuga-copy">
                   <p className="fuga-fig"><b>41</b><span>de 100 siguen</span></p>
-                  <p className="fuga-leak"><b>23</b>{" "}se enfrían esperando respuesta</p>
-                  <p className="fuga-say">Escriben con ganas de comprar. La respuesta llega horas después, o no resuelve su duda real. Para entonces ya le escribieron a otro.</p>
+                  <p className="fuga-leak"><b>23</b>{" "}se enfrÃ­an esperando respuesta</p>
+                  <p className="fuga-say">Escriben con ganas de comprar. La respuesta llega horas despuÃ©s, o no resuelve su duda real. Para entonces ya le escribieron a otro.</p>
                 </div>
-                <figure className="mock mock-chat fuga-mock" aria-label="Ejemplo ilustrativo de conversación de WhatsApp con respuesta tardía">
-                  <p className="mk-hand" aria-hidden="true"><span className="mh-loss">−23<svg viewBox="0 0 120 64" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M26 10 C52 0 100 2 113 22 C124 40 100 60 60 61 C24 62 3 50 7 31 C10 18 26 8 52 5" /></svg></span><span className="mh-say">¡4 horas!</span></p>
-                  <div className="chat-head"><span className="avatar">M</span><b>María T.</b><span className="mono">en línea</span></div>
-                  <div className="bubble in">Hola, ¿cuánto cuesta el implante? ¿Tienen cita esta semana?<time>10:02</time></div>
+                <figure className="mock mock-chat fuga-mock" aria-label="Ejemplo ilustrativo de conversaciÃ³n de WhatsApp con respuesta tardÃ­a">
+                  <p className="mk-hand" aria-hidden="true"><span className="mh-loss">âˆ’23<svg viewBox="0 0 120 64" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M26 10 C52 0 100 2 113 22 C124 40 100 60 60 61 C24 62 3 50 7 31 C10 18 26 8 52 5" /></svg></span><span className="mh-say">Â¡4 horas!</span></p>
+                  <div className="chat-head"><span className="avatar">M</span><b>MarÃ­a T.</b><span className="mono">en lÃ­nea</span></div>
+                  <div className="bubble in">Hola, Â¿cuÃ¡nto cuesta el implante? Â¿Tienen cita esta semana?<time>10:02</time></div>
                   <div className="chat-gap mono"><svg aria-hidden="true"><use href="#i-clock" /></svg>{" "}4 h 45 min sin respuesta</div>
-                  <div className="bubble out mk-bad">Hola, gracias por escribir 😊 ¿En qué podemos ayudarte?<time>14:47</time></div>
-                  <div className="bubble in late">Ya encontré otra clínica, gracias.<time>14:52</time></div>
-                  <p className="mk-flag">Tarde y sin precio ni cita: no respondió lo que preguntó.</p>
+                  <div className="bubble out mk-bad">Hola, gracias por escribir ðŸ˜Š Â¿En quÃ© podemos ayudarte?<time>14:47</time></div>
+                  <div className="bubble in late">Ya encontrÃ© otra clÃ­nica, gracias.<time>14:52</time></div>
+                  <p className="mk-flag">Tarde y sin precio ni cita: no respondiÃ³ lo que preguntÃ³.</p>
                 </figure>
               </div>
               <ul className="fuga-table" aria-label="Lo que revisamos y lo que encontramos">
@@ -1515,31 +1519,31 @@ export default function MapaDeFugas() {
             <article className="fuga-panel" id="panel-acompanar" data-stage="acompanar" aria-labelledby="fuga-acompanar">
               <div className="fuga-head">{" "}
                 <span className="fuga-ico" aria-hidden="true"><svg><use href="#s-acompanar" /></svg></span>{" "}
-                <h3 id="fuga-acompanar">Acompañar</h3>{" "}
+                <h3 id="fuga-acompanar">AcompaÃ±ar</h3>{" "}
                 <span className="fuga-step">4 de 5</span>{" "}
-                <span className="fuga-loss"><b>−72</b>{" "}leads</span>{" "}
+                <span className="fuga-loss"><b>âˆ’72</b>{" "}leads</span>{" "}
               </div>
               <div className="fuga-body">
                 <div className="fuga-copy">
                   <p className="fuga-fig"><b>28</b><span>de 100 siguen</span></p>
                   <p className="fuga-leak"><b>13</b>{" "}cotizaciones quedan en visto</p>
-                  <p className="fuga-say">Se envía la cotización y nadie vuelve a escribir. Sin seguimiento, sin recordatorio, sin reactivación.</p>
+                  <p className="fuga-say">Se envÃ­a la cotizaciÃ³n y nadie vuelve a escribir. Sin seguimiento, sin recordatorio, sin reactivaciÃ³n.</p>
                 </div>
-                <figure className="mock mock-quote fuga-mock" aria-label="Ejemplo ilustrativo de cotización sin seguimiento">
-                  <p className="mk-hand" aria-hidden="true"><span className="mh-loss">−13<svg viewBox="0 0 120 64" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M26 10 C52 0 100 2 113 22 C124 40 100 60 60 61 C24 62 3 50 7 31 C10 18 26 8 52 5" /></svg></span><span className="mh-say">nadie insistió</span></p>
+                <figure className="mock mock-quote fuga-mock" aria-label="Ejemplo ilustrativo de cotizaciÃ³n sin seguimiento">
+                  <p className="mk-hand" aria-hidden="true"><span className="mh-loss">âˆ’13<svg viewBox="0 0 120 64" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M26 10 C52 0 100 2 113 22 C124 40 100 60 60 61 C24 62 3 50 7 31 C10 18 26 8 52 5" /></svg></span><span className="mh-say">nadie insistiÃ³</span></p>
                   <div className="q-doc">{" "}
                     <span className="q-file"><svg aria-hidden="true"><use href="#i-file" /></svg>Cotizacion_implante.pdf</span>{" "}
-                    <span className="q-meta mono">Enviado lun 10:15 · Visto{" "}<svg className="ticks" aria-label="leído"><use href="#i-ticks" /></svg></span>{" "}
+                    <span className="q-meta mono">Enviado lun 10:15 Â· Visto{" "}<svg className="ticks" aria-label="leÃ­do"><use href="#i-ticks" /></svg></span>{" "}
                   </div>
                   <ol className="q-days mono">
-                    <li><b>Lun</b>Enviada</li><li className="miss"><b>Mar</b>✕</li><li className="miss"><b>Mié</b>✕</li><li className="miss"><b>Jue</b>✕</li><li className="miss"><b>Vie</b>✕</li><li className="cold"><b>+15 d</b>Perdida</li>
+                    <li><b>Lun</b>Enviada</li><li className="miss"><b>Mar</b>âœ•</li><li className="miss"><b>MiÃ©</b>âœ•</li><li className="miss"><b>Jue</b>âœ•</li><li className="miss"><b>Vie</b>âœ•</li><li className="cold"><b>+15 d</b>Perdida</li>
                   </ol>
-                  <p className="mk-flag">0 mensajes de seguimiento en 15 días. La vio y nadie volvió a escribir.</p>
+                  <p className="mk-flag">0 mensajes de seguimiento en 15 dÃ­as. La vio y nadie volviÃ³ a escribir.</p>
                 </figure>
               </div>
               <ul className="fuga-table" aria-label="Lo que revisamos y lo que encontramos">
                 <li className="fuga-thead" aria-hidden="true"><span>Revisamos</span><span>Encontramos</span></li>
-                <li><svg aria-hidden="true"><use href="#s-acompanar" /></svg>Seguimiento<em className="chip-f">0 en 15 días</em></li>
+                <li><svg aria-hidden="true"><use href="#s-acompanar" /></svg>Seguimiento<em className="chip-f">0 en 15 dÃ­as</em></li>
                 <li><svg aria-hidden="true"><use href="#s-bell" /></svg>Recordatorios<em className="chip-f">ninguno</em></li>
               </ul>
             </article>
@@ -1548,25 +1552,25 @@ export default function MapaDeFugas() {
                 <span className="fuga-ico" aria-hidden="true"><svg><use href="#s-cerrar" /></svg></span>{" "}
                 <h3 id="fuga-cerrar">Cerrar</h3>{" "}
                 <span className="fuga-step">5 de 5</span>{" "}
-                <span className="fuga-loss"><b>−88</b>{" "}leads</span>{" "}
+                <span className="fuga-loss"><b>âˆ’88</b>{" "}leads</span>{" "}
               </div>
               <div className="fuga-body">
                 <div className="fuga-copy">
                   <p className="fuga-fig"><b>12</b><span>de 100 compran</span></p>
-                  <p className="fuga-leak"><b>16</b>{" "}se caen y nadie sabe por qué</p>
-                  <p className="fuga-say">Y de los 16 que se cayeron al final, nadie registró por qué. Sin ese dato, la próxima decisión vuelve a ser a ciegas.</p>
+                  <p className="fuga-leak"><b>16</b>{" "}se caen y nadie sabe por quÃ©</p>
+                  <p className="fuga-say">Y de los 16 que se cayeron al final, nadie registrÃ³ por quÃ©. Sin ese dato, la prÃ³xima decisiÃ³n vuelve a ser a ciegas.</p>
                 </div>
                 <figure className="mock mock-close fuga-mock" aria-label="Ejemplo ilustrativo: 12 ventas de 100 clics">
-                  <p className="mk-hand" aria-hidden="true"><span className="mh-loss">−16<svg viewBox="0 0 120 64" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M26 10 C52 0 100 2 113 22 C124 40 100 60 60 61 C24 62 3 50 7 31 C10 18 26 8 52 5" /></svg></span><span className="mh-say">¿por qué? ni idea</span></p>
+                  <p className="mk-hand" aria-hidden="true"><span className="mh-loss">âˆ’16<svg viewBox="0 0 120 64" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M26 10 C52 0 100 2 113 22 C124 40 100 60 60 61 C24 62 3 50 7 31 C10 18 26 8 52 5" /></svg></span><span className="mh-say">Â¿por quÃ©? ni idea</span></p>
                   <div className="dots" data-dots="" aria-hidden="true" />
                   <div className="close-legend mono"><span><i className="k-sold" />12 ventas</span><span><i className="k-lost" />88 se fugaron</span></div>
-                  <div className="mf-top mono close-why"><span>Motivo de pérdida</span><span className="mk-slow">— sin registrar</span></div>
-                  <p className="mk-flag">Nadie anotó por qué se cayeron. La próxima decisión vuelve a ser a ciegas.</p>
+                  <div className="mf-top mono close-why"><span>Motivo de pÃ©rdida</span><span className="mk-slow">â€” sin registrar</span></div>
+                  <p className="mk-flag">Nadie anotÃ³ por quÃ© se cayeron. La prÃ³xima decisiÃ³n vuelve a ser a ciegas.</p>
                 </figure>
               </div>
               <ul className="fuga-table" aria-label="Lo que revisamos y lo que encontramos">
                 <li className="fuga-thead" aria-hidden="true"><span>Revisamos</span><span>Encontramos</span></li>
-                <li><svg aria-hidden="true"><use href="#s-cerrar" /></svg>Motivos de pérdida<em className="chip-f">sin anotar</em></li>
+                <li><svg aria-hidden="true"><use href="#s-cerrar" /></svg>Motivos de pÃ©rdida<em className="chip-f">sin anotar</em></li>
                 <li><svg aria-hidden="true"><use href="#s-doc" /></svg>Registro de ventas<em className="chip-f">a medias</em></li>
               </ul>
             </article>
@@ -1574,11 +1578,11 @@ export default function MapaDeFugas() {
         </div>
       </div>
       </section>
-      {/* ================= 3 · CALCULADORA ================= */}
+      {/* ================= 3 Â· CALCULADORA ================= */}
       <section className="section navy" id="calculadora" aria-labelledby="calc-title">{" "}
       <svg className="drip-pipe" viewBox="0 0 260 260" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
         <g transform="rotate(9 0 60)">
-          {/* tubo translúcido que entra desde el borde y termina quebrado */}
+          {/* tubo translÃºcido que entra desde el borde y termina quebrado */}
           <path d="M-20 34H170L180 47L168 59L182 72L170 86H-20Z" fill="#0d55ad" />
           <path d="M-20 34H170L180 47L168 59L182 72L170 86H-20Z" fill="#2396FE" opacity=".5" />
           <rect x="-20" y="34" width="200" height="5" fill="#0b63b8" />
@@ -1600,7 +1604,7 @@ export default function MapaDeFugas() {
       </svg>{" "}
       <svg className="drip-pipe is-right" viewBox="0 0 260 260" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
         <g transform="rotate(9 0 60)">
-          {/* tubo translúcido que entra desde el borde y termina quebrado */}
+          {/* tubo translÃºcido que entra desde el borde y termina quebrado */}
           <path d="M-20 34H170L180 47L168 59L182 72L170 86H-20Z" fill="#0d55ad" />
           <path d="M-20 34H170L180 47L168 59L182 72L170 86H-20Z" fill="#2396FE" opacity=".5" />
           <rect x="-20" y="34" width="200" height="5" fill="#0b63b8" />
@@ -1624,19 +1628,19 @@ export default function MapaDeFugas() {
         <div className="calc-card">
           <div className="section-head mdf-reveal">
             <p className="kicker">Calculadora</p>
-          <h2 className="h2 calc-title" id="calc-title">¿Y en tu negocio,{" "}<span className="lite">cuánto se escapa?</span></h2>
+          <h2 className="h2 calc-title" id="calc-title">Â¿Y en tu negocio,{" "}<span className="lite">cuÃ¡nto se escapa?</span></h2>
             <p className="lead">Tres de estos datos los conoces. El cuarto no, y ese es justamente el problema: es lo que el Mapa mide.</p>
           </div>
           <div className="calc mdf-reveal">
             <form className="calc-controls" id="calc" aria-labelledby="calc-title" onSubmit={noSubmit}>
               <div className="ctrl"><div className="ctrl-top"><label htmlFor="c-leads">Leads al mes</label><output htmlFor="c-leads" id="o-leads">300</output></div><input type="range" id="c-leads" min="50" max="2000" step="10" defaultValue="300" /></div>
-              <div className="ctrl"><div className="ctrl-top"><label htmlFor="c-close">De los leads que SÍ atiendes, ¿qué % cierra?</label><output htmlFor="c-close" id="o-close">10%</output></div><input type="range" id="c-close" min="1" max="50" step="1" defaultValue="10" /></div>
+              <div className="ctrl"><div className="ctrl-top"><label htmlFor="c-close">De los leads que SÃ atiendes, Â¿quÃ© % cierra?</label><output htmlFor="c-close" id="o-close">10%</output></div><input type="range" id="c-close" min="1" max="50" step="1" defaultValue="10" /></div>
               <div className="ctrl"><div className="ctrl-top"><label htmlFor="c-ticket">Ticket promedio</label><output htmlFor="c-ticket" id="o-ticket">S/ 800</output></div><input type="range" id="c-ticket" min="50" max="10000" step="50" defaultValue="800" /></div>
               <fieldset className="ctrl">
-                <legend>¿Cuántos leads se pierden por fugas?</legend>
+                <legend>Â¿CuÃ¡ntos leads se pierden por fugas?</legend>
                 <div className="scen">{" "}
                   <label><input type="radio" name="scen" value="25" />Conservador{" "}<b>25%</b></label>{" "}
-                  <label><input type="radio" name="scen" value="50" defaultChecked />Típico{" "}<b>50%</b></label>{" "}
+                  <label><input type="radio" name="scen" value="50" defaultChecked />TÃ­pico{" "}<b>50%</b></label>{" "}
                   <label><input type="radio" name="scen" value="75" />Alto{" "}<b>75%</b></label>{" "}
                 </div>
               </fieldset>
@@ -1646,63 +1650,63 @@ export default function MapaDeFugas() {
               <span className="lc-big" id="calc-big">S/ 12,000</span>{" "}
               <span className="lc-unit">de leads que ya pagaste con tu pauta.</span>{" "}
               <div className="lc-math" aria-hidden="true">{" "}
-                <span className="lm-k">Así se calcula</span>{" "}
-                <p className="lm-row"><span><b data-m="leads">300</b><small>leads al mes</small></span><i>×</i><span className="is-loss"><b data-m="loss">50%</b><small>se fugan</small></span><i>×</i><span><b data-m="close">10%</b><small>cierre</small></span><i>×</i><span><b data-m="ticket">S/ 800</b><small>ticket</small></span></p>
+                <span className="lm-k">AsÃ­ se calcula</span>{" "}
+                <p className="lm-row"><span><b data-m="leads">300</b><small>leads al mes</small></span><i>Ã—</i><span className="is-loss"><b data-m="loss">50%</b><small>se fugan</small></span><i>Ã—</i><span><b data-m="close">10%</b><small>cierre</small></span><i>Ã—</i><span><b data-m="ticket">S/ 800</b><small>ticket</small></span></p>
               </div>
               <dl className="lc-stats">
                 <div><dt>Leads perdidos</dt><dd id="k-lost">150</dd></div>
                 <div><dt>Ventas que no ocurren</dt><dd id="k-sales">15</dd></div>
-                <div><dt>Al año</dt><dd id="k-year">S/ 144,000</dd></div>
+                <div><dt>Al aÃ±o</dt><dd id="k-year">S/ 144,000</dd></div>
               </dl>
               <div className="calc-cta">
-                <p className="calc-cta-note">Esa cifra es una estimación. El Mapa te dice cuál de las cinco fugas se está llevando la mayor parte.</p>
+                <p className="calc-cta-note">Esa cifra es una estimaciÃ³n. El Mapa te dice cuÃ¡l de las cinco fugas se estÃ¡ llevando la mayor parte.</p>
                 <a className="btn calc-cta-btn" href="#agendar" data-cta="calculadora">Agendar llamada de 20 min{" "}<svg aria-hidden="true"><use href="#i-arrow" /></svg></a>
-                <span className="calc-cta-meta">20 min · sin costo</span>
+                <span className="calc-cta-meta">20 min Â· sin costo</span>
               </div>
             </div>
           </div>
         </div>
       </div>
       </section>
-      {/* ================= 4 · CRONOGRAMA ================= */}
+      {/* ================= 4 Â· CRONOGRAMA ================= */}
       <section className="section" id="metodo" aria-labelledby="metodo-title">
       <div className="wrap">
         <div className="section-head mdf-reveal">
-          <p className="kicker">Cómo lo hacemos</p>
-          <h2 className="h2" id="metodo-title">En 7 días hábiles,{" "}<span className="lite">de la sospecha a tres decisiones.</span></h2>
-          <p className="lead">Los datos muestran la fuga. El contexto revela la causa. Cruzamos datos, comportamiento y tecnología, y cada hallazgo sale clasificado como confirmado, probable o pendiente.</p>
+          <p className="kicker">CÃ³mo lo hacemos</p>
+          <h2 className="h2" id="metodo-title">En 7 dÃ­as hÃ¡biles,{" "}<span className="lite">de la sospecha a tres decisiones.</span></h2>
+          <p className="lead">Los datos muestran la fuga. El contexto revela la causa. Cruzamos datos, comportamiento y tecnologÃ­a, y cada hallazgo sale clasificado como confirmado, probable o pendiente.</p>
         </div>
         <div className="cal mdf-reveal">
           <div className="cal-bar">{" "}
-            <span className="cal-ttl"><b>Cronograma del Mapa</b><span>Mapa de Fugas · tu negocio</span></span>{" "}
-            <span className="cal-views" aria-hidden="true"><span>Día</span><span className="on">Semana</span><span>Mes</span></span>{" "}
-            <span className="cal-pill">7 días hábiles</span>{" "}
+            <span className="cal-ttl"><b>Cronograma del Mapa</b><span>Mapa de Fugas Â· tu negocio</span></span>{" "}
+            <span className="cal-views" aria-hidden="true"><span>DÃ­a</span><span className="on">Semana</span><span>Mes</span></span>{" "}
+            <span className="cal-pill">7 dÃ­as hÃ¡biles</span>{" "}
           </div>
           <div className="cal-body">
-            <div className="cal-head" aria-hidden="true"><span><small>Antes</small><em>—</em></span><span><small>Lun</small><em>Día 1</em></span><span><small>Mar</small><em>Día 2</em></span><span><small>Mié</small><em>Día 3</em></span><span><small>Jue</small><em>Día 4</em></span><span><small>Vie</small><em>Día 5</em></span><span><small>Lun</small><em>Día 6</em></span><span className="is-end"><small>Mar</small><em>Día 7</em></span></div>
+            <div className="cal-head" aria-hidden="true"><span><small>Antes</small><em>â€”</em></span><span><small>Lun</small><em>DÃ­a 1</em></span><span><small>Mar</small><em>DÃ­a 2</em></span><span><small>MiÃ©</small><em>DÃ­a 3</em></span><span><small>Jue</small><em>DÃ­a 4</em></span><span><small>Vie</small><em>DÃ­a 5</em></span><span><small>Lun</small><em>DÃ­a 6</em></span><span className="is-end"><small>Mar</small><em>DÃ­a 7</em></span></div>
             <div className="cal-grid" aria-hidden="true"><i /><i className="kick"><span>Kickoff</span></i><i /><i /><i /><i /><i className="wkd" /><i className="due"><span>Entrega</span></i></div>
             <ol className="cal-rows">
-              <li className="ev ev0" style={{ gridColumn: "1 / 2", gridRow: "1" }}><span className="ev-top"><span className="ev-when">Antes</span><span className="ev-dur">1 lote</span></span><b>Calificar</b><span className="ev-txt">Alcance e información en un solo lote.</span><span className="ev-who" aria-label="Responsables"><i className="av av-t" title="Tú">Tú</i><i className="av av-m" title="Manya">M</i></span></li>
-              <li className="ev ev1" style={{ gridColumn: "2 / 4", gridRow: "2" }}><span className="ev-tags"><span>Mapa visual</span></span><span className="ev-top"><span className="ev-when">Días 1–2</span><span className="ev-dur">2 días</span></span><b>Mapear</b><span className="ev-txt">Las cinco etapas y las dos prioritarias.</span><span className="ev-who" aria-label="Responsables"><i className="av av-m" title="Manya">M</i></span></li>
-              <li className="ev ev2" style={{ gridColumn: "4 / 6", gridRow: "3" }}><span className="ev-top"><span className="ev-when">Días 3–4</span><span className="ev-dur">2 días</span></span><b>Profundizar</b><span className="ev-txt">A fondo en las dos etapas con más oportunidad.</span><span className="ev-who" aria-label="Responsables"><i className="av av-m" title="Manya">M</i></span></li>
-              <li className="ev ev3" style={{ gridColumn: "6 / 7", gridRow: "4" }}><span className="ev-tags"><span>Matriz ejecutiva</span></span><span className="ev-top"><span className="ev-when">Día 5</span><span className="ev-dur">1 día</span></span><b>Priorizar</b><span className="ev-txt">Matriz y tres correcciones.</span><span className="ev-who" aria-label="Responsables"><i className="av av-m" title="Manya">M</i></span></li>
-              <li className="ev ev4" style={{ gridColumn: "7 / 9", gridRow: "5" }}><span className="ev-tags"><span>Tres correcciones</span></span><span className="ev-top"><span className="ev-when">Días 6–7</span><span className="ev-dur">2 días</span></span><b>Entregar</b><span className="ev-txt">Presentación ejecutiva y propuesta de corrección.</span><span className="ev-who" aria-label="Responsables"><i className="av av-t" title="Tú">Tú</i><i className="av av-m" title="Manya">M</i></span></li>
+              <li className="ev ev0" style={{ gridColumn: "1 / 2", gridRow: "1" }}><span className="ev-top"><span className="ev-when">Antes</span><span className="ev-dur">1 lote</span></span><b>Calificar</b><span className="ev-txt">Alcance e informaciÃ³n en un solo lote.</span><span className="ev-who" aria-label="Responsables"><i className="av av-t" title="TÃº">TÃº</i><i className="av av-m" title="Manya">M</i></span></li>
+              <li className="ev ev1" style={{ gridColumn: "2 / 4", gridRow: "2" }}><span className="ev-tags"><span>Mapa visual</span></span><span className="ev-top"><span className="ev-when">DÃ­as 1â€“2</span><span className="ev-dur">2 dÃ­as</span></span><b>Mapear</b><span className="ev-txt">Las cinco etapas y las dos prioritarias.</span><span className="ev-who" aria-label="Responsables"><i className="av av-m" title="Manya">M</i></span></li>
+              <li className="ev ev2" style={{ gridColumn: "4 / 6", gridRow: "3" }}><span className="ev-top"><span className="ev-when">DÃ­as 3â€“4</span><span className="ev-dur">2 dÃ­as</span></span><b>Profundizar</b><span className="ev-txt">A fondo en las dos etapas con mÃ¡s oportunidad.</span><span className="ev-who" aria-label="Responsables"><i className="av av-m" title="Manya">M</i></span></li>
+              <li className="ev ev3" style={{ gridColumn: "6 / 7", gridRow: "4" }}><span className="ev-tags"><span>Matriz ejecutiva</span></span><span className="ev-top"><span className="ev-when">DÃ­a 5</span><span className="ev-dur">1 dÃ­a</span></span><b>Priorizar</b><span className="ev-txt">Matriz y tres correcciones.</span><span className="ev-who" aria-label="Responsables"><i className="av av-m" title="Manya">M</i></span></li>
+              <li className="ev ev4" style={{ gridColumn: "7 / 9", gridRow: "5" }}><span className="ev-tags"><span>Tres correcciones</span></span><span className="ev-top"><span className="ev-when">DÃ­as 6â€“7</span><span className="ev-dur">2 dÃ­as</span></span><b>Entregar</b><span className="ev-txt">PresentaciÃ³n ejecutiva y propuesta de correcciÃ³n.</span><span className="ev-who" aria-label="Responsables"><i className="av av-t" title="TÃº">TÃº</i><i className="av av-m" title="Manya">M</i></span></li>
             </ol>
           </div>
           <div className="cal-foot">{" "}
             <span className="cal-legend"><i className="lg-m" />Manya trabaja</span>{" "}
                     <span className="cal-legend"><i className="lg-d" />Entrega</span>{" "}
-            <span className="cal-note">Los 7 días empiezan tras el pago, con toda la información en un solo lote.</span>{" "}
+            <span className="cal-note">Los 7 dÃ­as empiezan tras el pago, con toda la informaciÃ³n en un solo lote.</span>{" "}
           </div>
         </div>
       </div>
       </section>
-      {/* ================= 5 · PRUEBA SOCIAL ================= */}
+      {/* ================= 5 Â· PRUEBA SOCIAL ================= */}
       <section className="section navy" id="prueba" aria-labelledby="prueba-title">
       <div className="wrap">
         <div className="section-head mdf-reveal">
           <p className="kicker">Casos</p>
-          <h2 className="h2" id="prueba-title">Lo hemos hecho antes.{" "}<span className="lite">Y los números lo dicen.</span></h2>
+          <h2 className="h2" id="prueba-title">Lo hemos hecho antes.{" "}<span className="lite">Y los nÃºmeros lo dicen.</span></h2>
           <p className="lead">Resultados de proyectos Manya. Los casos son evidencia, no una promesa para tu negocio.</p>
         </div>
         <div className="proof mdf-reveal">
@@ -1711,7 +1715,7 @@ export default function MapaDeFugas() {
               <header className="case-top">{" "}
                 <img className="case-logo-img" src="/mapa-de-fugas/logo-storange.png" alt="Storange" width="1000" height="148" />{" "}
               </header>
-              <p className="case-fig"><b className="pcase-n">5.4x</b><span>más oportunidades desde Meta Ads</span></p>
+              <p className="case-fig"><b className="pcase-n">5.4x</b><span>mÃ¡s oportunidades desde Meta Ads</span></p>
               <div className="case-viz" role="img" aria-label="Conversaciones por WhatsApp: 1,471 desde Meta Ads frente a 270 desde Google Ads">{" "}
                 <span className="cv-k">Conversaciones por WhatsApp</span>{" "}
                 <div className="cv-row"><span>Meta Ads</span><i style={{ "--w": "100%" }} /><b>1,471</b></div>
@@ -1719,16 +1723,16 @@ export default function MapaDeFugas() {
               </div>
               <ul className="case-more">
                 <li><b>+34%</b>{" "}crecimiento mensual promedio</li>
-                <li><b>+62%</b>{" "}clientes nuevos desde el 2.º mes</li>
+                <li><b>+62%</b>{" "}clientes nuevos desde el 2.Âº mes</li>
               </ul>
               <figure className="case-quote">{" "}
-                <span className="cq-mark" aria-hidden="true">“</span>{" "}
-                <blockquote>Creíamos que el problema era la pauta. El diagnóstico nos mostró que los leads se enfriaban esperando respuesta. Lo corregimos primero y las conversaciones se multiplicaron.</blockquote>
+                <span className="cq-mark" aria-hidden="true">â€œ</span>{" "}
+                <blockquote>CreÃ­amos que el problema era la pauta. El diagnÃ³stico nos mostrÃ³ que los leads se enfriaban esperando respuesta. Lo corregimos primero y las conversaciones se multiplicaron.</blockquote>
                 <figcaption>{" "}
                   {/* Reemplazar por <img class="case-photo" src="foto-cliente.jpg" alt="Nombre del cliente"> */}{" "}
                   <span className="case-photo" role="img" aria-label="Foto del cliente pendiente">GC</span>{" "}
-                  <span className="cq-who"><b>G. C.</b><small>Gerencia comercial · Storange</small></span>{" "}
-                  {/* PENDIENTE: testimonio de ejemplo · reemplazar con texto real del cliente antes de publicar */}{" "}
+                  <span className="cq-who"><b>G. C.</b><small>Gerencia comercial Â· Storange</small></span>{" "}
+                  {/* PENDIENTE: testimonio de ejemplo Â· reemplazar con texto real del cliente antes de publicar */}{" "}
                 </figcaption>
               </figure>
             </article>
@@ -1736,23 +1740,23 @@ export default function MapaDeFugas() {
               <header className="case-top">{" "}
                 <img className="case-logo-img case-logo-navy" src="/mapa-de-fugas/logo-rovcal.webp" alt="ROVCAL" width="337" height="116" />{" "}
               </header>
-              <p className="case-fig"><b className="pcase-n">−61.8%</b><span>costo por lead</span></p>
-              <div className="case-viz" role="img" aria-label="Costo por lead: S/ 10.20 antes y S/ 3.90 después">{" "}
+              <p className="case-fig"><b className="pcase-n">âˆ’61.8%</b><span>costo por lead</span></p>
+              <div className="case-viz" role="img" aria-label="Costo por lead: S/ 10.20 antes y S/ 3.90 despuÃ©s">{" "}
                 <span className="cv-k">Costo por lead</span>{" "}
                 <div className="cv-row is-before"><span>Antes</span><i style={{ "--w": "100%" }} /><b>S/ 10.20</b></div>
-                <div className="cv-row"><span>Después</span><i style={{ "--w": "38.2%" }} /><b>S/ 3.90</b></div>
+                <div className="cv-row"><span>DespuÃ©s</span><i style={{ "--w": "38.2%" }} /><b>S/ 3.90</b></div>
               </div>
               <ul className="case-more">
                 <li><b>13</b>{" "}propiedades vendidas</li>
               </ul>
               <figure className="case-quote">{" "}
-                <span className="cq-mark" aria-hidden="true">“</span>{" "}
-                <blockquote>Bajamos el costo por lead a menos de la mitad, pero lo que más valoramos fue saber qué arreglar primero. Nada de reportes eternos: tres decisiones claras.</blockquote>
+                <span className="cq-mark" aria-hidden="true">â€œ</span>{" "}
+                <blockquote>Bajamos el costo por lead a menos de la mitad, pero lo que mÃ¡s valoramos fue saber quÃ© arreglar primero. Nada de reportes eternos: tres decisiones claras.</blockquote>
                 <figcaption>{" "}
                   {/* Reemplazar por <img class="case-photo" src="foto-cliente.jpg" alt="Nombre del cliente"> */}{" "}
                   <span className="case-photo" role="img" aria-label="Foto del cliente pendiente">GP</span>{" "}
-                  <span className="cq-who"><b>G. P.</b><small>Gerencia de proyecto · ROVCAL</small></span>{" "}
-                  {/* PENDIENTE: testimonio de ejemplo · reemplazar con texto real del cliente antes de publicar */}{" "}
+                  <span className="cq-who"><b>G. P.</b><small>Gerencia de proyecto Â· ROVCAL</small></span>{" "}
+                  {/* PENDIENTE: testimonio de ejemplo Â· reemplazar con texto real del cliente antes de publicar */}{" "}
                 </figcaption>
               </figure>
             </article>
@@ -1761,74 +1765,74 @@ export default function MapaDeFugas() {
         </div>
       </div>
       </section>
-      {/* ================= 6 · INVERSIÓN ================= */}
+      {/* ================= 6 Â· INVERSIÃ“N ================= */}
       <section className="section" id="inversion" aria-labelledby="inv-title">
       <div className="wrap">
         <div className="section-head mdf-reveal">
-          <p className="kicker">Inversión</p>
+          <p className="kicker">InversiÃ³n</p>
           <h2 className="h2" id="inv-title">USD 600.{" "}<span className="lite">Y si corriges con nosotros, vuelven a ti.</span></h2>
-          <p className="lead">Precio cerrado, alcance cerrado. Sabes dónde pierdes ventas antes de comprometerte con un servicio mensual.</p>
+          <p className="lead">Precio cerrado, alcance cerrado. Sabes dÃ³nde pierdes ventas antes de comprometerte con un servicio mensual.</p>
         </div>
         <p className="plans-lead">Los tres caminos empiezan con la misma llamada de 20 min.</p>
         <div className="plans">
           <article className="plan is-featured" aria-labelledby="plan-1">
             <header className="plan-head">
               <div className="plan-top"><span className="plan-ico" aria-hidden="true"><svg><use href="#i-map" /></svg></span><h3 id="plan-1">Mapa de Fugas</h3></div>
-              <p className="plan-desc">Dónde pierdes ventas y qué corregir primero.</p>
+              <p className="plan-desc">DÃ³nde pierdes ventas y quÃ© corregir primero.</p>
             </header>
             <div className="plan-sec plan-sec-price">
-              <p className="plan-price"><span className="plan-cur">USD</span><b>600</b><span className="plan-per"><span>+ IGV</span><span>pago único</span></span></p>
+              <p className="plan-price"><span className="plan-cur">USD</span><b>600</b><span className="plan-per"><span>+ IGV</span><span>pago Ãºnico</span></span></p>
             </div>
             <div className="plan-sec plan-sec-feats">
-              <p className="plan-label">Qué incluye</p>
+              <p className="plan-label">QuÃ© incluye</p>
               <ul className="plan-feats">
-                <li><svg aria-hidden="true"><use href="#i-check" /></svg>Entrega en 7 días hábiles</li>
+                <li><svg aria-hidden="true"><use href="#i-check" /></svg>Entrega en 7 dÃ­as hÃ¡biles</li>
                 <li><svg aria-hidden="true"><use href="#i-check" /></svg>Cinco etapas evaluadas, dos a fondo</li>
                 <li><svg aria-hidden="true"><use href="#i-check" /></svg>Mapa visual del recorrido</li>
                 <li><svg aria-hidden="true"><use href="#i-check" /></svg>Matriz ejecutiva de hallazgos</li>
                 <li><svg aria-hidden="true"><use href="#i-check" /></svg>Tres correcciones priorizadas</li>
-                <li><svg aria-hidden="true"><use href="#i-check" /></svg>Kickoff y presentación ejecutiva</li>
+                <li><svg aria-hidden="true"><use href="#i-check" /></svg>Kickoff y presentaciÃ³n ejecutiva</li>
               </ul>
             </div>
             <div className="plan-end">
-              <p className="plan-credit"><svg aria-hidden="true"><use href="#i-check" /></svg><span>Se acredita al 100% si corriges con nosotros<span className="credit-cond">Es crédito, no devolución de efectivo, si contratas la corrección dentro de los 15 días posteriores a la entrega.</span></span></p>{" "}
+              <p className="plan-credit"><svg aria-hidden="true"><use href="#i-check" /></svg><span>Se acredita al 100% si corriges con nosotros<span className="credit-cond">Es crÃ©dito, no devoluciÃ³n de efectivo, si contratas la correcciÃ³n dentro de los 15 dÃ­as posteriores a la entrega.</span></span></p>{" "}
               <a className="btn wide" href="#agendar" data-cta="inversion">Agendar llamada de 20 min{" "}<svg aria-hidden="true"><use href="#i-arrow" /></svg></a>{" "}
             </div>
           </article>
           <article className="plan" aria-labelledby="plan-2">
             <header className="plan-head">
-              <div className="plan-top"><span className="plan-ico is-rose" aria-hidden="true"><svg><use href="#i-wrench" /></svg></span><h3 id="plan-2">Corrección prioritaria</h3></div>
+              <div className="plan-top"><span className="plan-ico is-rose" aria-hidden="true"><svg><use href="#i-wrench" /></svg></span><h3 id="plan-2">CorrecciÃ³n prioritaria</h3></div>
               <p className="plan-desc">Intervenimos la fuga priorizada, implementamos y validamos.</p>
             </header>
             <div className="plan-sec plan-sec-price">
-              <p className="plan-price is-quote"><b>A medida</b><span className="plan-per">según el Mapa</span></p>
+              <p className="plan-price is-quote"><b>A medida</b><span className="plan-per">segÃºn el Mapa</span></p>
             </div>
             <div className="plan-sec plan-sec-feats">
-              <p className="plan-label">Qué incluye</p>
+              <p className="plan-label">QuÃ© incluye</p>
               <ul className="plan-feats">
                 <li><svg aria-hidden="true"><use href="#i-check" /></svg>Parte de las tres correcciones priorizadas del Mapa</li>
-                <li><svg aria-hidden="true"><use href="#i-check" /></svg>Corrección de la fuga priorizada</li>
-                <li><svg aria-hidden="true"><use href="#i-check" /></svg>Implementación y validación</li>
+                <li><svg aria-hidden="true"><use href="#i-check" /></svg>CorrecciÃ³n de la fuga priorizada</li>
+                <li><svg aria-hidden="true"><use href="#i-check" /></svg>ImplementaciÃ³n y validaciÃ³n</li>
                 <li><svg aria-hidden="true"><use href="#i-check" /></svg>Validamos con lo que entra al negocio, no solo con lo que reporta la plataforma</li>
               </ul>
             </div>
             <div className="plan-end">
-              <p className="plan-credit is-soft"><svg aria-hidden="true"><use href="#i-tag" /></svg><span><span className="plan-minus">− USD 600</span>{" "}si la contratas dentro de 15 días</span></p>{" "}
+              <p className="plan-credit is-soft"><svg aria-hidden="true"><use href="#i-tag" /></svg><span><span className="plan-minus">âˆ’ USD 600</span>{" "}si la contratas dentro de 15 dÃ­as</span></p>{" "}
               <a className="btn wide btn-outline" href="#agendar" data-cta="inversion-correccion">Agendar llamada de 20 min{" "}<svg aria-hidden="true"><use href="#i-arrow" /></svg></a>{" "}
             </div>
           </article>
           <article className="plan" aria-labelledby="plan-3">
             <header className="plan-head">
-              <div className="plan-top"><span className="plan-ico" aria-hidden="true"><svg><use href="#i-cycle" /></svg></span><h3 id="plan-3">Gestión continua</h3></div>
+              <div className="plan-top"><span className="plan-ico" aria-hidden="true"><svg><use href="#i-cycle" /></svg></span><h3 id="plan-3">GestiÃ³n continua</h3></div>
               <p className="plan-desc">Marketing y ventas optimizados, mes a mes.</p>
             </header>
             <div className="plan-sec plan-sec-price">
               <p className="plan-price is-quote"><b>Mensual</b><span className="plan-per">plan a medida</span></p>
             </div>
             <div className="plan-sec plan-sec-feats">
-              <p className="plan-label">Qué incluye</p>
+              <p className="plan-label">QuÃ© incluye</p>
               <ul className="plan-feats">
-                <li><svg aria-hidden="true"><use href="#i-check" /></svg>Optimización mes a mes</li>
+                <li><svg aria-hidden="true"><use href="#i-check" /></svg>OptimizaciÃ³n mes a mes</li>
                 <li><svg aria-hidden="true"><use href="#i-check" /></svg>Marketing y ventas en un mismo recorrido</li>
                 <li><svg aria-hidden="true"><use href="#i-check" /></svg>Seguimiento con tus datos reales</li>
                 <li><svg aria-hidden="true"><use href="#i-check" /></svg>Medimos leads, no likes: datos y contexto, no solo reportes</li>
@@ -1836,15 +1840,15 @@ export default function MapaDeFugas() {
               </ul>
             </div>
             <div className="plan-end">
-              <p className="plan-credit is-ghost"><svg aria-hidden="true"><use href="#i-cycle" /></svg><span>Después de corregir</span></p>{" "}
+              <p className="plan-credit is-ghost"><svg aria-hidden="true"><use href="#i-cycle" /></svg><span>DespuÃ©s de corregir</span></p>{" "}
               <a className="btn wide btn-outline" href="#agendar" data-cta="inversion-gestion">Agendar llamada de 20 min{" "}<svg aria-hidden="true"><use href="#i-arrow" /></svg></a>{" "}
             </div>
           </article>
         </div>{" "}
-        {/* Letra chica (oculta a pedido; la condición ya se lee en el plan): Se aplica como crédito, no como devolución de efectivo, si contratas la corrección dentro de los 15 días posteriores a la entrega. Aplican condiciones comerciales. */}{" "}
+        {/* Letra chica (oculta a pedido; la condiciÃ³n ya se lee en el plan): Se aplica como crÃ©dito, no como devoluciÃ³n de efectivo, si contratas la correcciÃ³n dentro de los 15 dÃ­as posteriores a la entrega. Aplican condiciones comerciales. */}{" "}
       </div>
       </section>
-      {/* ================= 7 · FAQ + CUALIFICACIÓN ================= */}
+      {/* ================= 7 Â· FAQ + CUALIFICACIÃ“N ================= */}
       <section className="section navy" id="faq" aria-labelledby="faq-title">
       <div className="wrap">
         <div className="section-head mdf-reveal">
@@ -1854,63 +1858,63 @@ export default function MapaDeFugas() {
       <div className="faq">
         <div className="faq-list">
           <details>
-            <summary>¿Qué me llevo de la llamada y qué me llevo del Mapa?</summary>
-            <p>En la llamada de 20 minutos conversamos sobre cómo llegan y cómo se atienden tus leads hoy. Con eso te doy una hipótesis de en cuál de las cinco etapas está tu fuga principal, y te digo si el Mapa aplica a tu caso. Lo que no hago es entrar a tus datos: en 20 minutos no se puede, y una cifra sin revisar no te sirve para decidir nada. El Mapa de Fugas es lo contrario: 7 días hábiles dentro de tu cuenta de pauta, tu CRM y tus conversaciones reales, para convertir esa hipótesis en evidencia con tus propios números, y decirte qué corregir primero.</p>
+            <summary>Â¿QuÃ© me llevo de la llamada y quÃ© me llevo del Mapa?</summary>
+            <p>En la llamada de 20 minutos conversamos sobre cÃ³mo llegan y cÃ³mo se atienden tus leads hoy. Con eso te doy una hipÃ³tesis de en cuÃ¡l de las cinco etapas estÃ¡ tu fuga principal, y te digo si el Mapa aplica a tu caso. Lo que no hago es entrar a tus datos: en 20 minutos no se puede, y una cifra sin revisar no te sirve para decidir nada. El Mapa de Fugas es lo contrario: 7 dÃ­as hÃ¡biles dentro de tu cuenta de pauta, tu CRM y tus conversaciones reales, para convertir esa hipÃ³tesis en evidencia con tus propios nÃºmeros, y decirte quÃ© corregir primero.</p>
           </details>
           <details>
-            <summary>¿Por qué pagar si otras agencias lo dan gratis?</summary>
-            <p>Un diagnóstico que se regala suele ser una presentación de ventas. Este tiene alcance definido, horas asignadas y cada hallazgo clasificado por evidencia. Y si corriges con nosotros, se acredita al 100%.</p>
+            <summary>Â¿Por quÃ© pagar si otras agencias lo dan gratis?</summary>
+            <p>Un diagnÃ³stico que se regala suele ser una presentaciÃ³n de ventas. Este tiene alcance definido, horas asignadas y cada hallazgo clasificado por evidencia. Y si corriges con nosotros, se acredita al 100%.</p>
           </details>
           <details>
-            <summary>¿Necesito CRM o cambiar de agencia?</summary>
-            <p>No. Revisamos exportaciones de WhatsApp Business si no tienes CRM, y el diagnóstico es independiente de tu proveedor actual.</p>
+            <summary>Â¿Necesito CRM o cambiar de agencia?</summary>
+            <p>No. Revisamos exportaciones de WhatsApp Business si no tienes CRM, y el diagnÃ³stico es independiente de tu proveedor actual.</p>
           </details>
           <details>
-            <summary>¿Qué necesito entregar y cuándo empiezan los 7 días?</summary>
-            <p>Datos del negocio, acceso de lectura a la pauta, el punto de conversión, CRM o hasta 20 conversaciones, y tus ventas. Los 7 días hábiles empiezan tras el pago y con todo en un solo lote.</p>
+            <summary>Â¿QuÃ© necesito entregar y cuÃ¡ndo empiezan los 7 dÃ­as?</summary>
+            <p>Datos del negocio, acceso de lectura a la pauta, el punto de conversiÃ³n, CRM o hasta 20 conversaciones, y tus ventas. Los 7 dÃ­as hÃ¡biles empiezan tras el pago y con todo en un solo lote.</p>
           </details>
           <details>
-            <summary>¿Garantizan resultados?</summary>
-            <p>No prometemos resultados sin evidencia. Te decimos qué tan firme es cada hallazgo: confirmado, probable o pendiente de validación.</p>
+            <summary>Â¿Garantizan resultados?</summary>
+            <p>No prometemos resultados sin evidencia. Te decimos quÃ© tan firme es cada hallazgo: confirmado, probable o pendiente de validaciÃ³n.</p>
           </details>
           <details>
-            <summary>¿Mis datos están seguros? Van a ver mi cuenta publicitaria y mi CRM.</summary>
-            {/* TODO(Maddy): confirmar que el acceso de solo lectura, la firma de NDA y la revocación al terminar sean parte del proceso antes de publicar. */}
-            <p>Trabajamos con accesos de solo lectura: vemos campañas, respuestas y conversaciones, pero no podemos modificar ni gastar tu presupuesto. Si necesitas un NDA, lo firmamos antes de empezar. Al terminar el Mapa revocamos los accesos, y tú puedes revocarlos antes desde tu cuenta.</p>
+            <summary>Â¿Mis datos estÃ¡n seguros? Van a ver mi cuenta publicitaria y mi CRM.</summary>
+            {/* TODO(Maddy): confirmar que el acceso de solo lectura, la firma de NDA y la revocaciÃ³n al terminar sean parte del proceso antes de publicar. */}
+            <p>Trabajamos con accesos de solo lectura: vemos campaÃ±as, respuestas y conversaciones, pero no podemos modificar ni gastar tu presupuesto. Si necesitas un NDA, lo firmamos antes de empezar. Al terminar el Mapa revocamos los accesos, y tÃº puedes revocarlos antes desde tu cuenta.</p>
           </details>
           <details>
-            <summary>¿Y si mi fuga está en mi equipo de ventas y no en marketing?</summary>
-            <p>El Mapa mide las cinco etapas, incluidas atender, acompañar y cerrar, que son del equipo comercial. Si la fuga está ahí, el Mapa lo muestra con evidencia y la corrección incluye proceso, no solo pauta.</p>
+            <summary>Â¿Y si mi fuga estÃ¡ en mi equipo de ventas y no en marketing?</summary>
+            <p>El Mapa mide las cinco etapas, incluidas atender, acompaÃ±ar y cerrar, que son del equipo comercial. Si la fuga estÃ¡ ahÃ­, el Mapa lo muestra con evidencia y la correcciÃ³n incluye proceso, no solo pauta.</p>
           </details>
         </div>
       </div>
       </div>
       </section>
-      {/* ================= 7b · QUÉ ES CADA COSA ================= */}
+      {/* ================= 7b Â· QUÃ‰ ES CADA COSA ================= */}
       <section className="section" id="que-es-cada-cosa" aria-labelledby="compare-title">
       <div className="wrap">
         <div className="section-head mdf-reveal">
-          <p className="kicker">Qué es cada cosa</p>
+          <p className="kicker">QuÃ© es cada cosa</p>
           <h2 className="h2" id="compare-title">La llamada califica.{" "}<span className="lite">El Mapa diagnostica.</span></h2>
         </div>
         <div className="compare mdf-reveal">
           <article className="cmp-card">
             <header className="cmp-head">
               <h3>Llamada</h3>
-              <p className="cmp-meta">20 min · sin costo</p>
+              <p className="cmp-meta">20 min Â· sin costo</p>
             </header>
             <ul className="cmp-list">
-              <li><svg aria-hidden="true"><use href="#i-check" /></svg>Conversamos sobre cómo llegan y cómo se atienden tus leads hoy</li>
-              <li><svg aria-hidden="true"><use href="#i-check" /></svg>No revisamos tus datos: no da tiempo y no sería serio</li>
-              <li><svg aria-hidden="true"><use href="#i-check" /></svg>Sales con una hipótesis de dónde está tu fuga principal</li>
-              <li><svg aria-hidden="true"><use href="#i-check" /></svg>Te digo si el Mapa aplica a tu caso. Si no aplica, también te lo digo</li>
+              <li><svg aria-hidden="true"><use href="#i-check" /></svg>Conversamos sobre cÃ³mo llegan y cÃ³mo se atienden tus leads hoy</li>
+              <li><svg aria-hidden="true"><use href="#i-check" /></svg>No revisamos tus datos: no da tiempo y no serÃ­a serio</li>
+              <li><svg aria-hidden="true"><use href="#i-check" /></svg>Sales con una hipÃ³tesis de dÃ³nde estÃ¡ tu fuga principal</li>
+              <li><svg aria-hidden="true"><use href="#i-check" /></svg>Te digo si el Mapa aplica a tu caso. Si no aplica, tambiÃ©n te lo digo</li>
             </ul>
             <p className="cmp-foot">La llamada no reemplaza al Mapa. Lo califica.</p>
           </article>
           <article className="cmp-card is-map">
             <header className="cmp-head">
               <h3>Mapa de Fugas</h3>
-              <p className="cmp-meta">USD 600 + IGV · 7 días hábiles</p>
+              <p className="cmp-meta">USD 600 + IGV Â· 7 dÃ­as hÃ¡biles</p>
             </header>
             <ul className="cmp-list">
               <li><svg aria-hidden="true"><use href="#i-check" /></svg>Entramos a tu cuenta de pauta, tu CRM y tus conversaciones reales</li>
@@ -1923,19 +1927,19 @@ export default function MapaDeFugas() {
         </div>
       </div>
       </section>
-      {/* ================= 8 · FORMULARIO ================= */}
+      {/* ================= 8 Â· FORMULARIO ================= */}
       <section className="section" id="agendar-sec" aria-labelledby="agendar-form-title">
       <div className="wrap capture" id="agendar">
         <div>
           <p className="kicker">Llamada de 20 min</p>
-          <h2 className="h2" id="agendar-form-title">¿Es para ti?{" "}<span className="lite">Responde y agenda con{" "}<mark className="hl">Maddy.</mark></span></h2>
+          <h2 className="h2" id="agendar-form-title">Â¿Es para ti?{" "}<span className="lite">Responde y agenda con{" "}<mark className="hl">Maddy.</mark></span></h2>
           <p className="lead">Si encaja, eliges tu horario en la misma pantalla. Si no, te lo decimos ahora y no pierdes la llamada.</p>
           <div className="fit-live" aria-live="polite">
-            <p className="fit-verdict" data-state="wait">Aquí verás si el Mapa de Fugas encaja contigo.</p>
+            <p className="fit-verdict" data-state="wait">AquÃ­ verÃ¡s si el Mapa de Fugas encaja contigo.</p>
             <ul className="fit-checks">
-              <li data-fit="pauta" data-state="wait"><span className="fit-ic" aria-hidden="true"><span className="fit-n">1</span><svg className="ic-ok"><use href="#i-check" /></svg><svg className="ic-no"><use href="#i-x" /></svg></span><span><b>Inversión en pauta</b><em>Desde USD 500 al mes.</em></span></li>
-              <li data-fit="equipo" data-state="wait"><span className="fit-ic" aria-hidden="true"><span className="fit-n">2</span><svg className="ic-ok"><use href="#i-check" /></svg><svg className="ic-no"><use href="#i-x" /></svg></span><span><b>Quién atiende</b><em>Alguien atiende las oportunidades que llegan.</em></span></li>
-              <li data-fit="ticket" data-state="wait"><span className="fit-ic" aria-hidden="true"><span className="fit-n">3</span><svg className="ic-ok"><use href="#i-check" /></svg><svg className="ic-no"><use href="#i-x" /></svg></span><span><b>Ticket promedio</b><em>Ventas de S/ 100 a más.</em></span></li>
+              <li data-fit="pauta" data-state="wait"><span className="fit-ic" aria-hidden="true"><span className="fit-n">1</span><svg className="ic-ok"><use href="#i-check" /></svg><svg className="ic-no"><use href="#i-x" /></svg></span><span><b>InversiÃ³n en pauta</b><em>Desde USD 500 al mes.</em></span></li>
+              <li data-fit="equipo" data-state="wait"><span className="fit-ic" aria-hidden="true"><span className="fit-n">2</span><svg className="ic-ok"><use href="#i-check" /></svg><svg className="ic-no"><use href="#i-x" /></svg></span><span><b>QuiÃ©n atiende</b><em>Alguien atiende las oportunidades que llegan.</em></span></li>
+              <li data-fit="ticket" data-state="wait"><span className="fit-ic" aria-hidden="true"><span className="fit-n">3</span><svg className="ic-ok"><use href="#i-check" /></svg><svg className="ic-no"><use href="#i-x" /></svg></span><span><b>Ticket promedio</b><em>Ventas de S/ 100 a mÃ¡s.</em></span></li>
             </ul>
           </div>
         </div>
@@ -1944,37 +1948,37 @@ export default function MapaDeFugas() {
             {/* Foto del equipo (opcional): descomentar y completar.
             <div class="form-person">
               <img src="foto-maddy.jpg" alt="Maddy" width="48" height="48">
-              <span><b>Maddy</b><small>Consultora comercial · Manya</small></span>
+              <span><b>Maddy</b><small>Consultora comercial Â· Manya</small></span>
             </div> */}{" "}
             <b>Agenda tu llamada de 20 min</b>{" "}
             <ul className="price-pills" aria-label="Precio">
-              <li className="pill pill-free"><svg aria-hidden="true"><use href="#i-check" /></svg>Llamada sin costo · 20 min</li>
-              <li className="pill pill-price">Mapa de Fugas · USD 600 + IGV</li>
+              <li className="pill pill-free"><svg aria-hidden="true"><use href="#i-check" /></svg>Llamada sin costo Â· 20 min</li>
+              <li className="pill pill-price">Mapa de Fugas Â· USD 600 + IGV</li>
             </ul>{" "}
             <span>Respondes unas preguntas y eliges tu horario al final. La llamada no es el Mapa: es para ver si el Mapa aplica a tu caso.</span>{" "}
           </div>
           <div className="stepper">{" "}
-            <span className="step-label" id="stepLabel">Paso 1 de 4 · Encaje</span>{" "}
+            <span className="step-label" id="stepLabel">Paso 1 de 4 Â· Encaje</span>{" "}
             <div className="bar" aria-hidden="true"><i id="barFill" /></div>
           </div>
           <form id="leadForm" noValidate>
             <div id="step1" className="fieldset">
-              <p className="step-note">Tres preguntas para saber si el Mapa aplica a tu caso. Todavía no pedimos tus datos.</p>
+              <p className="step-note">Tres preguntas para saber si el Mapa aplica a tu caso. TodavÃ­a no pedimos tus datos.</p>
               <div className="field">{" "}
-                <label htmlFor="pauta">¿Cuánto inviertes en publicidad digital al mes?</label>{" "}
+                <label htmlFor="pauta">Â¿CuÃ¡nto inviertes en publicidad digital al mes?</label>{" "}
                 <select id="pauta" name="pauta" required data-error="e-pauta">
                   <option value="">Selecciona un rango</option>
-                  <option value="nada">Aún no invertimos en publicidad</option>
+                  <option value="nada">AÃºn no invertimos en publicidad</option>
                   <option value="bajo">Menos de USD 500</option>
-                  <option value="500">USD 500 – 999</option>
-                  <option value="1000">USD 1,000 – 1,999</option>
-                  <option value="2000">USD 2,000 – 4,999</option>
-                  <option value="5000">USD 5,000 o más</option>
+                  <option value="500">USD 500 â€“ 999</option>
+                  <option value="1000">USD 1,000 â€“ 1,999</option>
+                  <option value="2000">USD 2,000 â€“ 4,999</option>
+                  <option value="5000">USD 5,000 o mÃ¡s</option>
                 </select>{" "}
-                <span className="err" id="e-pauta">Elige un rango de inversión mensual.</span>{" "}
+                <span className="err" id="e-pauta">Elige un rango de inversiÃ³n mensual.</span>{" "}
               </div>
               <div className="field">{" "}
-                <label htmlFor="equipo" id="equipoLabel">¿Quién atiende hoy las oportunidades que llegan?</label>{" "}
+                <label htmlFor="equipo" id="equipoLabel">Â¿QuiÃ©n atiende hoy las oportunidades que llegan?</label>{" "}
                 <select id="equipo" name="equipo" required data-error="e-equipo">
                   <option value="">Selecciona</option>
                   <option value="equipo">Un equipo comercial</option>
@@ -1982,17 +1986,17 @@ export default function MapaDeFugas() {
                   <option value="mixto">Lo atiendo yo, entre otras cosas</option>
                   <option value="nadie">Hoy nadie de forma consistente</option>
                 </select>{" "}
-                <span className="err" id="e-equipo">Elige quién atiende las oportunidades.</span>{" "}
+                <span className="err" id="e-equipo">Elige quiÃ©n atiende las oportunidades.</span>{" "}
               </div>
               <div className="field">{" "}
                 <label htmlFor="ticket">Valor de una venta</label>{" "}
                 <select id="ticket" name="ticket" required data-error="e-ticket" data-hint="h-ticket">
                   <option value="">Selecciona un rango</option>
                   <option value="lt100">Menos de S/ 100</option>
-                  <option value="100">S/ 100 – 499</option>
-                  <option value="500">S/ 500 – 1,999</option>
-                  <option value="2000">S/ 2,000 – 9,999</option>
-                  <option value="10000">S/ 10,000 o más</option>
+                  <option value="100">S/ 100 â€“ 499</option>
+                  <option value="500">S/ 500 â€“ 1,999</option>
+                  <option value="2000">S/ 2,000 â€“ 9,999</option>
+                  <option value="10000">S/ 10,000 o mÃ¡s</option>
                 </select>{" "}
                 <span className="hint" id="h-ticket">Ticket promedio por venta.</span>{" "}
                 <span className="err" id="e-ticket">Elige un rango aproximado.</span>{" "}
@@ -2002,7 +2006,7 @@ export default function MapaDeFugas() {
               </div>
             </div>
             <div id="step2" className="fieldset hidden">
-              <p className="step-note">Encaja. Ahora sí, tus datos para la llamada.</p>
+              <p className="step-note">Encaja. Ahora sÃ­, tus datos para la llamada.</p>
               <div className="field">{" "}
                 <label htmlFor="nombre">Tu nombre</label>{" "}
                 <input id="nombre" name="nombre" type="text" autoComplete="name" autoCapitalize="words" spellCheck="false" enterKeyHint="next" maxLength="60" required placeholder="Nombre y apellido" data-error="e-nombre" />{" "}
@@ -2016,8 +2020,8 @@ export default function MapaDeFugas() {
               <div className="field">{" "}
                 <label htmlFor="correo">Correo</label>{" "}
                 <input id="correo" name="correo" type="email" inputMode="email" autoComplete="email" autoCapitalize="off" spellCheck="false" enterKeyHint="next" maxLength="120" required placeholder="nombre@empresa.com" data-error="e-correo" data-hint="h-correo" />{" "}
-                <span className="hint" id="h-correo">Aquí te llega la invitación con el link de Meet.</span>{" "}
-                <span className="err" id="e-correo">Escribe un correo válido (ej.: nombre@empresa.com).</span>{" "}
+                <span className="hint" id="h-correo">AquÃ­ te llega la invitaciÃ³n con el link de Meet.</span>{" "}
+                <span className="err" id="e-correo">Escribe un correo vÃ¡lido (ej.: nombre@empresa.com).</span>{" "}
               </div>
               {/* Campo trampa para bots: las personas no lo ven ni lo completan */}
               <div className="hp" aria-hidden="true"><label htmlFor="sitio">No completar</label><input id="sitio" name="sitio" type="text" tabIndex={-1} autoComplete="off" /></div>
@@ -2025,7 +2029,7 @@ export default function MapaDeFugas() {
                 <div className="field">{" "}
                   <label htmlFor="telefono">WhatsApp</label>{" "}
                   <div className="tel-wrap">
-                    <select id="pais" name="pais" className="tel-cc is-select" aria-label="Código de país del WhatsApp" defaultValue="51">
+                    <select id="pais" name="pais" className="tel-cc is-select" aria-label="CÃ³digo de paÃ­s del WhatsApp" defaultValue="51">
                       <option value="51">+51</option>
                       <option value="52">+52</option>
                       <option value="56">+56</option>
@@ -2037,24 +2041,24 @@ export default function MapaDeFugas() {
                     </select>
                     <input id="telefono" name="telefono" type="tel" inputMode="numeric" autoComplete="tel-national" enterKeyHint="next" maxLength="11" required placeholder="9XX XXX XXX" data-error="e-tel" data-hint="h-tel" />
                   </div>{" "}
-                  <span className="hint" id="h-tel">Tu número de 9 dígitos, sin el +51.</span>{" "}
-                  <span className="err" id="e-tel">Escribe tu celular: 9 dígitos que empiezan con 9 (9XX XXX XXX).</span>{" "}
+                  <span className="hint" id="h-tel">Tu nÃºmero de 9 dÃ­gitos, sin el +51.</span>{" "}
+                  <span className="err" id="e-tel">Escribe tu celular: 9 dÃ­gitos que empiezan con 9 (9XX XXX XXX).</span>{" "}
                 </div>
                 <div className="field">{" "}
                   <label htmlFor="cargo">Tu rol</label>{" "}
                   <select id="cargo" name="cargo" required data-error="e-cargo">
                     <option value="">Selecciona</option>
-                    <option>Dueño/a o socio/a</option>
+                    <option>DueÃ±o/a o socio/a</option>
                     <option>Gerencia general o comercial</option>
-                    <option>Líder de marketing</option>
-                    <option>Líder de ecommerce</option>
+                    <option>LÃ­der de marketing</option>
+                    <option>LÃ­der de ecommerce</option>
                     <option>Otro rol</option>
                   </select>{" "}
                   <span className="err" id="e-cargo">Elige tu rol en la empresa.</span>{" "}
                 </div>
               </div>
               <div className="actions-row">{" "}
-                <button type="button" className="btn quiet" data-back="1">Atrás</button>{" "}
+                <button type="button" className="btn quiet" data-back="1">AtrÃ¡s</button>{" "}
                 <button className="btn" type="button" data-next="3">Continuar{" "}<svg aria-hidden="true"><use href="#i-arrow" /></svg></button>{" "}
               </div>
               <p className="privacy">Al continuar aceptas que Manya use estos datos para contactarte sobre esta llamada. No los compartimos con terceros.</p>
@@ -2066,28 +2070,28 @@ export default function MapaDeFugas() {
                   <label htmlFor="rubro">Rubro <span className="opt">(opcional)</span></label>{" "}
                   <select id="rubro" name="rubro">
                     <option value="">Selecciona</option>
-                    <option value="salud">Salud o clínica</option>
-                    <option value="inmobiliaria">Inmobiliaria o construcción</option>
-                    <option value="educacion">Educación</option>
+                    <option value="salud">Salud o clÃ­nica</option>
+                    <option value="inmobiliaria">Inmobiliaria o construcciÃ³n</option>
+                    <option value="educacion">EducaciÃ³n</option>
                     <option value="b2b">Servicios a empresas (B2B)</option>
                     <option value="retail">Ecommerce o retail</option>
                     <option value="otro">Otro rubro</option>
                   </select>{" "}
                 </div>
                 <div className="field">{" "}
-                  <label htmlFor="modelo">¿Cómo vendes? <span className="opt">(opcional)</span></label>{" "}
+                  <label htmlFor="modelo">Â¿CÃ³mo vendes? <span className="opt">(opcional)</span></label>{" "}
                   <select id="modelo" name="modelo">
                     <option value="">Selecciona</option>
-                    <option value="b2b">Venta asistida: un asesor cotiza o se reúne</option>
+                    <option value="b2b">Venta asistida: un asesor cotiza o se reÃºne</option>
                     <option value="whatsapp">Por WhatsApp: consultas, citas o pedidos</option>
                     <option value="ecommerce">Ecommerce: compran y pagan en tu web</option>
                   </select>{" "}
                 </div>
               </div>
               <div className="field">{" "}
-                <span className="flabel" id="canales-label">¿Dónde podemos conocer tu negocio? <span className="opt">(opcional)</span></span>{" "}
+                <span className="flabel" id="canales-label">Â¿DÃ³nde podemos conocer tu negocio? <span className="opt">(opcional)</span></span>{" "}
                 <div className="chips" role="group" aria-labelledby="canales-label">{" "}
-                  <button type="button" className="chip-btn" data-channel="web" aria-pressed="false"><span className="dot"><svg aria-hidden="true"><use href="#i-check" /></svg></span>Página web</button>{" "}
+                  <button type="button" className="chip-btn" data-channel="web" aria-pressed="false"><span className="dot"><svg aria-hidden="true"><use href="#i-check" /></svg></span>PÃ¡gina web</button>{" "}
                   <button type="button" className="chip-btn" data-channel="instagram" aria-pressed="false"><span className="dot"><svg aria-hidden="true"><use href="#i-check" /></svg></span>Instagram</button>{" "}
                   <button type="button" className="chip-btn" data-channel="facebook" aria-pressed="false"><span className="dot"><svg aria-hidden="true"><use href="#i-check" /></svg></span>Facebook</button>{" "}
                   <button type="button" className="chip-btn" data-channel="tiktok" aria-pressed="false"><span className="dot"><svg aria-hidden="true"><use href="#i-check" /></svg></span>TikTok</button>{" "}
@@ -2095,7 +2099,7 @@ export default function MapaDeFugas() {
                 </div>
               </div>
               <div className="chip-fields">
-                <div className="field hidden" data-field="web"><label htmlFor="web">Tu página web</label><input id="web" name="web" type="text" inputMode="url" autoComplete="url" autoCapitalize="off" spellCheck="false" enterKeyHint="next" maxLength="200" placeholder="tunegocio.com" /></div>
+                <div className="field hidden" data-field="web"><label htmlFor="web">Tu pÃ¡gina web</label><input id="web" name="web" type="text" inputMode="url" autoComplete="url" autoCapitalize="off" spellCheck="false" enterKeyHint="next" maxLength="200" placeholder="tunegocio.com" /></div>
                 <div className="field hidden" data-field="instagram"><label htmlFor="instagram">Tu Instagram</label><input id="instagram" name="instagram" type="text" autoCapitalize="off" spellCheck="false" enterKeyHint="next" maxLength="31" placeholder="@tunegocio" /></div>
                 <div className="field hidden" data-field="facebook"><label htmlFor="facebook">Tu Facebook</label><input id="facebook" name="facebook" type="text" inputMode="url" autoComplete="url" autoCapitalize="off" spellCheck="false" enterKeyHint="next" maxLength="200" placeholder="facebook.com/tunegocio" /></div>
                 <div className="field hidden" data-field="tiktok"><label htmlFor="tiktok">Tu TikTok</label><input id="tiktok" name="tiktok" type="text" autoCapitalize="off" spellCheck="false" enterKeyHint="next" maxLength="31" placeholder="@tunegocio" /></div>
@@ -2104,7 +2108,7 @@ export default function MapaDeFugas() {
               <p className="inline-error hidden" id="channelError" role="alert">Revisa la web o el usuario: parece incompleto.</p>
               <div className="row2">
                 <div className="field">{" "}
-                  <label htmlFor="medicion">¿Dónde registras tus leads? <span className="opt">(opcional)</span></label>{" "}
+                  <label htmlFor="medicion">Â¿DÃ³nde registras tus leads? <span className="opt">(opcional)</span></label>{" "}
                   <select id="medicion" name="medicion">
                     <option value="">Selecciona</option>
                     <option value="kommo">En Kommo</option>
@@ -2114,18 +2118,18 @@ export default function MapaDeFugas() {
                   </select>{" "}
                 </div>
                 <div className="field">{" "}
-                  <label htmlFor="urgencia">¿Cuándo lo quieres listo? <span className="opt">(opcional)</span></label>{" "}
+                  <label htmlFor="urgencia">Â¿CuÃ¡ndo lo quieres listo? <span className="opt">(opcional)</span></label>{" "}
                   <select id="urgencia" name="urgencia">
                     <option value="">Selecciona</option>
                     <option value="ya">Este mes, es prioridad</option>
-                    <option value="pronto">El próximo mes</option>
+                    <option value="pronto">El prÃ³ximo mes</option>
                     <option value="validar">Depende de validarlo internamente</option>
                     <option value="explorando">Solo estoy explorando</option>
                   </select>{" "}
                 </div>
               </div>
               <div className="actions-row">{" "}
-                <button type="button" className="btn quiet" data-back="2">Atrás</button>{" "}
+                <button type="button" className="btn quiet" data-back="2">AtrÃ¡s</button>{" "}
                 <button type="button" className="btn" id="submitBtn">Ver horarios{" "}<svg aria-hidden="true"><use href="#i-arrow" /></svg></button>{" "}
               </div>
             </div>
@@ -2134,7 +2138,7 @@ export default function MapaDeFugas() {
             <div className="slots" id="slotPicker">
               <div className="slots-head" id="slotsHead">
                 <h3 className="h3" id="slotsTitle" tabIndex={-1}>Elige tu horario</h3>
-                <p className="slots-sub">Videollamada por Google Meet{" "}·{" "}<span id="slotsDur">20 min</span>{" "}·{" "}hora de Lima</p>
+                <p className="slots-sub">Videollamada por Google Meet{" "}Â·{" "}<span id="slotsDur">20 min</span>{" "}Â·{" "}hora de Lima</p>
               </div>
               <div className="slots-body" id="slotsBody" aria-live="polite" />
             </div>
@@ -2142,7 +2146,7 @@ export default function MapaDeFugas() {
           </div>
           <div id="stepNoFit" className="nofit hidden">
             <h3 className="h3">Por ahora el Mapa de Fugas{" "}<em>no es tu siguiente paso.</em></h3>
-            <p id="noFitReason">El diagnóstico analiza un recorrido comercial que ya está en marcha. Sin eso, no habría evidencia que revisar.</p>
+            <p id="noFitReason">El diagnÃ³stico analiza un recorrido comercial que ya estÃ¡ en marcha. Sin eso, no habrÃ­a evidencia que revisar.</p>
             <div className="reqs">{" "}
               <span className="reqs-k">Para que tenga sentido necesitas</span>{" "}
               <ul>
@@ -2150,12 +2154,12 @@ export default function MapaDeFugas() {
                 <li><strong>Al menos una persona</strong>{" "}atendiendo las oportunidades que llegan.</li>
               </ul>
             </div>
-            <p>Cuando lo tengas andando, vuelve a esta página y lo revisamos.</p>
+            <p>Cuando lo tengas andando, vuelve a esta pÃ¡gina y lo revisamos.</p>
             <form className="optin" id="optinForm" noValidate>
               <label htmlFor="optinEmail">Te aviso cuando saquemos algo para tu etapa</label>
               <div className="optin-row">
                 <input id="optinEmail" name="email" type="email" inputMode="email" autoComplete="email" autoCapitalize="off" spellCheck="false" maxLength="120" placeholder="nombre@empresa.com" required />
-                <button className="btn" type="submit" id="optinSubmit">Avísame</button>
+                <button className="btn" type="submit" id="optinSubmit">AvÃ­same</button>
               </div>
               <div className="hp" aria-hidden="true"><label htmlFor="optinSitio">No completar</label><input id="optinSitio" name="sitio" type="text" tabIndex={-1} autoComplete="off" /></div>
               <p className="optin-msg" id="optinMsg" role="status" aria-live="polite" />
