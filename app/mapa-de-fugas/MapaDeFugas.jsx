@@ -1,10 +1,10 @@
 'use client'
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import { DM_Mono } from 'next/font/google'
 import Image from 'next/image'
 import { captureClickIds, captureUtms } from '@/lib/utm'
 import { eventIds, hashedUserData } from '@/lib/tracking'
-import { COUNTRIES, flagFor } from './countries'
+import { COUNTRIES } from './countries'
 import './mapa-de-fugas.css'
 
 const dmMono = DM_Mono({ subsets: ['latin'], weight: ['400', '500'], display: 'swap', variable: '--mdf-dmmono' })
@@ -123,8 +123,8 @@ const J = {
 const CASES = [
   { tag: 'Fuga en ¿Te ven?', num: '5.4×', lbl: 'más oportunidades de venta', txt: 'Storange tocó techo con Google Ads. Movimos la demanda a Meta + WhatsApp: +62% de clientes nuevos desde el segundo mes.', per: '8 meses · 2025–2026', logo: { src: '/mapa-de-fugas/logo-storange.png', width: 1000, height: 148, alt: 'Storange' } },
   { tag: 'Fuga en ¿Te contactan?', num: '−61.8%', lbl: 'de costo por lead', txt: 'ROVCAL venía de una agencia sin métricas. Ordenamos landings, formularios y trazabilidad: 13 propiedades vendidas.', per: '15 meses · 2025–2026', logo: { src: '/mapa-de-fugas/logo-rovcal.webp', width: 337, height: 116, alt: 'ROVCAL', navy: true } },
-  { tag: 'Fuga en ¿Llegan a la cita?', num: '−51.5%', lbl: 'de costo por asistente', txt: 'Colegio Bertolt Brecht no sabía qué pasaba con cada lead en sus 3 sedes. Con CRM y confirmación automática, +80% de asistentes.', per: '3 meses · 2025', wordmark: 'Colegio Bertolt Brecht' },
-  { tag: 'Fuga en ¿La reunión avanza?', num: '+139%', lbl: 'en ventas generadas', txt: 'SAM Taller venía de dos agencias. No era generar leads: era cerrarlos. El ROAS pasó de 4.98× a 9.48×.', per: 'Q1 · 2026', wordmark: 'SAM Taller' },
+  { tag: 'Fuga en ¿Llegan a la cita?', num: '−51.5%', lbl: 'de costo por asistente', txt: 'Colegio Bertolt Brecht no sabía qué pasaba con cada lead en sus 3 sedes. Con CRM y confirmación automática, +80% de asistentes.', per: '3 meses · 2025', logo: { src: '/mapa-de-fugas/logo-bertolt-brecht.png', width: 140, height: 46, alt: 'Colegio Bertolt Brecht' } },
+  { tag: 'Fuga en ¿La reunión avanza?', num: '+139%', lbl: 'en ventas generadas', txt: 'SAM Taller venía de dos agencias. No era generar leads: era cerrarlos. El ROAS pasó de 4.98× a 9.48×.', per: 'Q1 · 2026', logo: { src: '/mapa-de-fugas/logo-sam.svg', width: 500, height: 500, alt: 'SAM Taller' } },
 ]
 
 const INVERSION_TO_PAUTA = {
@@ -153,78 +153,39 @@ function formatDay(ymd) {
   return new Intl.DateTimeFormat('es-PE', { weekday: 'short', day: 'numeric', month: 'short' }).format(d).replace(/\.$/, '')
 }
 
-const normCountry = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
-
-const FREQUENT_CODES = ['PE', 'MX', 'CL', 'CO', 'AR', 'EC', 'ES', 'US']
-const FREQUENT = FREQUENT_CODES.map((code) => COUNTRIES.find((c) => c.code === code)).filter(Boolean)
-const FREQUENT_SET = new Set(FREQUENT_CODES)
-const REST = COUNTRIES.filter((c) => !FREQUENT_SET.has(c.code))
-
-// Custom country picker: SVG flags (emoji flags do not render on Windows Chrome), search by name/code.
+// Country picker: SVG flags (emoji flags do not render on Windows Chrome), short fixed list.
 function CountryPicker({ value, countryCode, onChange }) {
   const [open, setOpen] = useState(false)
-  const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
   const btnRef = useRef(null)
   const boxRef = useRef(null)
-  const searchRef = useRef(null)
   const listRef = useRef(null)
 
   const selected = COUNTRIES.find((c) => c.code === countryCode) || COUNTRIES.find((c) => c.dial === value) || COUNTRIES[0]
-  const visible = useMemo(() => {
-    const q = normCountry(query).trim()
-    if (!q) return [...FREQUENT, ...REST]
-    const digits = q.replace(/^\+/, '')
-    return COUNTRIES.filter((c) => normCountry(c.name).includes(q) || c.dial.includes(digits) || c.code.toLowerCase().includes(q))
-  }, [query])
-  const visibleIndex = useMemo(() => new Map(visible.map((c, i) => [c.code, i])), [visible])
-  const searching = normCountry(query).trim().length > 0
 
-  useEffect(() => { setActive(0) }, [query])
-  useEffect(() => { if (open) searchRef.current?.focus() }, [open])
   useEffect(() => {
     if (!open) return undefined
-    const onDown = (e) => { if (!boxRef.current?.contains(e.target)) { setOpen(false); setQuery('') } }
-    document.addEventListener('mousedown', onDown)
-    return () => document.removeEventListener('mousedown', onDown)
-  }, [open])
-  useEffect(() => {
-    if (!open) return
-    const country = visible[active]
-    if (country) listRef.current?.querySelector(`#cc-opt-${country.code}`)?.scrollIntoView({ block: 'nearest' })
-  }, [active, open, visible])
+    setActive(Math.max(0, COUNTRIES.findIndex((c) => c.code === selected.code)))
+    listRef.current?.focus()
+    const onDown = (e) => { if (!boxRef.current?.contains(e.target)) setOpen(false) }
+    document.addEventListener("mousedown", onDown)
+    return () => document.removeEventListener("mousedown", onDown)
+  }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const close = () => { setOpen(false); setQuery(''); btnRef.current?.focus() }
+  const close = () => { setOpen(false); btnRef.current?.focus() }
   const choose = (country) => { onChange(country); close() }
 
   function onButtonKey(e) {
-    if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault(); setOpen(true); return
-    }
-    if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
-      e.preventDefault(); setOpen(true); setQuery(e.key)
-    }
+    if (["ArrowDown", "ArrowUp", "Enter", " "].includes(e.key)) { e.preventDefault(); setOpen(true) }
   }
-  function onSearchKey(e) {
-    if (e.key === 'ArrowDown') { e.preventDefault(); setActive((i) => Math.min(visible.length - 1, i + 1)) }
-    else if (e.key === 'ArrowUp') { e.preventDefault(); setActive((i) => Math.max(0, i - 1)) }
-    else if (e.key === 'Enter') { e.preventDefault(); const c = visible[active]; if (c) choose(c) }
-    else if (e.key === 'Escape') { e.preventDefault(); close() }
+  function onListKey(e) {
+    if (e.key === "ArrowDown") { e.preventDefault(); setActive((i) => Math.min(COUNTRIES.length - 1, i + 1)) }
+    else if (e.key === "ArrowUp") { e.preventDefault(); setActive((i) => Math.max(0, i - 1)) }
+    else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choose(COUNTRIES[active]) }
+    else if (e.key === "Escape" || e.key === "Tab") { e.preventDefault(); close() }
   }
 
-  const renderOption = (c) => {
-    const i = visibleIndex.get(c.code)
-    const F = flagFor(c.code)
-    return (
-      <li key={c.code} id={`cc-opt-${c.code}`} role="option" aria-selected={c.code === selected.code} className={i === active ? 'is-active' : undefined} onMouseEnter={() => setActive(i)} onClick={() => choose(c)}>
-        {F ? <F className="cc-flag" /> : <span className="cc-flag cc-flag-fallback">{c.code}</span>}
-        <span className="cc-name">{c.name}</span>
-        <span className="cc-dial">{c.dial}</span>
-      </li>
-    )
-  }
-
-  const SelectedFlag = flagFor(selected.code)
+  const SelectedFlag = selected.Flag
   return (
     <div className="cc" ref={boxRef}>
       <button
@@ -237,38 +198,29 @@ function CountryPicker({ value, countryCode, onChange }) {
         onClick={() => setOpen((o) => !o)}
         onKeyDown={onButtonKey}
       >
-        {SelectedFlag ? <SelectedFlag className="cc-flag" /> : <span className="cc-flag cc-flag-fallback">{selected.code}</span>}
+        <SelectedFlag className="cc-flag" />
         <span className="cc-dial-code">{selected.dial}</span>
         <span className="cc-caret" aria-hidden="true">▾</span>
       </button>
       {open && (
         <div className="cc-pop">
-          <input
-            ref={searchRef}
-            type="text"
-            className="cc-search"
-            placeholder="Buscar país"
-            aria-label="Buscar país"
-            aria-controls="cc-listbox"
-            aria-activedescendant={visible[active] ? `cc-opt-${visible[active].code}` : undefined}
-            autoComplete="off"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={onSearchKey}
-          />
-          <ul className="cc-list" id="cc-listbox" role="listbox" aria-label="Países" ref={listRef}>
-            {visible.length === 0 ? (
-              <li className="empty">Sin resultados</li>
-            ) : searching ? (
-              visible.map(renderOption)
-            ) : (
-              <>
-                <li className="cc-group" role="presentation">Frecuentes</li>
-                {FREQUENT.map(renderOption)}
-                <li className="cc-group" role="presentation">Más países</li>
-                {REST.map(renderOption)}
-              </>
-            )}
+          <ul
+            className="cc-list"
+            id="cc-listbox"
+            role="listbox"
+            aria-label="Países"
+            tabIndex={-1}
+            ref={listRef}
+            aria-activedescendant={`cc-opt-${COUNTRIES[active].code}`}
+            onKeyDown={onListKey}
+          >
+            {COUNTRIES.map((c, i) => (
+              <li key={c.code} id={`cc-opt-${c.code}`} role="option" aria-selected={c.code === selected.code} className={i === active ? "is-active" : undefined} onMouseEnter={() => setActive(i)} onClick={() => choose(c)}>
+                <c.Flag className="cc-flag" />
+                <span className="cc-name">{c.name}</span>
+                <span className="cc-dial">{c.dial}</span>
+              </li>
+            ))}
           </ul>
         </div>
       )}
@@ -541,7 +493,7 @@ export default function MapaDeFugas() {
                     <Fragment key={s.k}>
                       <button
                         className="stage"
-                        style={{ '--w': `${100 - i * 5.2}%` }}
+                        style={{ '--i': i }}
                         data-i={i}
                         data-stage={s.k}
                         data-mine={mine ? '1' : '0'}
@@ -552,7 +504,7 @@ export default function MapaDeFugas() {
                         onClick={() => toggleStage(i)}
                       >
                         <span className="sh"><span className="n">{i + 1}</span>{s.t}
-                          <span className="plus" aria-hidden="true">{isOpen ? '−' : mine ? '●' : '+'}</span>
+                          <span className="plus" aria-hidden="true">{isOpen ? '−' : mine ? <i className="pdot" /> : '+'}</span>
                         </span>
                         <span className="drop" />
                       </button>
@@ -562,8 +514,8 @@ export default function MapaDeFugas() {
                             <div className="panel-c" data-v={view}>
                               <p className="pq">{s.q}</p>
                               <div className="tabs2" role="tablist" aria-label="Qué ocurre en esta etapa">
-                                <button className="tab2" data-v="lose" role="tab" aria-selected={view === 'lose'} onClick={() => setView('lose')}><span className="dot" />Se pierde</button>
-                                <button className="tab2" data-v="win" role="tab" aria-selected={view === 'win'} onClick={() => setView('win')}><span className="dot" />Puede avanzar</button>
+                                <button className="tab2" data-v="lose" role="tab" aria-selected={view === 'lose'} onClick={() => setView('lose')}><span className="ck" aria-hidden="true">✕</span>Así se pierde</button>
+                                <button className="tab2" data-v="win" role="tab" aria-selected={view === 'win'} onClick={() => setView('win')}><span className="ck" aria-hidden="true">✓</span>Así avanza</button>
                               </div>
                               <div className="jrny" data-v={view} role="tabpanel">
                                 {s[view].map((t, j) => (
@@ -573,9 +525,11 @@ export default function MapaDeFugas() {
                                   </div>
                                 ))}
                               </div>
-                              <p className="rev">{s.r}</p>
-                              <label className="mine"><input type="checkbox" checked={mine} onChange={(e) => markStage(s.k, s.t, e.target.checked)} /><span>Esta se parece a mi caso</span></label>
-                              <button className="scta" onClick={() => { markStage(s.k, s.t, true); openBook('fuga') }}>{s.c} →</button>
+                              <p className="rev" role="note"><span><b>Qué revisamos:</b> {s.r}</span></p>
+                              <div className="panel-act">
+                                <label className="mine"><input type="checkbox" checked={mine} onChange={(e) => markStage(s.k, s.t, e.target.checked)} /><span>Esta se parece a mi caso</span></label>
+                                <button className="scta" onClick={() => { markStage(s.k, s.t, true); openBook('fuga') }}>{s.c} →</button>
+                              </div>
                             </div>
                           </div>
                         </div>
@@ -584,7 +538,6 @@ export default function MapaDeFugas() {
                   )
                 })}
               </div>
-              <div className="fn-out">↓ Venta cerrada</div>
             </div>
           </div>
         </section>
@@ -612,11 +565,11 @@ export default function MapaDeFugas() {
                         <span className="cs-wordmark">{c.wordmark}</span>
                       )}
                     </div>
-                    <span className="cs-tag">Fuga en <b>{c.tag.replace('Fuga en ', '')}</b></span>
+                    <p className="cs-tag">Fuga en <span className="cs-stage">{c.tag.replace("Fuga en ", "")}</span></p>
                   </header>
                   <div className="cs-num">{c.num}</div>
                   <p className="cs-lbl">{c.lbl}</p>
-                  <p className="cs-txt" dangerouslySetInnerHTML={{ __html: c.txt.replace(/^(Storange|ROVCAL|Colegio Bertolt Brecht|SAM Taller)/, '<b>$1</b>') }} />
+                  <p className="cs-txt">{c.txt}</p>
                   <span className="cs-per">{c.per}</span>
                 </article>
               ))}
