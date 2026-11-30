@@ -228,6 +228,30 @@ function CountryPicker({ value, countryCode, onChange }) {
   )
 }
 
+// Horizontal day picker: scrolls, with ‹ › arrows that only show when there is more to see on that side.
+function DayRail({ children }) {
+  const ref = useRef(null)
+  const [edge, setEdge] = useState({ start: true, end: true })
+  const sync = () => {
+    const el = ref.current
+    if (!el) return
+    setEdge({ start: el.scrollLeft <= 2, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 2 })
+  }
+  useEffect(() => {
+    sync()
+    window.addEventListener('resize', sync)
+    return () => window.removeEventListener('resize', sync)
+  }, [children])
+  const move = (dir) => ref.current?.scrollBy({ left: dir * ref.current.clientWidth * 0.8, behavior: 'smooth' })
+  return (
+    <div className="day-rail" data-start={edge.start ? '1' : '0'} data-end={edge.end ? '1' : '0'}>
+      <button type="button" className="rail-btn prev" aria-label="Días anteriores" onClick={() => move(-1)} hidden={edge.start}>‹</button>
+      <div className="pills" ref={ref} onScroll={sync}>{children}</div>
+      <button type="button" className="rail-btn next" aria-label="Más días" onClick={() => move(1)} hidden={edge.end}>›</button>
+    </div>
+  )
+}
+
 export default function MapaDeFugas() {
   const [journey, setJourney] = useState('chat')
   const [openStage, setOpenStage] = useState(null)
@@ -258,6 +282,9 @@ export default function MapaDeFugas() {
   const sheetTitleRef = useRef(null)
   const caseRailRef = useRef(null)
   const sheetRef = useRef(null)
+  // Close on backdrop only when the press STARTED on the backdrop: selecting text inside the sheet and
+  // releasing outside must not close it.
+  const ovDownRef = useRef(false)
 
   const stages = J[journey]
   const leaks = stages.filter((s) => marked[journey]?.[s.k])
@@ -463,7 +490,20 @@ export default function MapaDeFugas() {
               <p className="sub">En 30 minutos revisamos cómo te encuentran tus clientes, dónde se frenan y qué conviene comprobar primero.</p>
               <div className="hero-ctas">
                 <button className="v4-btn v4-btn-pri" data-cta="hero" data-open-book onClick={() => openBook('hero')}>Agendar prediagnóstico gratis</button>
-                <a className="text-link" href="#embudo">Ver el embudo →</a>
+                <a
+                  className="text-link"
+                  href="#embudo"
+                  onClick={(e) => {
+                    // Scroll to the funnel and blink its border so the eye lands on it.
+                    const el = document.getElementById('embudo')
+                    if (!el) return
+                    e.preventDefault()
+                    el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+                    el.classList.remove('flash')
+                    void el.offsetWidth // restart the animation on repeated clicks
+                    el.classList.add('flash')
+                  }}
+                >Ver el embudo →</a>
               </div>
               <ul className="trust" aria-label="Credenciales de Manya">
                 <li><b>+16</b><span>años</span></li>
@@ -471,7 +511,7 @@ export default function MapaDeFugas() {
               </ul>
             </div>
 
-            <div className="fn-wrap" id="embudo">
+            <div className="fn-wrap" id="embudo" onAnimationEnd={(e) => { if (e.animationName === 'mdf-flash') e.currentTarget.classList.remove('flash') }}>
               <div className="fn-top">
                 <span className="fn-lbl">¿Cómo te compran?</span>
                 <span className={`count${leaks.length ? ' on' : ''}`}>{leaks.length ? `${leaks.length} ${leaks.length === 1 ? 'fuga' : 'fugas'}` : ''}</span>
@@ -591,7 +631,7 @@ export default function MapaDeFugas() {
       </div>
 
       {sheetOpen && (
-        <div className="ov on" role="dialog" aria-modal="true" aria-labelledby="bk-t" onClick={(e) => { if (e.target === e.currentTarget) closeBook() }}>
+        <div className="ov on" role="dialog" aria-modal="true" aria-labelledby="bk-t" onPointerDown={(e) => { ovDownRef.current = e.target === e.currentTarget }} onClick={(e) => { if (ovDownRef.current && e.target === e.currentTarget) closeBook(); ovDownRef.current = false }}>
           <div className="sheet" ref={sheetRef}>
             <div className="grab" />
             <button className="x" onClick={closeBook} aria-label="Cerrar">×</button>
@@ -693,13 +733,13 @@ export default function MapaDeFugas() {
                   {slotsState === 'ready' && (
                     <>
                       <span className="slbl">Elige un día</span>
-                      <div className="pills">
+                      <DayRail>
                         {shownDays.map((d) => (
                           <button key={d.date} className="pill" data-day={d.date} aria-pressed={selectedDate === d.date} onClick={() => { setSelectedDate(d.date); setSelectedSlot(null); setSlotError(false) }}>
                             {formatDay(d.date)}
                           </button>
                         ))}
-                      </div>
+                      </DayRail>
                       <span className="slbl">Elige una hora · Lima</span>
                       <div className="pills">
                         {(selectedDay?.slots || []).map((s) => (

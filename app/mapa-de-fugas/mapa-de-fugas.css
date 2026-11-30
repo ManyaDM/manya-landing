@@ -251,7 +251,8 @@ body:has(.mdf-v4) { background: #182345; }
 .mdf-v4 .bar { display: none; }
 
 /* ---------- booking sheet ---------- */
-.mdf-v4 .ov { position: fixed; inset: 0; z-index: 60; background: rgba(15, 24, 48, .62); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); display: flex; align-items: flex-end; justify-content: center; }
+/* above the site header (z-index 100) so the backdrop dims it too */
+.mdf-v4 .ov { position: fixed; inset: 0; z-index: 200; background: rgba(15, 24, 48, .62); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); display: flex; align-items: flex-end; justify-content: center; }
 .mdf-v4 .sheet { background: #fff; color: var(--navy); width: 100%; max-height: 92vh; overflow-y: auto; border-radius: 24px 24px 0 0; padding: 8px 18px calc(22px + env(safe-area-inset-bottom)); position: relative; }
 .mdf-v4 .grab { width: 38px; height: 4px; border-radius: 999px; background: var(--alice); margin: 6px auto 14px; }
 .mdf-v4 .x { position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; border-radius: 50%; border: 0; background: var(--paper); font-size: 18px; color: var(--ink-mute); display: grid; place-items: center; line-height: 1; z-index: 2; cursor: pointer; }
@@ -264,16 +265,16 @@ body:has(.mdf-v4) { background: #182345; }
 .mdf-v4 .sh-sub { font-size: .85rem; color: var(--ink-soft); margin-top: 7px; line-height: 1.45; }
 .mdf-v4 .f-hint { background: #eaf4ff; border-radius: 12px; padding: 12px 14px; font-size: .8rem; line-height: 1.45; margin: 12px 0 18px; color: var(--navy); }
 .mdf-v4 .f-hint b { color: var(--blue-ink); }
-.mdf-v4 .fld { margin-bottom: 14px; }
+.mdf-v4 .fld { margin-bottom: 12px; }
 .mdf-v4 .fld label { display: block; font-size: .78rem; font-weight: 600; color: var(--ink-mute); margin-bottom: 6px; }
-.mdf-v4 input, .mdf-v4 select { width: 100%; font-family: inherit; font-size: 16px; font-weight: 500; color: var(--navy); background: var(--paper); border: 1.5px solid transparent; border-radius: 12px; padding: 14px 13px; min-height: 52px; }
+.mdf-v4 input, .mdf-v4 select { width: 100%; font-family: inherit; font-size: 16px; font-weight: 500; color: var(--navy); background: var(--paper); border: 1.5px solid transparent; border-radius: 12px; padding: 10px 13px; min-height: 46px; }
 .mdf-v4 input:focus, .mdf-v4 select:focus { background: #fff; border-color: var(--blue); outline: none; box-shadow: 0 0 0 4px rgba(35, 150, 254, .13); }
 .mdf-v4 input::placeholder { color: #5c6b8a; font-weight: 400; opacity: 1; }
 .mdf-v4 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
 .mdf-v4 .tel { position: relative; display: grid; grid-template-columns: auto 1fr; gap: 8px; }
 .mdf-v4 .cc { position: static; }
 .mdf-v4 .cc-btn {
-  display: inline-flex; align-items: center; gap: 6px; min-height: 52px; padding: 0 12px;
+  display: inline-flex; align-items: center; gap: 6px; min-height: 46px; padding: 0 12px;
   background: var(--paper); border: 1.5px solid transparent; border-radius: 12px;
   font-size: 15px; font-weight: 600; color: var(--navy); cursor: pointer; white-space: nowrap;
 }
@@ -329,7 +330,19 @@ body:has(.mdf-v4) { background: #182345; }
 .mdf-v4 .slbl { display: block; font-size: .68rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-mute); margin-bottom: 9px; }
 .mdf-v4 .pills { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 16px; scrollbar-width: none; }
 .mdf-v4 .pills::-webkit-scrollbar { display: none; }
-.mdf-v4 .pill { flex: none; border: 1.5px solid transparent; background: var(--paper); border-radius: 12px; padding: 10px 15px; font-weight: 600; font-size: .86rem; color: var(--navy); min-height: 50px; text-align: center; line-height: 1.15; cursor: pointer; }
+/* day picker: scroll + arrows, with a soft fade on the side that has more days */
+.mdf-v4 .day-rail { position: relative; }
+.mdf-v4 .day-rail .pills { scroll-behavior: smooth; }
+.mdf-v4 .day-rail::before, .mdf-v4 .day-rail::after { content: ""; position: absolute; top: 0; bottom: 20px; width: 44px; pointer-events: none; z-index: 1; transition: opacity .15s; }
+.mdf-v4 .day-rail::before { left: 0; background: linear-gradient(90deg, #fff 30%, rgba(255, 255, 255, 0)); }
+.mdf-v4 .day-rail::after { right: 0; background: linear-gradient(270deg, #fff 30%, rgba(255, 255, 255, 0)); }
+.mdf-v4 .day-rail[data-start="1"]::before, .mdf-v4 .day-rail[data-end="1"]::after { opacity: 0; }
+.mdf-v4 .rail-btn { position: absolute; top: 22px; transform: translateY(-50%); z-index: 2; width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--line); background: #fff; color: var(--navy); font-size: 20px; line-height: 1; display: grid; place-items: center; cursor: pointer; padding: 0 0 2px; }
+.mdf-v4 .rail-btn:hover { border-color: var(--blue); color: var(--blue-ink); }
+.mdf-v4 .rail-btn[hidden] { display: none; }
+.mdf-v4 .rail-btn.prev { left: -4px; }
+.mdf-v4 .rail-btn.next { right: -4px; }
+.mdf-v4 .pill { flex: none; border: 1.5px solid transparent; background: var(--paper); border-radius: 12px; padding: 10px 15px; font-weight: 600; font-size: .86rem; color: var(--navy); min-height: 44px; text-align: center; line-height: 1.15; cursor: pointer; }
 .mdf-v4 .pill[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
 .mdf-v4 .ok-ic { width: 58px; height: 58px; margin: 4px auto 14px; border-radius: 50%; background: #eaf4ff; display: grid; place-items: center; }
 .mdf-v4 .recap { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin: 14px 0 0; font-size: .86rem; display: grid; gap: 5px; text-align: left; color: var(--navy); }
@@ -372,3 +385,22 @@ body:has(.mdf-v4) { background: #182345; }
 @media (prefers-reduced-motion: reduce) {
   .mdf-v4 * { animation: none !important; transition: none !important; }
 }
+
+/* Booking sheet entrance: backdrop fades in; on mobile the sheet slides up from the bottom. */
+@keyframes mdf-fade { from { opacity: 0 } to { opacity: 1 } }
+@keyframes mdf-up { from { transform: translateY(100%) } to { transform: translateY(0) } }
+@keyframes mdf-pop { from { opacity: 0; transform: translateY(12px) scale(.98) } to { opacity: 1; transform: none } }
+.mdf-v4 .ov { animation: mdf-fade .22s ease-out; }
+.mdf-v4 .sheet { animation: mdf-up .32s cubic-bezier(.2, .8, .2, 1); }
+@media (min-width: 900px) {
+  .mdf-v4 .sheet { animation: mdf-pop .24s ease-out; }
+  /* desktop inputs one step smaller; mobile stays at 16px so iOS does not zoom on focus */
+  .mdf-v4 input, .mdf-v4 select { font-size: 15px; }
+}
+
+/* "Ver el embudo": the funnel card's border blinks twice (~1.4s) after the scroll starts */
+@keyframes mdf-flash {
+  0%, 50%, 100% { box-shadow: 0 0 0 0 rgba(35, 150, 254, 0); }
+  20%, 70% { box-shadow: 0 0 0 4px rgba(35, 150, 254, .85), 0 0 24px 4px rgba(35, 150, 254, .35); }
+}
+.mdf-v4 .fn-wrap.flash { animation: mdf-flash 1.4s ease-in-out .25s; }
