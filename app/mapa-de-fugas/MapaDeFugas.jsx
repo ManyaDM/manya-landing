@@ -355,6 +355,20 @@ export default function MapaDeFugas() {
     setCaseDot(best)
   }
 
+  // The site header CTA links to #agendar; on this page it opens the v4 sheet (main's cta_click with data-cta).
+  const openBookRef = useRef(null)
+  openBookRef.current = openBook
+  useEffect(() => {
+    const onClick = (e) => {
+      const a = e.target.closest && e.target.closest('a[href="#agendar"]')
+      if (!a) return
+      e.preventDefault()
+      openBookRef.current?.(a.dataset.cta || 'header')
+    }
+    document.addEventListener('click', onClick)
+    return () => document.removeEventListener('click', onClick)
+  }, [])
+
   const selectedDay = days.find((d) => d.date === selectedDate)
   const shownDays = days.slice(0, 5)
 
