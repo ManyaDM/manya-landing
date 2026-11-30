@@ -1,8 +1,9 @@
 'use client'
-import { Fragment, useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { DM_Mono } from 'next/font/google'
 import { captureClickIds, captureUtms } from '@/lib/utm'
 import { eventIds, hashedUserData } from '@/lib/tracking'
+import { COUNTRIES, flagFor } from './countries'
 import './mapa-de-fugas.css'
 
 const dmMono = DM_Mono({ subsets: ['latin'], weight: ['400', '500'], display: 'swap', variable: '--mdf-dmmono' })
@@ -134,12 +135,6 @@ const INVERSION_TO_PAUTA = {
   'mas-15000': '5000',
 }
 
-const COUNTRIES = [
-  { cc: '+51', name: 'Perú' }, { cc: '+52', name: 'México' }, { cc: '+56', name: 'Chile' },
-  { cc: '+57', name: 'Colombia' }, { cc: '+54', name: 'Argentina' }, { cc: '+593', name: 'Ecuador' },
-  { cc: '+34', name: 'España' }, { cc: '+1', name: 'EE. UU.' },
-]
-
 const OFFICE_ADDRESS = 'Manya · Av. Almirante Miguel Grau 629, Of. 406, Barranco, Lima'
 const MAPS_URL = 'https://www.google.com/maps/search/?api=1&query=Manya%20Av.%20Almte.%20Miguel%20Grau%20629%2C%20Barranco%2015063&query_place_id=ChIJkX1mMB7IBZERVCPHlimm4zo'
 
@@ -157,6 +152,117 @@ function formatDay(ymd) {
   return new Intl.DateTimeFormat('es-PE', { weekday: 'short', day: 'numeric', month: 'short' }).format(d).replace(/\.$/, '')
 }
 
+const normCountry = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+
+// Custom country picker: SVG flags (emoji flags do not render on Windows Chrome), search by name/code.
+function CountryPicker({ value, countryCode, onChange }) {
+  const [open, setOpen] = useState(false)
+  const [query, setQuery] = useState('')
+  const [active, setActive] = useState(0)
+  const btnRef = useRef(null)
+  const boxRef = useRef(null)
+  const searchRef = useRef(null)
+  const listRef = useRef(null)
+
+  const selected = COUNTRIES.find((c) => c.code === countryCode) || COUNTRIES.find((c) => c.dial === value) || COUNTRIES[0]
+  const filtered = useMemo(() => {
+    const q = normCountry(query).trim()
+    if (!q) return COUNTRIES
+    const digits = q.replace(/^\+/, '')
+    return COUNTRIES.filter((c) => normCountry(c.name).includes(q) || c.dial.includes(digits) || c.code.toLowerCase().includes(q))
+  }, [query])
+
+  useEffect(() => { setActive(0) }, [query])
+  useEffect(() => { if (open) searchRef.current?.focus() }, [open])
+  useEffect(() => {
+    if (!open) return undefined
+    const onDown = (e) => { if (!boxRef.current?.contains(e.target)) { setOpen(false); setQuery('') } }
+    document.addEventListener('mousedown', onDown)
+    return () => document.removeEventListener('mousedown', onDown)
+  }, [open])
+  useEffect(() => {
+    if (!open) return
+    const country = filtered[active]
+    if (country) listRef.current?.querySelector(`#cc-opt-${country.code}`)?.scrollIntoView({ block: 'nearest' })
+  }, [active, open, filtered])
+
+  const close = () => { setOpen(false); setQuery(''); btnRef.current?.focus() }
+  const choose = (country) => { onChange(country); close() }
+
+  function onButtonKey(e) {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault(); setOpen(true); return
+    }
+    if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault(); setOpen(true); setQuery(e.key)
+    }
+  }
+  function onSearchKey(e) {
+    if (e.key === 'ArrowDown') { e.preventDefault(); setActive((i) => Math.min(filtered.length - 1, i + 1)) }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); setActive((i) => Math.max(0, i - 1)) }
+    else if (e.key === 'Enter') { e.preventDefault(); const c = filtered[active]; if (c) choose(c) }
+    else if (e.key === 'Escape') { e.preventDefault(); close() }
+  }
+
+  const SelectedFlag = flagFor(selected.code)
+  return (
+    <div className="cc" ref={boxRef}>
+      <button
+        ref={btnRef}
+        type="button"
+        className="cc-btn"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-label={`Código de país: ${selected.name} ${selected.dial}`}
+        onClick={() => setOpen((o) => !o)}
+        onKeyDown={onButtonKey}
+      >
+        {SelectedFlag ? <SelectedFlag className="cc-flag" /> : <span className="cc-flag cc-flag-fallback">{selected.code}</span>}
+        <span className="cc-dial-code">{selected.dial}</span>
+        <span className="cc-caret" aria-hidden="true">▾</span>
+      </button>
+      {open && (
+        <div className="cc-pop">
+          <input
+            ref={searchRef}
+            type="text"
+            className="cc-search"
+            placeholder="Buscar país"
+            aria-label="Buscar país"
+            aria-controls="cc-listbox"
+            aria-activedescendant={filtered[active] ? `cc-opt-${filtered[active].code}` : undefined}
+            autoComplete="off"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={onSearchKey}
+          />
+          <ul className="cc-list" id="cc-listbox" role="listbox" aria-label="Países" ref={listRef}>
+            {filtered.length === 0 && <li className="empty">Sin resultados</li>}
+            {filtered.map((c, i) => {
+              const F = flagFor(c.code)
+              return (
+                <li
+                  key={c.code}
+                  id={`cc-opt-${c.code}`}
+                  role="option"
+                  aria-selected={c.code === selected.code}
+                  className={i === active ? 'is-active' : undefined}
+                  onMouseEnter={() => setActive(i)}
+                  onClick={() => choose(c)}
+                >
+                  {F ? <F className="cc-flag" /> : <span className="cc-flag cc-flag-fallback">{c.code}</span>}
+                  <span className="cc-name">{c.name}</span>
+                  <span className="cc-dial">{c.dial}</span>
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+      )}
+    </div>
+  )
+}
+
 export default function MapaDeFugas() {
   const [journey, setJourney] = useState('chat')
   const [openStage, setOpenStage] = useState(null)
@@ -165,7 +271,7 @@ export default function MapaDeFugas() {
   const [sheetOpen, setSheetOpen] = useState(false)
   const [step, setStep] = useState(1)
   const [modality, setModality] = useState('presencial')
-  const [form, setForm] = useState({ nombre: '', empresa: '', ruc: '', cc: '+51', telefono: '', correo: '', inversion: '', consent: false, sitio: '' })
+  const [form, setForm] = useState({ nombre: '', empresa: '', ruc: '', cc: '+51', ccCountry: 'PE', telefono: '', correo: '', inversion: '', consent: false, sitio: '' })
   const [errors, setErrors] = useState({})
   const [submitting, setSubmitting] = useState(false)
   const [lead, setLead] = useState(null)
@@ -525,9 +631,7 @@ export default function MapaDeFugas() {
                   <div className={`fld${errors.telefono ? ' bad' : ''}`} data-field="telefono">
                     <label htmlFor="telefono">WhatsApp</label>
                     <div className="tel">
-                      <select aria-label="Código de país" value={form.cc} onChange={(e) => setField('cc', e.target.value)}>
-                        {COUNTRIES.map((c) => <option key={c.cc} value={c.cc}>{c.cc} {c.name}</option>)}
-                      </select>
+                      <CountryPicker value={form.cc} countryCode={form.ccCountry} onChange={(c) => { setField('cc', c.dial); setField('ccCountry', c.code) }} />
                       <input id="telefono" name="telefono" type="tel" inputMode="tel" autoComplete="tel-national" placeholder="999 000 000" value={form.telefono} onChange={(e) => setField('telefono', e.target.value)} />
                     </div>
                     {errors.telefono && <p className="msg">{errors.telefono}</p>}
