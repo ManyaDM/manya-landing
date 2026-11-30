@@ -7,7 +7,7 @@
 
 -- Global defaults. A second run keeps whatever was saved from the admin panel.
 insert into public.agenda_settings (key, value)
-values ('defaults', '{"meeting_minutes": 20, "slot_step_minutes": 30, "min_notice_hours": 12, "days_ahead": 30, "buffer_minutes": 0}'::jsonb)
+values ('defaults', '{"meeting_minutes": 30, "slot_step_minutes": 30, "min_notice_hours": 12, "days_ahead": 30, "buffer_minutes": 0}'::jsonb)
 on conflict (key) do nothing;
 
 -- Overrides are nullable and have no default (new people inherit everything). The existing

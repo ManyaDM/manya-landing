@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { availabilityFromEvents } from '../../lib/agenda/blocks.js'
-import { generateStaffSlots } from '../../lib/agenda/slots.js'
+import { generateStaffSlots, scheduleOf } from '../../lib/agenda/slots.js'
 
 const OWNER = 'patti@manya.pe'
 const staff = {
@@ -61,4 +61,22 @@ test('blocks beyond days_ahead are ignored', () => {
   const blocks = [[at('09:00', '2026-12-01'), at('09:30', '2026-12-01')], [at('09:00', '2026-12-03'), at('09:30', '2026-12-03')]]
   assert.equal(generateStaffSlots({ ...staff, days_ahead: 2 }, blocks, [], NOW).length, 1)
   assert.equal(generateStaffSlots({ ...staff, days_ahead: 3 }, blocks, [], NOW).length, 2)
+})
+
+test('the default meeting length is 30 minutes when a person has no override', () => {
+  assert.equal(scheduleOf({}).meetingMinutes, 30)
+})
+
+test('a 30-min block fits one slot; a 2h block fits four', () => {
+  const blocks = [[at('09:00'), at('09:30')], [at('11:00'), at('13:00')]]
+  assert.deepEqual(times(generateStaffSlots(staff, blocks, [], NOW)), ['09:00', '11:00', '11:30', '12:00', '12:30'])
+})
+
+test('an all-day busy event removes every slot on that date', () => {
+  const events = [
+    ev('30 min con Patti', '09:00', '12:00'),
+    { summary: 'Feriado', status: 'confirmed', start: { date: '2026-12-01' }, end: { date: '2026-12-02' } },
+  ]
+  const { blocks, busy } = availabilityFromEvents(events, OWNER, 'America/Lima')
+  assert.deepEqual(times(generateStaffSlots(staff, blocks, busy, NOW)), [])
 })

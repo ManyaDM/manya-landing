@@ -45,18 +45,51 @@ test('an invite organized by someone else is never a block', () => {
   assert.equal(isBusyEvent(invite, OWNER), true)
 })
 
-test('cancelled, all-day, transparent and declined events are ignored', () => {
+test('cancelled, "free" (transparent) and declined events are ignored', () => {
   const events = [
     ev('30 min', '2026-12-01T09:00:00-05:00', '2026-12-01T10:00:00-05:00', { status: 'cancelled' }),
-    { summary: '30 min', status: 'confirmed', start: { date: '2026-12-01' }, end: { date: '2026-12-02' } },
-    { summary: 'Feriado', status: 'confirmed', start: { date: '2026-12-01' }, end: { date: '2026-12-02' } },
+    { summary: 'Feriado', status: 'confirmed', transparency: 'transparent', start: { date: '2026-12-01' }, end: { date: '2026-12-02' } },
     ev('Foco', '2026-12-01T11:00:00-05:00', '2026-12-01T12:00:00-05:00', { transparency: 'transparent' }),
     ev('Comité', '2026-12-01T12:00:00-05:00', '2026-12-01T13:00:00-05:00', {
       organizer: { email: 'boss@manya.pe' },
       attendees: [{ email: OWNER, self: true, responseStatus: 'declined' }, { email: 'boss@manya.pe' }],
     }),
   ]
-  assert.deepEqual(availabilityFromEvents(events, OWNER), { blocks: [], busy: [] })
+  assert.deepEqual(availabilityFromEvents(events, OWNER, 'America/Lima'), { blocks: [], busy: [] })
+})
+
+test('an all-day busy event blocks the whole date in the staff time zone', () => {
+  const events = [{ summary: 'Feriado', status: 'confirmed', start: { date: '2026-12-01' }, end: { date: '2026-12-02' } }]
+  const { blocks, busy } = availabilityFromEvents(events, OWNER, 'America/Lima')
+  assert.deepEqual(blocks, [])
+  assert.deepEqual(busy, [[Date.parse('2026-12-01T05:00:00Z'), Date.parse('2026-12-02T05:00:00Z')]])
+})
+
+test('a multi-day all-day busy event blocks every covered date', () => {
+  const events = [{ summary: 'Vacaciones', status: 'confirmed', start: { date: '2026-12-20' }, end: { date: '2026-12-23' } }]
+  const { busy } = availabilityFromEvents(events, OWNER, 'America/Lima')
+  assert.deepEqual(busy, [[Date.parse('2026-12-20T05:00:00Z'), Date.parse('2026-12-23T05:00:00Z')]])
+})
+
+test('all-day busy ranges use the staff member time zone', () => {
+  const events = [{ summary: 'Feriado', status: 'confirmed', start: { date: '2026-12-01' }, end: { date: '2026-12-02' } }]
+  const { busy } = availabilityFromEvents(events, OWNER, 'Europe/Madrid')
+  assert.deepEqual(busy, [[Date.parse('2026-11-30T23:00:00Z'), Date.parse('2026-12-01T23:00:00Z')]])
+})
+
+test('all-day declined events are ignored', () => {
+  const events = [{
+    summary: 'Feriado', status: 'confirmed', start: { date: '2026-12-01' }, end: { date: '2026-12-02' },
+    attendees: [{ email: OWNER, self: true, responseStatus: 'declined' }],
+  }]
+  assert.deepEqual(availabilityFromEvents(events, OWNER, 'America/Lima'), { blocks: [], busy: [] })
+})
+
+test('an all-day event titled like a block is busy, never an availability block', () => {
+  const events = [{ summary: '30 min', status: 'confirmed', start: { date: '2026-12-01' }, end: { date: '2026-12-02' } }]
+  const { blocks, busy } = availabilityFromEvents(events, OWNER, 'America/Lima')
+  assert.deepEqual(blocks, [])
+  assert.equal(busy.length, 1)
 })
 
 test('availabilityFromEvents merges overlapping blocks and keeps opaque meetings as busy', () => {
