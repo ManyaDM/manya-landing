@@ -767,6 +767,8 @@ footer{
   display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1.5rem;
 }
 footer p{color:rgba(255,255,255,.35);font-size:.78rem}
+footer .footer-legal{color:rgba(255,255,255,.6);text-decoration:underline;text-underline-offset:2px}
+footer .footer-legal:hover{color:#fff}
 .footer-links{display:flex;gap:1.5rem}
 .footer-links a{color:rgba(255,255,255,.4);text-decoration:none;font-size:.78rem;transition:color .2s}
 .footer-links a:hover{color:rgba(255,255,255,.8)}

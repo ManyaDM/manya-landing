@@ -483,7 +483,7 @@ export default function MapaDeFugas() {
         <section className="hero">
           <div className="v4-wrap">
             <div className="hero-copy">
-              <span className="chip">Prediagnóstico gratis · 30 min</span>
+              <span className="chip hide-sm">Prediagnóstico gratis · 30 min</span>
               <h1>
                 <span className="ln">Inviertes en marketing.</span>
                 <span className="line2"><span className="hot">Esperabas más</span> <mark className="hl">ventas.</mark></span>
