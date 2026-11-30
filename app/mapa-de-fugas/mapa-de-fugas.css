@@ -404,3 +404,8 @@ body:has(.mdf-v4) { background: #182345; }
   20%, 70% { box-shadow: 0 0 0 4px rgba(35, 150, 254, .85), 0 0 24px 4px rgba(35, 150, 254, .35); }
 }
 .mdf-v4 .fn-wrap.flash { animation: mdf-flash 1.4s ease-in-out .25s; }
+
+/* Mobile / stacked hero: the funnel sits right below, so "Ver el embudo" is redundant; Kommo badge removed by request */
+@media (max-width: 999px) {
+  .mdf-v4 .hide-sm { display: none !important; }
+}
