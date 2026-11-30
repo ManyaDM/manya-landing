@@ -483,7 +483,7 @@ export default function MapaDeFugas() {
         <section className="hero">
           <div className="v4-wrap">
             <div className="hero-copy">
-              <span className="chip">Prediagnóstico gratis · 30 min</span>
+              <span className="chip hide-sm">Prediagnóstico gratis · 30 min</span>
               <h1>
                 <span className="ln">Inviertes en marketing.</span>
                 <span className="line2"><span className="hot">Esperabas más</span> <mark className="hl">ventas.</mark></span>
@@ -492,7 +492,7 @@ export default function MapaDeFugas() {
               <div className="hero-ctas">
                 <button className="v4-btn v4-btn-pri" data-cta="hero" data-open-book onClick={() => openBook('hero')}>Agendar prediagnóstico gratis</button>
                 <a
-                  className="text-link"
+                  className="text-link hide-sm"
                   href="#embudo"
                   onClick={(e) => {
                     // Scroll to the funnel and blink its border so the eye lands on it.
@@ -508,7 +508,7 @@ export default function MapaDeFugas() {
               </div>
               <ul className="trust" aria-label="Credenciales de Manya">
                 <li><b>+16</b><span>años</span></li>
-                <li><b>Kommo</b><span>partner certificado</span></li>
+                <li className="hide-sm"><b>Kommo</b><span>partner certificado</span></li>
               </ul>
             </div>
 

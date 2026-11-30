@@ -10,6 +10,9 @@ const poppins = Poppins({
   subsets: ['latin'],
   weight: ['300', '400', '500', '600', '700', '800', '900'],
   display: 'swap',
+  // Exposed as a CSS variable: next/font renames the family, so a literal 'Poppins' in CSS only
+  // works where Poppins is installed locally (it fell back to the system font on phones).
+  variable: '--font-poppins',
 })
 
 export const metadata = {
@@ -23,7 +26,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="es" className={poppins.className}>
+    <html lang="es" className={`${poppins.className} ${poppins.variable}`}>
       <body>
         <noscript>
           <iframe

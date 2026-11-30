@@ -16,7 +16,12 @@ export default function Footer() {
           height="28"
         />
       </a>
-      <p>© 2026 Manya Agency · Performance Marketing</p>
+      <p>
+        © 2026 Manya Agency · Performance Marketing ·{' '}
+        <a className="footer-legal" href="https://manya.pe/terminos-y-condiciones/" target="_blank" rel="noopener noreferrer">
+          Términos y condiciones
+        </a>
+      </p>
     </footer>
   )
 }
