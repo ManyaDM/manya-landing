@@ -2,9 +2,10 @@ import { bookingConfigured } from '@/lib/agenda/config'
 import { json, readJson } from '@/lib/agenda/http'
 import { clientIp, createRateLimiter } from '@/lib/agenda/ratelimit'
 import { AgendaError, bookSlot } from '@/lib/agenda/service'
-import { scheduleOf } from '@/lib/agenda/slots'
-import { cleanPageUrl, cleanUtms, qualify, validateLead } from '@/lib/agenda/validation'
+import { DISPLAY_TZ, spokenDate, spokenTime, toZonedIso } from '@/lib/agenda/slots'
+import { cleanClickIds, cleanPageUrl, cleanUtms, leadLabels, qualify, validateLead } from '@/lib/agenda/validation'
 import { sendToMake } from '@/lib/agenda/webhook'
+import { eventIds, hashedUserData } from '@/lib/tracking'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -33,11 +34,12 @@ export async function POST(request) {
   const fit = qualify(v.lead)
   if (fit.level === 'no_apto') return json({ error: 'not_eligible' }, 403)
   const utms = cleanUtms(body.utms)
+  const clickIds = cleanClickIds(body.click_ids)
   const pageUrl = cleanPageUrl(body.page_url) || cleanPageUrl(request.headers.get('referer'))
 
   let result
   try {
-    result = await bookSlot({ startMs, lead: v.lead, fit, utms, pageUrl })
+    result = await bookSlot({ startMs, lead: v.lead, fit, utms, clickIds, pageUrl })
   } catch (e) {
     if (e instanceof AgendaError) return json({ error: e.code }, e.status)
     console.error('[agenda] booking failed', e.message)
@@ -47,24 +49,35 @@ export async function POST(request) {
   const start = new Date(result.startMs).toISOString()
   const end = new Date(result.endMs).toISOString()
   // Make is notified after the booking is safe in the calendar; its failure never fails the booking.
+  // Same shape as mapa_de_fugas_lead plus `booking`. Times sent to Make are ISO 8601 in Lima (-05:00);
+  // the *_texto fields are ready for WhatsApp/email templates. The browser response keeps UTC.
   await sendToMake({
     type: 'mapa_de_fugas_booking',
+    // Same event_id and hashes as the browser's mdf_booking_success push, for CAPI / Google deduplication.
+    event_id: eventIds(v.lead.lead_id).booking,
     lead: v.lead,
+    lead_labels: leadLabels(v.lead),
     fit,
     booking: {
       id: result.bookingId,
-      start,
-      end,
+      start: toZonedIso(result.startMs),
+      end: toZonedIso(result.endMs),
+      fecha_texto: spokenDate(result.startMs),
+      hora_texto: spokenTime(result.startMs),
+      hora_fin_texto: spokenTime(result.endMs),
       minutes: result.minutes,
-      timezone: scheduleOf(result.staff).timezone,
+      timezone: DISPLAY_TZ, // start/end above are always expressed in Lima, whatever the staff member's zone
       staff_name: result.staff.name,
       staff_email: result.staff.email,
       meet_link: result.meetLink,
       event_id: result.eventId,
     },
     utms,
+    click_ids: clickIds,
+    user_data: await hashedUserData(v.lead),
+    client: { ip_address: clientIp(request), user_agent: (request.headers.get('user-agent') || '').slice(0, 500) },
     page_url: pageUrl,
-    created_at: new Date().toISOString(),
+    created_at: toZonedIso(Date.now()), // hora de Lima (-05:00)
   })
 
   return json({ ok: true, start, end, minutes: result.minutes, meet_link: result.meetLink })

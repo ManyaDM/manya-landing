@@ -1,7 +1,8 @@
 'use client'
 import { useEffect, useRef } from 'react'
 import { Poppins, DM_Mono, Caveat } from 'next/font/google'
-import { captureUtms } from '@/lib/utm'
+import { captureClickIds, captureUtms } from '@/lib/utm'
+import { eventIds, hashedUserData } from '@/lib/tracking'
 import { addMonths, compareMonths, monthGrid, monthOf, todayIn } from '@/lib/agenda/calendar'
 import './mapa-de-fugas.css'
 
@@ -528,7 +529,7 @@ export default function MapaDeFugas() {
         return h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20)
       }
       const leadId = newId() // une el lead y la reserva en Make
-      const agenda = { lead: null, utms: null, honeypot: '', days: [], day: -1, slot: null, view: 'calendar', month: null, booking: false, seq: 0, minutes: 20 }
+      const agenda = { lead: null, utms: null, clickIds: null, level: '', userData: null, honeypot: '', days: [], day: -1, slot: null, view: 'calendar', month: null, booking: false, seq: 0, minutes: 20 }
       const WEEKDAYS = [['Lu', 'lunes'], ['Ma', 'martes'], ['Mi', 'miércoles'], ['Ju', 'jueves'], ['Vi', 'viernes'], ['Sá', 'sábado'], ['Do', 'domingo']]
       const fmtMonth = new Intl.DateTimeFormat('es-PE', { timeZone: 'UTC', month: 'long', year: 'numeric' })
       const monthLabel = (mo) => cap(fmtMonth.format(new Date(Date.UTC(mo.y, mo.m - 1, 15))).replace(/ de /, ' '))
@@ -766,14 +767,18 @@ export default function MapaDeFugas() {
           res = await fetch('/api/agenda/book', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ start: slot.start, lead: agenda.lead, utms: agenda.utms, page_url: location.href, honeypot: agenda.honeypot }),
+            body: JSON.stringify({ start: slot.start, lead: agenda.lead, utms: agenda.utms, click_ids: agenda.clickIds, page_url: location.href, honeypot: agenda.honeypot }),
           })
           data = await res.json().catch(() => ({}))
         } catch (_) { res = null }
         if (!alive) return
         agenda.booking = false
         if (res && res.ok && data.ok) {
-          trackEvent('booking_success', { date, time: slot.time || '' })
+          // Conversión de reunión agendada: mismo event_id que envía Make a la API de conversiones (deduplicación)
+          trackEvent('booking_success', {
+            date, time: slot.time || '', level: agenda.level,
+            event_id: eventIds(leadId).booking, ...(agenda.userData ? { user_data: agenda.userData } : {}),
+          })
           renderSuccess(data, slot)
           return
         }
@@ -841,8 +846,8 @@ export default function MapaDeFugas() {
         }
       })
 
-      function startAgenda(lead, utms, honeypot) {
-        Object.assign(agenda, { lead, utms, honeypot })
+      function startAgenda(lead, utms, clickIds, honeypot) {
+        Object.assign(agenda, { lead, utms, clickIds, honeypot })
         slotsHead.classList.remove('hidden')
         slotsDur.textContent = '20 min'
         byId('agendaAlt').textContent = ''
@@ -860,17 +865,25 @@ export default function MapaDeFugas() {
         if (v.telefono) v.telefono = '+51' + phoneDigits(v.telefono) // se guarda como +519XXXXXXXX
         if (v.correo) v.correo = v.correo.trim().toLowerCase()
         const { level, reason } = qualify(v)
-        trackEvent('form_qualified', { level })
         const lead = { ...v, lead_id: leadId }
+        agenda.level = level
+        // Conversión de lead: datos hasheados (SHA-256) para conversiones mejoradas de Google Ads y Meta;
+        // nunca se envían datos personales en texto plano al dataLayer.
+        const leadEventId = eventIds(leadId).lead
+        hashedUserData(lead)
+          .then((ud) => { agenda.userData = ud; trackEvent('form_qualified', { level, event_id: leadEventId, user_data: ud }) })
+          .catch(() => trackEvent('form_qualified', { level, event_id: leadEventId })) // sin crypto.subtle (http no seguro)
         // UTMs: los de la URL actual o, si no hay, los guardados por el sitio (last touch, 30 días)
         const utms = captureUtms()
+        // IDs de clic de anuncios (gclid, fbclid/fbc, ttclid…) para conversiones offline; los mismos viajan en la reserva
+        const clickIds = captureClickIds()
         // Todo formulario completo llega a Make vía el servidor (encaje o no); la reserva llega aparte con el mismo lead_id.
         fetch('/api/agenda/lead', {
           method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ lead, utms, page_url: location.href, honeypot }),
+          body: JSON.stringify({ lead, utms, click_ids: clickIds, page_url: location.href, honeypot }),
         }).catch(() => { /* el registro no bloquea la agenda */ })
         if (level === 'no_apto') { renderNoFit(reason, lead); show('nofit') }
-        else { show('agenda'); startAgenda(lead, utms, honeypot) }
+        else { show('agenda'); startAgenda(lead, utms, clickIds, honeypot) }
         sending = false
       }
       on(submitBtn, 'click', enviarLead)
