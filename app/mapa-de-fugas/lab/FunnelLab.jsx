@@ -107,9 +107,12 @@ export default function FunnelLab() {
     else finish()
   }
 
+  // "Sí" marks the stage and stays on it to show what we would review; "No" moves on.
   function answer(i, yes) {
     setMark(stages[i].k, yes)
-    next(i)
+    if (!yes) { next(i); return }
+    // The pressed button is replaced by "Siguiente etapa": keep keyboard focus on the new button.
+    setTimeout(() => stageRefs.current[i]?.querySelector('.lab-reward .lab-btn-pri')?.focus({ preventScroll: true }), 0)
   }
 
   function finish() {
@@ -238,16 +241,15 @@ export default function FunnelLab() {
                                 </li>
                               ))}
                             </ol>
-                            <p className="lab-rev"><b>En el prediagnóstico:</b> {s.r}</p>
-
                             <div className="lab-ask">
                               {mine ? (
-                                <>
-                                  <div className="lab-btns">
-                                    <button type="button" className="lab-btn lab-btn-pri" onClick={() => next(i)}>{i < last ? 'Siguiente etapa' : 'Ver mi mapa'} →</button>
-                                    <button type="button" className="lab-link" onClick={() => setMark(s.k, false)}>Quitar marca</button>
-                                  </div>
-                                </>
+                                // "Sí, me pasa" answers with what Manya would review: the explanation arrives
+                                // as a response to the visitor's choice, not as reading before it.
+                                <div className="lab-reward">
+                                  <p className="lab-rev"><b>En el prediagnóstico:</b> {s.r}</p>
+                                  <button type="button" className="lab-btn lab-btn-pri lab-btn-full" onClick={() => next(i)}>{i < last ? 'Siguiente etapa' : 'Ver mi mapa'} →</button>
+                                  <button type="button" className="lab-link lab-unmark" onClick={() => setMark(s.k, false)}>Quitar marca</button>
+                                </div>
                               ) : (
                                 <>
                                   <p className="lab-ask-q">¿Te pasa algo parecido?</p>

@@ -152,9 +152,11 @@
 .mdf-v4 .lab-clip { container-type: inline-size; }
 @container (min-width: 470px) {
   .mdf-v4 .lab-path { grid-template-columns: repeat(3, 1fr); }
-  /* align-content: start keeps the three labels on one line when one column has more text */
-  .mdf-v4 .lab-node { grid-template-columns: 1fr; justify-items: center; align-content: start; gap: 10px; padding: 0 6px; text-align: center; }
-  .mdf-v4 .lab-node::before { left: calc(50% + 26px); right: calc(-50% + 26px); top: 19px; bottom: auto; width: auto; height: 2px; }
+  /* Left-aligned under each icon: ragged multi-line texts read better than centered ones.
+     align-content: start keeps the three labels on one line when one column has more text. */
+  .mdf-v4 .lab-node { grid-template-columns: 1fr; justify-items: start; align-content: start; gap: 10px; padding: 0 16px 0 0; text-align: start; }
+  /* connector: from just after this icon to just before the next one (which starts the next column) */
+  .mdf-v4 .lab-node::before { left: 46px; right: 6px; top: 19px; bottom: auto; width: auto; height: 2px; }
   .mdf-v4 .lab-path[data-v="lose"] .lab-node:nth-child(2)::before { background: repeating-linear-gradient(to right, var(--rose) 0 4px, transparent 4px 9px); }
   .mdf-v4 .lab-tx { font-size: .8rem; line-height: 1.35; }
   .mdf-v4 .lab-txt[data-role="none"] { padding-top: 2px; }
@@ -165,9 +167,15 @@
   }
 }
 
-/* "what we review": quiet supporting text, no box, so it never competes with the question below */
-.mdf-v4 .lab-rev { margin: 18px 0 0; font-size: .82rem; line-height: 1.5; color: var(--ink-soft); text-wrap: pretty; }
+/* "what we review": only shown after "Sí, me pasa", as Manya's answer to the visitor's choice */
+.mdf-v4 .lab-rev { margin: 0 0 14px; padding: 12px 14px; border-radius: 12px; background: #eaf4ff; font-size: .84rem; line-height: 1.5; color: var(--ink-soft); text-wrap: pretty; }
 .mdf-v4 .lab-rev b { font-weight: 700; color: var(--navy); }
+@media (prefers-reduced-motion: no-preference) {
+  .mdf-v4 .lab-reward { animation: lab-in .3s var(--ease) both; }
+}
+/* marked state: one full-width next step, the undo centered underneath */
+.mdf-v4 .lab-btn-full { display: flex; width: 100%; }
+.mdf-v4 .lab-unmark { display: block; margin: 6px auto 0; }
 
 /* ---------- one decision per stage ---------- */
 .mdf-v4 .lab-ask { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
