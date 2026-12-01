@@ -7,15 +7,7 @@ const VALID = {
   empresa: 'Acme SAC',
   correo: 'ana@acme.com',
   telefono: '+51987654321',
-  cargo: 'Otro rol',
-  rubro: 'salud',
-  ticket: '500',
-  modelo: 'b2b',
   pauta: '1000',
-  equipo: 'equipo',
-  medicion: 'kommo',
-  urgencia: 'ya',
-  web: 'acme.com',
 }
 
 test('keeps optional RUC, leaks and recorrido when the landing sends them', () => {

@@ -9,7 +9,6 @@ const LEAD = {
   empresa: 'Acme SAC',
   correo: 'ana@acme.com',
   telefono: '+51987654321',
-  cargo: 'Dueño/a o socio/a',
   pauta: '1000',
   ruc: '20123456789',
   fugas: ['Atraer', 'Cerrar'],
