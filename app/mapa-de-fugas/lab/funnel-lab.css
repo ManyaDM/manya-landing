@@ -163,8 +163,6 @@
 /* ---------- one decision per stage ---------- */
 .mdf-v4 .lab-ask { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
 .mdf-v4 .lab-ask-q { margin: 0 0 10px; font-size: .95rem; font-weight: 700; color: var(--navy); }
-.mdf-v4 .lab-ask-done { display: flex; align-items: center; gap: 8px; color: var(--rose-text); }
-.mdf-v4 .lab-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--rose); flex: none; }
 .mdf-v4 .lab-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
 .mdf-v4 .lab-btn { flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 10px 20px; border: 0; border-radius: 999px; font-size: .9rem; font-weight: 700; line-height: 1.15; cursor: pointer; transition: background-color .15s var(--ease), box-shadow .15s var(--ease); }
 .mdf-v4 .lab-btn:focus-visible, .mdf-v4 .lab-link:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }

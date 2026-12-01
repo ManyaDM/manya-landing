@@ -238,7 +238,6 @@ export default function FunnelLab() {
                             <div className="lab-ask">
                               {mine ? (
                                 <>
-                                  <p className="lab-ask-q lab-ask-done"><span className="lab-dot" aria-hidden="true" />Marcaste esta etapa como fuga</p>
                                   <div className="lab-btns">
                                     <button type="button" className="lab-btn lab-btn-pri" onClick={() => next(i)}>{i < last ? 'Siguiente etapa' : 'Ver mi mapa'} →</button>
                                     <button type="button" className="lab-link" onClick={() => setMark(s.k, false)}>Quitar marca</button>
