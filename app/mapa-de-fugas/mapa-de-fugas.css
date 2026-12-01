@@ -365,6 +365,7 @@ body:has(.mdf-v4) { background: #182345; }
 @media (max-width: 999px) {
   .mdf-v4 .hero .v4-wrap { grid-template-columns: 1fr; gap: 32px; }
   .mdf-v4 .hero { padding-top: 140px; }
+  .mdf-v4 .hero h1 { margin-top: 0; } /* title takes the old chip position */
   .mdf-v4 .hero h1 .ln, .mdf-v4 .hero h1 .line2 { white-space: normal; }
 }
 @media (prefers-reduced-motion: reduce) {
