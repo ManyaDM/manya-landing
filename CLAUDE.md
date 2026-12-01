@@ -28,6 +28,16 @@ y un webhook de Make (`lib/agenda/`).
 - `app/mapa-de-fugas/lab/icons.js`: formas de íconos Lucide (ISC), copiadas de `lucide-static@0.460.0`;
   `shopping-cart-x` es propio.
 - `app/mapa-de-fugas/lab/funnel-lab.css`: estilos `.lab-*`; reutiliza tokens y piezas de `../mapa-de-fugas.css`.
+- **Versión 3 (la que se muestra en `/lab` y se presenta para aprobar):** `lab/FunnelLabV3.jsx` + `lab/funnel-lab-v3.css`
+  (clases `.l3-*`). Parte de la versión 1 (que queda en el repo sin mostrarse) y agrega: etapa abierta como
+  tarjeta (el trapecio se endereza) con el resto atenuado; selector «Pierdes / Ganas la venta» centrado, con
+  pulso en «Ganas»; pregunta «¿Pierdes la venta en esta etapa?» → «Sí, pierdo la venta» / «No, siguiente etapa»;
+  íconos que se dibujan, anillos y punto que recorre la línea; con 2+ fugas, «Revisar mis N fugas gratis» dentro
+  de la etapa; gota que cae sobre el contador; mapa del paso 3 como embudo solo con las fugas y qué se revisa en
+  cada una. Si se aprueba, migrar desde esta versión en lugar de `FunnelLab.jsx`.
+  Ojo al migrar: `app/globals.css` aplica `section { padding: 6rem 5% }`; el paso 3 lo anula con `.l3-sum`.
+  Y `dangerouslySetInnerHTML` necesita objetos estables (ver `html()` en `FunnelLabV3.jsx`) o los íconos se
+  reescriben en cada render y su animación se reinicia.
 
 ### Qué cambia respecto del embudo actual (decisiones ya aprobadas por el usuario)
 
