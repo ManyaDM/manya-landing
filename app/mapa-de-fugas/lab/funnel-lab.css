@@ -1,0 +1,202 @@
+/* Laboratorio del embudo. Reutiliza los tokens y piezas base de ../mapa-de-fugas.css (.mdf-v4, .fn-wrap,
+   .tabs/.tab, .tabs2/.tab2, .v4-btn) y agrega solo clases .lab-*, así no cambia nada de la página real.
+
+   Jerarquía (de más a menos peso):
+   1. Título de la tarjeta  2. Pasos numerados 1-2-3 y la etapa abierta  3. Pregunta de la etapa
+   4. Recorrido de 3 pasos  5. Acción "¿Te pasa algo parecido?"  6. Notas (qué revisamos, progreso)
+   Color con un solo significado: azul = acción, rosa = fuga, navy = estructura, verde = resultado bueno. */
+
+.mdf-v4 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* ---------- page shell ---------- */
+.mdf-v4 .lab-page {
+  min-height: 100vh;
+  padding: clamp(104px, 10vw, 140px) var(--gutter) 80px;
+  background:
+    radial-gradient(ellipse 95% 70% at 85% 10%, rgba(35, 150, 254, .28) 0%, rgba(35, 150, 254, .08) 45%, transparent 75%),
+    var(--navy);
+}
+.mdf-v4 .lab-col { max-width: 560px; margin-inline: auto; }
+.mdf-v4 .lab-flag { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 14px; font-size: .8rem; color: var(--on-navy-soft); }
+.mdf-v4 .lab-flag a { color: var(--ice); font-weight: 600; text-decoration: none; }
+.mdf-v4 .lab-flag a:hover { text-decoration: underline; }
+.mdf-v4 .lab-flag-tag { font-family: var(--mono); font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; background: #ffd65a; color: var(--navy); padding: 2px 8px; border-radius: 999px; }
+
+/* ---------- card header: what this is and how it works ---------- */
+.mdf-v4 .lab-card { padding: clamp(20px, 3vw, 28px); }
+.mdf-v4 .lab-head { margin-bottom: 22px; }
+/* overrides the page-wide `.mdf-v4 h2` (white, 900, uppercase) used by the dark sections */
+.mdf-v4 .lab-title { font-size: clamp(1.25rem, 1.1rem + .6vw, 1.5rem); font-weight: 800; line-height: 1.15; letter-spacing: -.02em; text-transform: none; color: var(--navy); text-wrap: balance; }
+.mdf-v4 .lab-lead { margin-top: 8px; max-width: 46ch; font-size: .92rem; line-height: 1.5; color: var(--ink-soft); text-wrap: pretty; }
+
+/* numbered steps 1 · 2 · 3 give the reading order */
+.mdf-v4 .lab-step + .lab-step { margin-top: 24px; }
+.mdf-v4 .lab-step-lbl { display: flex; align-items: center; gap: 9px; margin: 0 0 10px; font-size: .92rem; font-weight: 700; line-height: 1.2; color: var(--navy); }
+.mdf-v4 .lab-step-n { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--navy); color: #fff; font-family: var(--mono); font-size: .74rem; font-weight: 500; }
+.mdf-v4 .lab-step-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.mdf-v4 .lab-step-row .lab-step-lbl { margin: 0; }
+.mdf-v4 .lab-progress-txt { font-family: var(--mono); font-size: .72rem; color: var(--ink-mute); white-space: nowrap; }
+
+/* progress: one segment per stage (rose = marked, blue = open, grey-blue = reviewed) */
+.mdf-v4 .lab-progress { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin: 0 0 14px; }
+.mdf-v4 .lab-progress li { height: 4px; border-radius: 999px; background: var(--alice); transition: background-color .2s var(--ease); }
+.mdf-v4 .lab-progress li[data-state="seen"] { background: #a9bcdc; }
+.mdf-v4 .lab-progress li[data-state="now"] { background: var(--blue); }
+.mdf-v4 .lab-progress li[data-state="mine"] { background: var(--rose); }
+
+/* ---------- funnel stages ---------- */
+.mdf-v4 .lab-funnel { --taper: clamp(12px, 2.2vw, 20px); display: flex; flex-direction: column; }
+.mdf-v4 .lab-stage { scroll-margin-top: 96px; }
+.mdf-v4 .lab-stage + .lab-stage { margin-top: 3px; }
+.mdf-v4 .lab-sh-h { width: calc(100% - var(--i) * 2 * var(--taper)); margin: 0 auto; font: inherit; }
+/* the button carries the focus ring; the clipped trapezoid lives in .lab-shape so the ring is not clipped */
+.mdf-v4 .lab-sh { display: block; width: 100%; padding: 0; border: 0; background: transparent; color: inherit; text-align: center; cursor: pointer; border-radius: 6px; }
+.mdf-v4 .lab-sh:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+.mdf-v4 .lab-shape {
+  position: relative; display: flex; align-items: center; justify-content: center; min-height: 52px;
+  padding: 12px calc(var(--taper) + 48px);
+  background: color-mix(in srgb, #cfe2fb calc(var(--i) * 18%), var(--alice));
+  color: var(--navy); font-weight: 600; font-size: .95rem; line-height: 1.15;
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--taper)) 100%, var(--taper) 100%);
+  transition: background-color .22s var(--ease), color .22s var(--ease);
+}
+.mdf-v4 .lab-stage:not([data-open]):not([data-mine]) .lab-sh:hover .lab-shape { background: #bcd6f8; }
+.mdf-v4 .lab-n { position: absolute; left: calc(var(--taper) / 2 + 12px); top: 50%; translate: 0 -50%; font-family: var(--mono); font-size: .8rem; font-weight: 500; opacity: .75; }
+.mdf-v4 .lab-status { position: absolute; right: calc(var(--taper) / 2 + 8px); top: 50%; translate: 0 -50%; display: flex; align-items: center; gap: 6px; }
+.mdf-v4 .lab-seen { font-size: .82rem; font-weight: 800; color: var(--go-ink); }
+.mdf-v4 .lab-tag { display: inline-block; padding: 3px 7px; border-radius: 999px; background: var(--rose); color: #fff; font-size: .64rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; line-height: 1.2; }
+/* one chevron for both states: rotated, not swapped, so the change can animate */
+.mdf-v4 .lab-chev { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: rgba(24, 35, 69, .08); }
+.mdf-v4 .lab-chev::before { content: ""; width: 7px; height: 7px; border: solid currentColor; border-width: 0 2px 2px 0; rotate: 45deg; translate: 0 -2px; }
+.mdf-v4 .lab-stage[data-open] .lab-chev::before { rotate: -135deg; translate: 0 2px; }
+
+/* states: open = navy (where you are), marked = rose tint (a leak), default = blue tint */
+.mdf-v4 .lab-stage[data-mine] .lab-shape { background: var(--rose-tint); color: var(--rose-text); }
+.mdf-v4 .lab-stage[data-open] .lab-shape { background: var(--navy); color: #fff; }
+.mdf-v4 .lab-stage[data-open] .lab-chev { background: rgba(255, 255, 255, .18); }
+
+/* ---------- stage panel: animated open/close ----------
+   grid-template-rows 0fr ⇄ 1fr animates to the content's natural height in every current browser
+   (interpolate-size / ::details-content only animate in Chromium, and iPhone traffic matters here).
+   Closed panels stay in the DOM with `inert`, so the closing animation can play. */
+.mdf-v4 .lab-panel { display: grid; grid-template-rows: 0fr; }
+.mdf-v4 .lab-stage[data-open] .lab-panel { grid-template-rows: 1fr; }
+.mdf-v4 .lab-clip { min-height: 0; overflow: hidden; }
+.mdf-v4 .lab-pc {
+  margin: 8px 0 10px; padding: 18px;
+  background: var(--paper); border: 1px solid var(--line); border-radius: 16px;
+  opacity: 0; translate: 0 -6px;
+}
+.mdf-v4 .lab-stage[data-open] .lab-pc { opacity: 1; translate: 0 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .mdf-v4 .lab-panel { transition: grid-template-rows .36s var(--ease); }
+  .mdf-v4 .lab-pc { transition: opacity .2s ease, translate .36s var(--ease); }
+  /* content fades in just after the panel starts opening, and out right away when closing */
+  .mdf-v4 .lab-stage[data-open] .lab-pc { transition-delay: .08s; }
+  .mdf-v4 .lab-chev::before { transition: rotate .28s var(--ease), translate .28s var(--ease); }
+  .mdf-v4 .lab-sum { animation: lab-in .3s var(--ease) both; }
+
+  /* The three beats arrive one by one and the connector draws itself between them, so the eye follows
+     start → break → result. The path remounts when the stage opens or the tab changes, restarting this. */
+  .mdf-v4 .lab-stage[data-open] .lab-node { animation: lab-in .34s var(--ease) both; }
+  .mdf-v4 .lab-stage[data-open] .lab-node:nth-child(1) { animation-delay: .12s; }
+  .mdf-v4 .lab-stage[data-open] .lab-node:nth-child(2) { animation-delay: .62s; }
+  .mdf-v4 .lab-stage[data-open] .lab-node:nth-child(3) { animation-delay: 1.12s; }
+  .mdf-v4 .lab-stage[data-open] .lab-node::before { transform-origin: top; animation: lab-line-y .36s ease-in-out both; }
+  .mdf-v4 .lab-stage[data-open] .lab-node:nth-child(1)::before { animation-delay: .34s; }
+  .mdf-v4 .lab-stage[data-open] .lab-node:nth-child(2)::before { animation-delay: .84s; }
+}
+@keyframes lab-in { from { opacity: 0; translate: 0 6px; } to { opacity: 1; translate: 0 0; } }
+@keyframes lab-line-y { from { scale: 1 0; } to { scale: 1 1; } }
+@keyframes lab-line-x { from { scale: 0 1; } to { scale: 1 1; } }
+
+.mdf-v4 .lab-q { margin: 0 0 14px; font-size: 1.02rem; font-weight: 700; line-height: 1.3; letter-spacing: -.01em; color: var(--navy); text-wrap: balance; }
+
+/* ---------- three-beat path: start → where it breaks → result ---------- */
+.mdf-v4 .lab-path { position: relative; display: grid; margin: 0; }
+.mdf-v4 .lab-node { position: relative; display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: start; padding-bottom: 16px; }
+.mdf-v4 .lab-node:last-child { padding-bottom: 0; }
+.mdf-v4 .lab-node::before { content: ""; position: absolute; left: 19px; top: 40px; bottom: 0; width: 2px; background: var(--alice); }
+.mdf-v4 .lab-node:last-child::before { display: none; }
+.mdf-v4 .lab-ic { position: relative; z-index: 1; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #fff; border: 1.5px solid var(--alice); color: var(--ink-mute); }
+.mdf-v4 .lab-ic svg { width: 20px; height: 20px; }
+.mdf-v4 .lab-txt { display: block; padding-top: 2px; }
+.mdf-v4 .lab-role { display: block; margin-bottom: 2px; font-size: .68rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-mute); }
+.mdf-v4 .lab-tx { display: block; font-size: .88rem; line-height: 1.4; color: var(--ink-soft); }
+
+/* lose: the break (step 2) carries the emphasis; the result (step 3) is its consequence */
+.mdf-v4 .lab-path[data-v="lose"] .lab-node:nth-child(2) .lab-ic { background: var(--rose); border-color: var(--rose); color: #fff; }
+.mdf-v4 .lab-path[data-v="lose"] .lab-node:nth-child(2) .lab-role { color: var(--rose-text); }
+.mdf-v4 .lab-path[data-v="lose"] .lab-node:nth-child(2) .lab-tx { color: var(--navy); font-weight: 600; }
+.mdf-v4 .lab-path[data-v="lose"] .lab-node:nth-child(2)::before { background: repeating-linear-gradient(to bottom, var(--rose) 0 4px, transparent 4px 9px); }
+.mdf-v4 .lab-path[data-v="lose"] .lab-node:nth-child(3) .lab-ic { border-color: var(--rose); border-style: dashed; color: var(--rose-text); background: var(--rose-tint); }
+.mdf-v4 .lab-path[data-v="lose"] .lab-node:nth-child(3) .lab-tx { color: var(--rose-text); }
+/* win: the change (step 2) in blue, the good result (step 3) in green */
+.mdf-v4 .lab-path[data-v="win"] .lab-node:nth-child(2) .lab-ic { background: var(--blue); border-color: var(--blue); color: #fff; }
+.mdf-v4 .lab-path[data-v="win"] .lab-node:nth-child(2) .lab-role { color: var(--blue-ink); }
+.mdf-v4 .lab-path[data-v="win"] .lab-node:nth-child(2) .lab-tx { color: var(--navy); font-weight: 600; }
+.mdf-v4 .lab-path[data-v="win"] .lab-node:nth-child(-n+2)::before { background: var(--blue); }
+.mdf-v4 .lab-path[data-v="win"] .lab-node:nth-child(3) .lab-ic { background: var(--go); border-color: var(--go); color: #fff; }
+.mdf-v4 .lab-path[data-v="win"] .lab-node:nth-child(3) .lab-role,
+.mdf-v4 .lab-path[data-v="win"] .lab-node:nth-child(3) .lab-tx { color: var(--go-ink); }
+.mdf-v4 .lab-path[data-v="win"] .lab-node:nth-child(3) .lab-tx { font-weight: 600; }
+
+/* wide panels: the three beats sit side by side */
+.mdf-v4 .lab-clip { container-type: inline-size; }
+@container (min-width: 470px) {
+  .mdf-v4 .lab-path { grid-template-columns: repeat(3, 1fr); }
+  /* align-content: start keeps the three labels on one line when one column has more text */
+  .mdf-v4 .lab-node { grid-template-columns: 1fr; justify-items: center; align-content: start; gap: 10px; padding: 0 6px; text-align: center; }
+  .mdf-v4 .lab-node::before { left: calc(50% + 26px); right: calc(-50% + 26px); top: 19px; bottom: auto; width: auto; height: 2px; }
+  .mdf-v4 .lab-path[data-v="lose"] .lab-node:nth-child(2)::before { background: repeating-linear-gradient(to right, var(--rose) 0 4px, transparent 4px 9px); }
+  .mdf-v4 .lab-tx { font-size: .8rem; line-height: 1.35; }
+  /* side by side, the connector grows left → right */
+  @media (prefers-reduced-motion: no-preference) {
+    .mdf-v4 .lab-stage[data-open] .lab-node::before { transform-origin: left; animation-name: lab-line-x; }
+  }
+}
+
+/* "what we review": quiet supporting text, no box, so it never competes with the question below */
+.mdf-v4 .lab-rev { margin: 18px 0 0; font-size: .82rem; line-height: 1.5; color: var(--ink-soft); text-wrap: pretty; }
+.mdf-v4 .lab-rev b { font-weight: 700; color: var(--navy); }
+
+/* ---------- one decision per stage ---------- */
+.mdf-v4 .lab-ask { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+.mdf-v4 .lab-ask-q { margin: 0 0 10px; font-size: .95rem; font-weight: 700; color: var(--navy); }
+.mdf-v4 .lab-ask-done { display: flex; align-items: center; gap: 8px; color: var(--rose-text); }
+.mdf-v4 .lab-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--rose); flex: none; }
+.mdf-v4 .lab-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.mdf-v4 .lab-btn { flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 10px 20px; border: 0; border-radius: 999px; font-size: .9rem; font-weight: 700; line-height: 1.15; cursor: pointer; transition: background-color .15s var(--ease), box-shadow .15s var(--ease); }
+.mdf-v4 .lab-btn:focus-visible, .mdf-v4 .lab-link:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.mdf-v4 .lab-btn-pri { background: var(--blue); color: #fff; }
+.mdf-v4 .lab-btn-pri:hover { background: #1a7fd4; }
+.mdf-v4 .lab-btn-sec { background: transparent; color: var(--navy); box-shadow: inset 0 0 0 1.5px var(--field); }
+.mdf-v4 .lab-btn-sec:hover { background: #fff; box-shadow: inset 0 0 0 1.5px var(--navy); }
+.mdf-v4 .lab-link { padding: 8px 2px; border: 0; background: none; color: var(--blue-ink); font-size: .84rem; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.mdf-v4 .lab-skip { display: block; margin: 12px auto 0; }
+
+/* ---------- step 3: the leak map ---------- */
+.mdf-v4 .lab-sum { padding-top: 20px; border-top: 1px solid var(--line); scroll-margin-top: 96px; }
+.mdf-v4 .lab-sum h3 { margin: 0 0 12px; font-size: 1.1rem; font-weight: 800; line-height: 1.25; color: var(--navy); text-wrap: balance; }
+.mdf-v4 .lab-sum h3:focus { outline: none; }
+.mdf-v4 .lab-sum-list { display: grid; gap: 6px; margin: 0 0 14px; }
+.mdf-v4 .lab-sum-list li { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--rose-tint); color: var(--rose-text); font-size: .9rem; font-weight: 600; }
+.mdf-v4 .lab-sum-n { font-family: var(--mono); font-size: .76rem; opacity: .8; }
+.mdf-v4 .lab-sum-txt { margin: 0 0 16px; font-size: .88rem; line-height: 1.5; color: var(--ink-soft); }
+.mdf-v4 .lab-sum-meta { margin-top: 8px; text-align: center; font-size: .78rem; color: var(--ink-mute); }
+.mdf-v4 .lab-note { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: #fff4cc; color: #5c4300; font-size: .8rem; line-height: 1.45; }
+.mdf-v4 .lab-again { display: block; margin: 10px auto 0; }
+
+/* ---------- narrow cards ---------- */
+@media (max-width: 560px) {
+  .mdf-v4 .lab-card { padding-inline: 14px; }
+  .mdf-v4 .lab-funnel { --taper: 10px; margin-inline: -4px; }
+  .mdf-v4 .lab-shape { min-height: 50px; padding-inline: calc(var(--taper) + 36px); font-size: .86rem; }
+  .mdf-v4 .lab-n { left: 10px; }
+  .mdf-v4 .lab-status { right: 6px; gap: 4px; }
+  .mdf-v4 .lab-chev { width: 26px; height: 26px; }
+  /* the "Fuga" pill becomes a dot so long stage names keep their room */
+  .mdf-v4 .lab-tag { width: 10px; height: 10px; padding: 0; font-size: 0; }
+  .mdf-v4 .lab-pc { padding: 16px 14px; }
+  .mdf-v4 .lab-step-row { flex-wrap: wrap; }
+}
