@@ -21,7 +21,8 @@ y un webhook de Make (`lib/agenda/`).
 
 ### Dónde está la versión nueva
 
-- Ruta: `/mapa-de-fugas/lab` (`noindex`, sin enlaces desde el sitio). Rama: `feat/mapa-fugas-lab`.
+- Ruta: `/mapa-de-fugas/lab` (`noindex`, sin enlaces desde el sitio). Ya está en `main` (se integró desde
+  la rama `feat/mapa-fugas-lab`); la página real `/mapa-de-fugas` todavía usa el embudo anterior.
 - `app/mapa-de-fugas/lab/FunnelLab.jsx`: componente (solo la tarjeta del embudo; no envía eventos ni abre la agenda).
 - `app/mapa-de-fugas/lab/stages.js`: textos de las 18 etapas (`J`, `JOURNEY_LABELS`) e íconos por etapa (`STAGE_ICONS`).
 - `app/mapa-de-fugas/lab/icons.js`: formas de íconos Lucide (ISC), copiadas de `lucide-static@0.460.0`;
