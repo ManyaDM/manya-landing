@@ -172,7 +172,11 @@ export default function FunnelLab() {
             <div className="lab-step">
               <div className="lab-step-row">
                 <p className="lab-step-lbl" id="lab-s2"><span className="lab-step-n" aria-hidden="true">2</span>Revisa cada etapa</p>
-                <p className="lab-progress-txt" aria-live="polite">{progress}{leakTxt}</p>
+                {/* The bar below is the only visible progress; the text stays for screen readers. */}
+                <p className="sr-only" aria-live="polite">{progress}{leakTxt}</p>
+                {leaks.length > 0 && (
+                  <span className="lab-count" aria-hidden="true">{leaks.length} {leaks.length === 1 ? 'fuga' : 'fugas'}</span>
+                )}
               </div>
               <ol className="lab-progress" aria-hidden="true">
                 {stages.map((s, i) => (

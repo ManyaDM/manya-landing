@@ -35,12 +35,17 @@
 .mdf-v4 .lab-step-n { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--navy); color: #fff; font-family: var(--mono); font-size: .74rem; font-weight: 500; }
 .mdf-v4 .lab-step-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
 .mdf-v4 .lab-step-row .lab-step-lbl { margin: 0; }
-.mdf-v4 .lab-progress-txt { font-family: var(--mono); font-size: .72rem; color: var(--ink-mute); white-space: nowrap; }
+/* leak counter: only appears once there is something to count */
+.mdf-v4 .lab-count { flex: none; padding: 3px 10px; border-radius: 999px; background: var(--rose-tint); color: var(--rose-text); font-size: .74rem; font-weight: 700; line-height: 1.3; white-space: nowrap; }
+@media (prefers-reduced-motion: no-preference) {
+  .mdf-v4 .lab-count { animation: lab-in .25s var(--ease) both; }
+}
 
-/* progress: one segment per stage (rose = marked, blue = open, grey-blue = reviewed) */
+/* progress: one segment per stage (rose = marked, blue = open, navy-grey = reviewed, pale = pending).
+   Reviewed vs pending needs real contrast now that the bar is the only progress cue. */
 .mdf-v4 .lab-progress { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin: 0 0 14px; }
 .mdf-v4 .lab-progress li { height: 4px; border-radius: 999px; background: var(--alice); transition: background-color .2s var(--ease); }
-.mdf-v4 .lab-progress li[data-state="seen"] { background: #a9bcdc; }
+.mdf-v4 .lab-progress li[data-state="seen"] { background: #7d8fb3; }
 .mdf-v4 .lab-progress li[data-state="now"] { background: var(--blue); }
 .mdf-v4 .lab-progress li[data-state="mine"] { background: var(--rose); }
 
