@@ -101,17 +101,27 @@
   .mdf-v4 .lab-chev::before { transition: rotate .28s var(--ease), translate .28s var(--ease); }
   .mdf-v4 .lab-sum { animation: lab-in .3s var(--ease) both; }
 
-  /* The three beats arrive one by one and the connector draws itself between them, so the eye follows
-     start → break → result. The path remounts when the stage opens or the tab changes, restarting this. */
+  /* 1) Anchor: when a stage opens, its header flashes blue and settles to navy while the question rises
+        into place, so the eye lands on it before anything else moves. */
+  .mdf-v4 .lab-stage[data-open] .lab-shape { animation: lab-flash .9s ease-out both; }
+  .mdf-v4 .lab-stage[data-open] .lab-st { animation: lab-title-in .5s var(--ease) .06s both; }
+
+  /* 2) Follow: the three beats arrive one by one and the connector draws itself between them
+     (start → turn → result). The path remounts when the stage opens or the tab changes, restarting this.
+     --lead holds the beats back until the header has landed; switching tabs (no header motion) skips it. */
+  .mdf-v4 .lab-path { --lead: 0s; }
+  .mdf-v4 .lab-path[data-intro] { --lead: .4s; }
   .mdf-v4 .lab-stage[data-open] .lab-node { animation: lab-in .34s var(--ease) both; }
-  .mdf-v4 .lab-stage[data-open] .lab-node:nth-child(1) { animation-delay: .12s; }
-  .mdf-v4 .lab-stage[data-open] .lab-node:nth-child(2) { animation-delay: .62s; }
-  .mdf-v4 .lab-stage[data-open] .lab-node:nth-child(3) { animation-delay: 1.12s; }
+  .mdf-v4 .lab-stage[data-open] .lab-node:nth-child(1) { animation-delay: calc(var(--lead) + .12s); }
+  .mdf-v4 .lab-stage[data-open] .lab-node:nth-child(2) { animation-delay: calc(var(--lead) + .62s); }
+  .mdf-v4 .lab-stage[data-open] .lab-node:nth-child(3) { animation-delay: calc(var(--lead) + 1.12s); }
   .mdf-v4 .lab-stage[data-open] .lab-node::before { transform-origin: top; animation: lab-line-y .36s ease-in-out both; }
-  .mdf-v4 .lab-stage[data-open] .lab-node:nth-child(1)::before { animation-delay: .34s; }
-  .mdf-v4 .lab-stage[data-open] .lab-node:nth-child(2)::before { animation-delay: .84s; }
+  .mdf-v4 .lab-stage[data-open] .lab-node:nth-child(1)::before { animation-delay: calc(var(--lead) + .34s); }
+  .mdf-v4 .lab-stage[data-open] .lab-node:nth-child(2)::before { animation-delay: calc(var(--lead) + .84s); }
 }
 @keyframes lab-in { from { opacity: 0; translate: 0 6px; } to { opacity: 1; translate: 0 0; } }
+@keyframes lab-flash { from { background-color: var(--blue); } to { background-color: var(--navy); } }
+@keyframes lab-title-in { from { opacity: 0; translate: 0 10px; scale: .94; } to { opacity: 1; translate: 0 0; scale: 1; } }
 @keyframes lab-line-y { from { scale: 1 0; } to { scale: 1 1; } }
 @keyframes lab-line-x { from { scale: 0 1; } to { scale: 1 1; } }
 

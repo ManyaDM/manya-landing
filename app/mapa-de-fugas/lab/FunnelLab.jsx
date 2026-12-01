@@ -42,6 +42,8 @@ export default function FunnelLab() {
   const [journey, setJourney] = useState('chat')
   const [open, setOpen] = useState(0)
   const [view, setView] = useState('lose')
+  // true while a stage is opening (header animates first); false after a tab switch (steps start at once)
+  const [intro, setIntro] = useState(true)
   const [marked, setMarked] = useState(EMPTY)
   const [seen, setSeen] = useState({ ...EMPTY, chat: { medios: true } })
   const [done, setDone] = useState(false)
@@ -74,7 +76,7 @@ export default function FunnelLab() {
 
   function show(i, { move = false } = {}) {
     setOpen(i)
-    setView('lose')
+    setView('lose'); setIntro(true)
     markSeen(journey, i)
     if (move) {
       btnRefs.current[i]?.focus({ preventScroll: true })
@@ -123,7 +125,7 @@ export default function FunnelLab() {
   function changeJourney(j) {
     setJourney(j)
     setOpen(0)
-    setView('lose')
+    setView('lose'); setIntro(true)
     setDone(false)
     markSeen(j, 0)
   }
@@ -132,7 +134,7 @@ export default function FunnelLab() {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
     e.preventDefault()
     const v = view === 'lose' ? 'win' : 'lose'
-    setView(v)
+    setView(v); setIntro(false)
     e.currentTarget.parentElement.querySelector(`[data-v="${v}"]`)?.focus()
   }
 
@@ -222,10 +224,10 @@ export default function FunnelLab() {
                           <div className="lab-pc" data-v={view}>
                             {/* No repeated question: the stage header ("¿Te ven?") already names it. */}
                             <div className="tabs2" role="tablist" aria-label="Qué ocurre en esta etapa">
-                              <button type="button" className="tab2" data-v="lose" role="tab" aria-selected={view === 'lose'} tabIndex={view === 'lose' ? 0 : -1} onKeyDown={onTabKey} onClick={() => setView('lose')}><span className="ck" aria-hidden="true">✕</span>Pierdes la venta:</button>
-                              <button type="button" className="tab2" data-v="win" role="tab" aria-selected={view === 'win'} tabIndex={view === 'win' ? 0 : -1} onKeyDown={onTabKey} onClick={() => setView('win')}><span className="ck" aria-hidden="true">✓</span>Ganas la venta:</button>
+                              <button type="button" className="tab2" data-v="lose" role="tab" aria-selected={view === 'lose'} tabIndex={view === 'lose' ? 0 : -1} onKeyDown={onTabKey} onClick={() => { setView('lose'); setIntro(false) }}><span className="ck" aria-hidden="true">✕</span>Pierdes la venta:</button>
+                              <button type="button" className="tab2" data-v="win" role="tab" aria-selected={view === 'win'} tabIndex={view === 'win' ? 0 : -1} onKeyDown={onTabKey} onClick={() => { setView('win'); setIntro(false) }}><span className="ck" aria-hidden="true">✓</span>Ganas la venta:</button>
                             </div>
-                            <ol className="lab-path" data-v={view} role="tabpanel" aria-label={view === 'lose' ? 'Pierdes la venta' : 'Ganas la venta'} key={`${view}-${isOpen}`}>
+                            <ol className="lab-path" data-v={view} data-intro={intro ? '' : undefined} role="tabpanel" aria-label={view === 'lose' ? 'Pierdes la venta' : 'Ganas la venta'} key={`${view}-${isOpen}`}>
                               {s[view].map((t, j) => (
                                 <li className="lab-node" key={j}>
                                   <span className="lab-ic" aria-hidden="true" dangerouslySetInnerHTML={{ __html: ICONS[view][j] }} />
