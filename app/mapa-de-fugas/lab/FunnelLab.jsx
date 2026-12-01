@@ -227,10 +227,10 @@ export default function FunnelLab() {
                           <div className="lab-pc" data-v={view}>
                             {/* No repeated question: the stage header ("¿Te ven?") already names it. */}
                             <div className="tabs2" role="tablist" aria-label="Qué ocurre en esta etapa">
-                              <button type="button" className="tab2" data-v="lose" role="tab" aria-selected={view === 'lose'} tabIndex={view === 'lose' ? 0 : -1} onKeyDown={onTabKey} onClick={() => setView('lose')}><span className="ck" aria-hidden="true">✕</span>Así se pierde:</button>
-                              <button type="button" className="tab2" data-v="win" role="tab" aria-selected={view === 'win'} tabIndex={view === 'win' ? 0 : -1} onKeyDown={onTabKey} onClick={() => setView('win')}><span className="ck" aria-hidden="true">✓</span>Así avanza:</button>
+                              <button type="button" className="tab2" data-v="lose" role="tab" aria-selected={view === 'lose'} tabIndex={view === 'lose' ? 0 : -1} onKeyDown={onTabKey} onClick={() => setView('lose')}><span className="ck" aria-hidden="true">✕</span>Pierdes la venta:</button>
+                              <button type="button" className="tab2" data-v="win" role="tab" aria-selected={view === 'win'} tabIndex={view === 'win' ? 0 : -1} onKeyDown={onTabKey} onClick={() => setView('win')}><span className="ck" aria-hidden="true">✓</span>Ganas la venta:</button>
                             </div>
-                            <ol className="lab-path" data-v={view} role="tabpanel" aria-label={view === 'lose' ? 'Así se pierde' : 'Así avanza'} key={`${view}-${isOpen}`}>
+                            <ol className="lab-path" data-v={view} role="tabpanel" aria-label={view === 'lose' ? 'Pierdes la venta' : 'Ganas la venta'} key={`${view}-${isOpen}`}>
                               {s[view].map((t, j) => (
                                 <li className="lab-node" key={j}>
                                   <span className="lab-ic" aria-hidden="true" dangerouslySetInnerHTML={{ __html: ICONS[view][j] }} />

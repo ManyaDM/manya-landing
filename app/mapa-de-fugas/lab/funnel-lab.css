@@ -181,7 +181,13 @@
 /* ---------- one decision per stage ---------- */
 /* No divider lines inside the panel: spacing alone separates tabs, path and question. The tab row keeps
    only the active tab's underline (the base .tabs2 draws a full-width rule under the row). */
-.mdf-v4 .lab-pc .tabs2 { border-bottom: 0; }
+.mdf-v4 .lab-pc .tabs2 { border-bottom: 0; gap: 18px; }
+/* "Pierdes la venta:" / "Ganas la venta:" stay on one line; on very narrow phones the ✕/✓ circles go
+   (color and the underline still mark the active tab) */
+.mdf-v4 .lab-pc .tab2 { white-space: nowrap; }
+@media (max-width: 380px) {
+  .mdf-v4 .lab-pc .tab2 .ck { display: none; }
+}
 .mdf-v4 .lab-ask { margin-top: 24px; }
 .mdf-v4 .lab-ask-q { margin: 0 0 10px; font-size: .95rem; font-weight: 700; color: var(--navy); }
 .mdf-v4 .lab-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
