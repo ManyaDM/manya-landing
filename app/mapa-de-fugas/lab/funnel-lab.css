@@ -113,11 +113,12 @@
   .mdf-v4 .lab-path[data-intro] { --lead: .4s; }
   .mdf-v4 .lab-stage[data-open] .lab-node { animation: lab-in .34s var(--ease) both; }
   .mdf-v4 .lab-stage[data-open] .lab-node:nth-child(1) { animation-delay: calc(var(--lead) + .12s); }
-  .mdf-v4 .lab-stage[data-open] .lab-node:nth-child(2) { animation-delay: calc(var(--lead) + .62s); }
-  .mdf-v4 .lab-stage[data-open] .lab-node:nth-child(3) { animation-delay: calc(var(--lead) + 1.12s); }
-  .mdf-v4 .lab-stage[data-open] .lab-node::before { transform-origin: top; animation: lab-line-y .36s ease-in-out both; }
-  .mdf-v4 .lab-stage[data-open] .lab-node:nth-child(1)::before { animation-delay: calc(var(--lead) + .34s); }
-  .mdf-v4 .lab-stage[data-open] .lab-node:nth-child(2)::before { animation-delay: calc(var(--lead) + .84s); }
+  /* steps 2 and 3 wait a little longer (~0.6s apart) so the title and the first step can be read first */
+  .mdf-v4 .lab-stage[data-open] .lab-node:nth-child(2) { animation-delay: calc(var(--lead) + 1.05s); }
+  .mdf-v4 .lab-stage[data-open] .lab-node:nth-child(3) { animation-delay: calc(var(--lead) + 1.75s); }
+  .mdf-v4 .lab-stage[data-open] .lab-node::before { transform-origin: top; animation: lab-line-y .4s ease-in-out both; }
+  .mdf-v4 .lab-stage[data-open] .lab-node:nth-child(1)::before { animation-delay: calc(var(--lead) + .7s); }
+  .mdf-v4 .lab-stage[data-open] .lab-node:nth-child(2)::before { animation-delay: calc(var(--lead) + 1.4s); }
 }
 @keyframes lab-in { from { opacity: 0; translate: 0 6px; } to { opacity: 1; translate: 0 0; } }
 @keyframes lab-flash { from { background-color: var(--blue); } to { background-color: var(--navy); } }
