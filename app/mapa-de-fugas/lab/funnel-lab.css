@@ -124,13 +124,10 @@
 .mdf-v4 .lab-node:last-child::before { display: none; }
 .mdf-v4 .lab-ic { position: relative; z-index: 1; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #fff; border: 1.5px solid var(--alice); color: var(--ink-mute); }
 .mdf-v4 .lab-ic svg { width: 20px; height: 20px; }
-.mdf-v4 .lab-txt { display: block; padding-top: 2px; }
-.mdf-v4 .lab-role { display: block; margin-bottom: 2px; font-size: .68rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-mute); }
+/* sentence first, label after it as a caption: stacked, every sentence's first line centers on its icon */
+.mdf-v4 .lab-txt { display: block; padding-top: 10px; }
 .mdf-v4 .lab-tx { display: block; font-size: .88rem; line-height: 1.4; color: var(--ink-soft); }
-/* the unlabeled first beat: stacked, its text centers on the icon; side by side, an invisible
-   placeholder keeps the three texts on the same line */
-.mdf-v4 .lab-txt[data-role="none"] { padding-top: 10px; }
-.mdf-v4 .lab-txt[data-role="none"] .lab-role { display: none; }
+.mdf-v4 .lab-role { display: block; margin-top: 4px; font-size: .66rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-mute); }
 
 /* lose: the break (step 2) carries the emphasis; the result (step 3) is its consequence */
 .mdf-v4 .lab-path[data-v="lose"] .lab-node:nth-child(2) .lab-ic { background: var(--rose); border-color: var(--rose); color: #fff; }
@@ -160,8 +157,8 @@
   .mdf-v4 .lab-node::before { left: 46px; right: 6px; top: 19px; bottom: auto; width: auto; height: 2px; }
   .mdf-v4 .lab-path[data-v="lose"] .lab-node:nth-child(2)::before { background: repeating-linear-gradient(to right, var(--rose) 0 4px, transparent 4px 9px); }
   .mdf-v4 .lab-tx { font-size: .8rem; line-height: 1.35; }
-  .mdf-v4 .lab-txt[data-role="none"] { padding-top: 2px; }
-  .mdf-v4 .lab-txt[data-role="none"] .lab-role { display: block; visibility: hidden; }
+  /* side by side, sentences start right under the icons and on the same line in all three columns */
+  .mdf-v4 .lab-txt { padding-top: 2px; }
   /* side by side, the connector grows left → right */
   @media (prefers-reduced-motion: no-preference) {
     .mdf-v4 .lab-stage[data-open] .lab-node::before { transform-origin: left; animation-name: lab-line-x; }

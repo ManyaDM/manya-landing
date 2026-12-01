@@ -234,9 +234,11 @@ export default function FunnelLab() {
                               {s[view].map((t, j) => (
                                 <li className="lab-node" key={j}>
                                   <span className="lab-ic" aria-hidden="true" dangerouslySetInnerHTML={{ __html: ICONS[view][j] }} />
-                                  <span className="lab-txt" data-role={ROLES[view][j] ? undefined : 'none'}>
-                                    <span className="lab-role" aria-hidden={ROLES[view][j] ? undefined : true}>{ROLES[view][j] || ' '}</span>
+                                  {/* The sentence comes first so "Pero…" reads straight on from the step before;
+                                      the label follows as a caption naming what just happened. */}
+                                  <span className="lab-txt">
                                     <span className="lab-tx">{t}</span>
+                                    {ROLES[view][j] && <span className="lab-role">{ROLES[view][j]}</span>}
                                   </span>
                                 </li>
                               ))}
