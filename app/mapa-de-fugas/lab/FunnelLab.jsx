@@ -17,13 +17,8 @@ const IC_MID = {
   tienda: svg('<path d="M3 4h2.2l2.3 10.4a1.6 1.6 0 0 0 1.6 1.3h7.6a1.6 1.6 0 0 0 1.6-1.2L20 7.5H6"/><circle cx="10" cy="19.4" r="1.2"/><circle cx="17" cy="19.4" r="1.2"/>'),
 }
 
-// Each stage tells the same three-beat story: where the client starts, what happens next, how it ends.
-// Only beats 2 and 3 get a label: the starting point reads as such on its own, so the eye goes straight
-// to the step that matters.
-const ROLES = {
-  lose: ['', 'Aquí se frena', 'Resultado'],
-  win: ['', 'Qué cambia', 'Resultado'],
-}
+// Each stage tells the same three-beat story: where the client starts, the turn ("Pero…" / "Y…"), how it
+// ends. No text labels: the icon and the color of each sentence already say which beat is the problem.
 const ICONS = {
   lose: [
     svg('<circle cx="12" cy="8" r="3.6"/><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"/>'),
@@ -234,11 +229,8 @@ export default function FunnelLab() {
                               {s[view].map((t, j) => (
                                 <li className="lab-node" key={j}>
                                   <span className="lab-ic" aria-hidden="true" dangerouslySetInnerHTML={{ __html: ICONS[view][j] }} />
-                                  {/* The sentence comes first so "Pero…" reads straight on from the step before;
-                                      the label follows as a caption naming what just happened. */}
                                   <span className="lab-txt">
                                     <span className="lab-tx">{t}</span>
-                                    {ROLES[view][j] && <span className="lab-role">{ROLES[view][j]}</span>}
                                   </span>
                                 </li>
                               ))}

@@ -124,27 +124,22 @@
 .mdf-v4 .lab-node:last-child::before { display: none; }
 .mdf-v4 .lab-ic { position: relative; z-index: 1; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #fff; border: 1.5px solid var(--alice); color: var(--ink-mute); }
 .mdf-v4 .lab-ic svg { width: 20px; height: 20px; }
-/* sentence first, label after it as a caption: stacked, every sentence's first line centers on its icon */
+/* no text labels: icon + sentence color say which beat is which. Stacked, each first line centers on its icon */
 .mdf-v4 .lab-txt { display: block; padding-top: 10px; }
 .mdf-v4 .lab-tx { display: block; font-size: .88rem; line-height: 1.4; color: var(--ink-soft); }
-.mdf-v4 .lab-role { display: block; margin-top: 4px; font-size: .66rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-mute); }
 
-/* lose: the break (step 2) carries the emphasis; the result (step 3) is its consequence */
+/* lose: the turn ("Pero…", step 2) in rose and bold, next to the alert icon; the result (step 3) in rose, regular */
 .mdf-v4 .lab-path[data-v="lose"] .lab-node:nth-child(2) .lab-ic { background: var(--rose); border-color: var(--rose); color: #fff; }
-.mdf-v4 .lab-path[data-v="lose"] .lab-node:nth-child(2) .lab-role { color: var(--rose-text); }
-.mdf-v4 .lab-path[data-v="lose"] .lab-node:nth-child(2) .lab-tx { color: var(--navy); font-weight: 600; }
+.mdf-v4 .lab-path[data-v="lose"] .lab-node:nth-child(2) .lab-tx { color: var(--rose-text); font-weight: 600; }
 .mdf-v4 .lab-path[data-v="lose"] .lab-node:nth-child(2)::before { background: repeating-linear-gradient(to bottom, var(--rose) 0 4px, transparent 4px 9px); }
 .mdf-v4 .lab-path[data-v="lose"] .lab-node:nth-child(3) .lab-ic { border-color: var(--rose); border-style: dashed; color: var(--rose-text); background: var(--rose-tint); }
 .mdf-v4 .lab-path[data-v="lose"] .lab-node:nth-child(3) .lab-tx { color: var(--rose-text); }
-/* win: the change (step 2) in blue, the good result (step 3) in green */
+/* win, same logic: the turn ("Y…") in blue and bold, the good result in green, regular */
 .mdf-v4 .lab-path[data-v="win"] .lab-node:nth-child(2) .lab-ic { background: var(--blue); border-color: var(--blue); color: #fff; }
-.mdf-v4 .lab-path[data-v="win"] .lab-node:nth-child(2) .lab-role { color: var(--blue-ink); }
-.mdf-v4 .lab-path[data-v="win"] .lab-node:nth-child(2) .lab-tx { color: var(--navy); font-weight: 600; }
+.mdf-v4 .lab-path[data-v="win"] .lab-node:nth-child(2) .lab-tx { color: var(--blue-ink); font-weight: 600; }
 .mdf-v4 .lab-path[data-v="win"] .lab-node:nth-child(-n+2)::before { background: var(--blue); }
 .mdf-v4 .lab-path[data-v="win"] .lab-node:nth-child(3) .lab-ic { background: var(--go); border-color: var(--go); color: #fff; }
-.mdf-v4 .lab-path[data-v="win"] .lab-node:nth-child(3) .lab-role,
 .mdf-v4 .lab-path[data-v="win"] .lab-node:nth-child(3) .lab-tx { color: var(--go-ink); }
-.mdf-v4 .lab-path[data-v="win"] .lab-node:nth-child(3) .lab-tx { font-weight: 600; }
 
 /* wide panels: the three beats sit side by side */
 .mdf-v4 .lab-clip { container-type: inline-size; }
