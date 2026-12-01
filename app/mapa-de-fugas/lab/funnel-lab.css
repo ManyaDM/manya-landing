@@ -141,6 +141,20 @@
 
 /* lose: the turn ("Pero…", step 2) in rose and bold, next to the alert icon; the result (step 3) in rose, regular */
 .mdf-v4 .lab-path[data-v="lose"] .lab-node:nth-child(2) .lab-ic { background: var(--rose); border-color: var(--rose); color: #fff; }
+/* alert badge on the turn: says "this is the problem", so the rose reads as a warning, not decoration */
+.mdf-v4 .lab-path[data-v="lose"] .lab-node:nth-child(2) .lab-ic::after {
+  content: "!"; position: absolute; top: -5px; right: -5px;
+  display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%;
+  background: #fff; color: var(--rose-text); box-shadow: 0 0 0 1.5px var(--rose);
+  font-size: .72rem; font-weight: 800; line-height: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* pops in right after the turn's sentence appears (same timing variables as the reveal) */
+  .mdf-v4 .lab-stage[data-open] .lab-path[data-v="lose"] .lab-node:nth-child(2) .lab-ic::after {
+    animation: lab-pop .35s cubic-bezier(.34, 1.56, .64, 1) calc(var(--lead) + 1.35s) both;
+  }
+}
+@keyframes lab-pop { from { opacity: 0; scale: .3; } to { opacity: 1; scale: 1; } }
 .mdf-v4 .lab-path[data-v="lose"] .lab-node:nth-child(2) .lab-tx { color: var(--rose-text); font-weight: 600; }
 .mdf-v4 .lab-path[data-v="lose"] .lab-node:nth-child(2)::before { background: repeating-linear-gradient(to bottom, var(--rose) 0 4px, transparent 4px 9px); }
 .mdf-v4 .lab-path[data-v="lose"] .lab-node:nth-child(3) .lab-ic { border-color: var(--rose); border-style: dashed; color: var(--rose-text); background: var(--rose-tint); }
