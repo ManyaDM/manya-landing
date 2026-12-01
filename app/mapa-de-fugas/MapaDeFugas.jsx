@@ -483,7 +483,6 @@ export default function MapaDeFugas() {
         <section className="hero">
           <div className="v4-wrap">
             <div className="hero-copy">
-              <span className="chip hide-sm">Prediagnóstico gratis · 30 min</span>
               <h1>
                 <span className="ln">Inviertes en marketing.</span>
                 <span className="line2"><span className="hot">Esperabas más</span> <mark className="hl">ventas.</mark></span>
@@ -491,28 +490,10 @@ export default function MapaDeFugas() {
               <p className="sub">En 30 minutos revisamos cómo te encuentran tus clientes, dónde se frenan y qué conviene comprobar primero.</p>
               <div className="hero-ctas">
                 <button className="v4-btn v4-btn-pri" data-cta="hero" data-open-book onClick={() => openBook('hero')}>Agendar prediagnóstico gratis</button>
-                <a
-                  className="text-link hide-sm"
-                  href="#embudo"
-                  onClick={(e) => {
-                    // Scroll to the funnel and blink its border so the eye lands on it.
-                    const el = document.getElementById('embudo')
-                    if (!el) return
-                    e.preventDefault()
-                    el.scrollIntoView({ behavior: 'smooth', block: 'center' })
-                    el.classList.remove('flash')
-                    void el.offsetWidth // restart the animation on repeated clicks
-                    el.classList.add('flash')
-                  }}
-                >Ver el embudo →</a>
               </div>
-              <ul className="trust hide-sm" aria-label="Credenciales de Manya">
-                <li><b>+16</b><span>años</span></li>
-                <li className="hide-sm"><b>Kommo</b><span>partner certificado</span></li>
-              </ul>
             </div>
 
-            <div className="fn-wrap" id="embudo" onAnimationEnd={(e) => { if (e.animationName === 'mdf-flash') e.currentTarget.classList.remove('flash') }}>
+            <div className="fn-wrap" id="embudo">
               <div className="fn-top">
                 <span className="fn-lbl">¿Cómo te compran?</span>
                 <span className={`count${leaks.length ? ' on' : ''}`}>{leaks.length ? `${leaks.length} ${leaks.length === 1 ? 'fuga' : 'fugas'}` : ''}</span>

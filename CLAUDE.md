@@ -63,8 +63,8 @@ Movimiento (todo dentro de `prefers-reduced-motion: no-preference`):
 ### Cómo migrar (cuando haya aprobación)
 
 1. Trabajar en una rama nueva desde `main`. Llevar a `MapaDeFugas.jsx` la sección `#embudo` (`.fn-wrap`)
-   con la estructura de `FunnelLab.jsx`, conservando: `id="embudo"` (lo usa «Ver el embudo →» con su
-   animación `flash`), el parámetro `?recorrido=` y el estado `marked`/`leaks` que usa el resto de la página.
+   con la estructura de `FunnelLab.jsx`, conservando: `id="embudo"` (ancla de la sección; el enlace
+   «Ver el embudo →» y su animación `flash` ya se quitaron del hero), el parámetro `?recorrido=` y el estado `marked`/`leaks` que usa el resto de la página.
 2. Mover textos e íconos (`stages.js`, `icons.js`) junto al componente real y borrar el `J` antiguo de
    `MapaDeFugas.jsx`. Pasar los estilos `.lab-*` a `mapa-de-fugas.css` con nombres definitivos, sin pisar
    las clases existentes (`.stage`, `.panel`, `.tabs2`, etc.) que se dejen de usar: eliminarlas.

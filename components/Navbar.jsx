@@ -132,12 +132,13 @@ export default function Navbar() {
         </li>
       </ul>*/}
 
+      {pathname !== '/mapa-de-fugas' && (
       <Link
-        href={pathname === '/mapa-de-fugas' ? '#agendar' : '/marketing-de-performance#contacto'}
+        href="/marketing-de-performance#contacto"
         className="site-head-cta"
         data-cta="header"
       >
-        {pathname === '/mapa-de-fugas' ? 'Agendar prediagnóstico' : 'Agendar evaluación'}
+        Agendar evaluación
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path
             d="M4 12h15M13 6l6 6-6 6"
@@ -149,6 +150,7 @@ export default function Navbar() {
           />
         </svg>
       </Link>
+      )}
       </div>
     </header>
   )

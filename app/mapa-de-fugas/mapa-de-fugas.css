@@ -81,12 +81,6 @@ body:has(.mdf-v4) { background: #182345; }
   gap: clamp(32px, 4vw, 64px); align-items: start;
 }
 .mdf-v4 .hero-copy { min-width: 0; }
-.mdf-v4 .chip {
-  display: inline-flex; align-items: center; gap: 7px; background: #fff; color: var(--navy);
-  border: 1px solid rgba(255, 255, 255, .6); padding: 7px 14px; border-radius: 999px;
-  font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, .18);
-}
 .mdf-v4 .hero h1 {
   max-width: none; margin: 18px 0 0; color: #fff;
   font-size: clamp(2.3rem, 3.4vw, 3.4rem); line-height: .98; letter-spacing: -.04em;
@@ -104,18 +98,6 @@ body:has(.mdf-v4) { background: #182345; }
   font-size: clamp(1.02rem, 1.3vw, 1.15rem); font-weight: 400; line-height: 1.55;
 }
 .mdf-v4 .hero-ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin-top: 30px; }
-.mdf-v4 .text-link {
-  display: inline-flex; align-items: center; gap: 8px; color: var(--ice);
-  font-weight: 700; text-decoration: none; padding: 12px 2px;
-}
-.mdf-v4 .text-link:hover { text-decoration: underline; }
-.mdf-v4 .trust {
-  display: flex; flex-wrap: wrap; gap: 10px 28px;
-  margin-top: clamp(40px, 5vw, 64px); padding-top: 20px; border-top: 1px solid rgba(222, 234, 251, .16);
-}
-.mdf-v4 .trust li { display: flex; align-items: baseline; gap: 8px; font-size: .86rem; color: var(--on-navy-mute); }
-.mdf-v4 .trust li + li { padding-left: 28px; border-left: 1px solid rgba(222, 234, 251, .16); }
-.mdf-v4 .trust b { font-size: 1.25rem; font-weight: 800; letter-spacing: -.03em; color: #fff; }
 
 /* ---------- funnel card (white on navy) ---------- */
 .mdf-v4 .fn-wrap {
@@ -401,14 +383,3 @@ body:has(.mdf-v4) { background: #182345; }
   .mdf-v4 input, .mdf-v4 select { font-size: 15px; }
 }
 
-/* "Ver el embudo": the funnel card's border blinks twice (~1.4s) after the scroll starts */
-@keyframes mdf-flash {
-  0%, 50%, 100% { box-shadow: 0 0 0 0 rgba(35, 150, 254, 0); }
-  20%, 70% { box-shadow: 0 0 0 4px rgba(35, 150, 254, .85), 0 0 24px 4px rgba(35, 150, 254, .35); }
-}
-.mdf-v4 .fn-wrap.flash { animation: mdf-flash 1.4s ease-in-out .25s; }
-
-/* Mobile / stacked hero: the funnel sits right below, so "Ver el embudo" is redundant; Kommo badge removed by request */
-@media (max-width: 999px) {
-  .mdf-v4 .hide-sm { display: none !important; }
-}
