@@ -116,7 +116,8 @@
 @keyframes lab-line-x { from { scale: 0 1; } to { scale: 1 1; } }
 
 /* ---------- three-beat path: start → where it breaks → result ---------- */
-.mdf-v4 .lab-path { position: relative; display: grid; margin: 0; }
+/* breathing room above (tabs) and below (question), now that no divider lines separate them */
+.mdf-v4 .lab-path { position: relative; display: grid; margin: 0; padding-block: 12px; }
 .mdf-v4 .lab-node { position: relative; display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: start; padding-bottom: 16px; }
 .mdf-v4 .lab-node:last-child { padding-bottom: 0; }
 .mdf-v4 .lab-node::before { content: ""; position: absolute; left: 19px; top: 40px; bottom: 0; width: 2px; background: var(--alice); }
@@ -178,7 +179,10 @@
 .mdf-v4 .lab-unmark { display: block; margin: 6px auto 0; }
 
 /* ---------- one decision per stage ---------- */
-.mdf-v4 .lab-ask { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+/* No divider lines inside the panel: spacing alone separates tabs, path and question. The tab row keeps
+   only the active tab's underline (the base .tabs2 draws a full-width rule under the row). */
+.mdf-v4 .lab-pc .tabs2 { border-bottom: 0; }
+.mdf-v4 .lab-ask { margin-top: 24px; }
 .mdf-v4 .lab-ask-q { margin: 0 0 10px; font-size: .95rem; font-weight: 700; color: var(--navy); }
 .mdf-v4 .lab-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
 .mdf-v4 .lab-btn { flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 10px 20px; border: 0; border-radius: 999px; font-size: .9rem; font-weight: 700; line-height: 1.15; cursor: pointer; transition: background-color .15s var(--ease), box-shadow .15s var(--ease); }
