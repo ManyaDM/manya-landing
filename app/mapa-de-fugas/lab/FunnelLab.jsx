@@ -18,10 +18,11 @@ const IC_MID = {
 }
 
 // Each stage tells the same three-beat story: where the client starts, what happens next, how it ends.
-// Role labels name the beat, so the eye knows which step is the problem without decoding the icons.
+// Only beats 2 and 3 get a label: the starting point reads as such on its own, so the eye goes straight
+// to the step that matters.
 const ROLES = {
-  lose: ['Empieza', 'Aquí se frena', 'Resultado'],
-  win: ['Empieza', 'Qué cambia', 'Resultado'],
+  lose: ['', 'Aquí se frena', 'Resultado'],
+  win: ['', 'Qué cambia', 'Resultado'],
 }
 const ICONS = {
   lose: [
@@ -221,7 +222,7 @@ export default function FunnelLab() {
                       <div className="lab-panel" inert={isOpen ? undefined : ''}>
                         <div className="lab-clip">
                           <div className="lab-pc" data-v={view}>
-                            <p className="lab-q">{s.q}</p>
+                            {/* No repeated question: the stage header ("¿Te ven?") already names it. */}
                             <div className="tabs2" role="tablist" aria-label="Qué ocurre en esta etapa">
                               <button type="button" className="tab2" data-v="lose" role="tab" aria-selected={view === 'lose'} tabIndex={view === 'lose' ? 0 : -1} onKeyDown={onTabKey} onClick={() => setView('lose')}><span className="ck" aria-hidden="true">✕</span>Así se pierde:</button>
                               <button type="button" className="tab2" data-v="win" role="tab" aria-selected={view === 'win'} tabIndex={view === 'win' ? 0 : -1} onKeyDown={onTabKey} onClick={() => setView('win')}><span className="ck" aria-hidden="true">✓</span>Así avanza:</button>
@@ -230,8 +231,8 @@ export default function FunnelLab() {
                               {s[view].map((t, j) => (
                                 <li className="lab-node" key={j}>
                                   <span className="lab-ic" aria-hidden="true" dangerouslySetInnerHTML={{ __html: ICONS[view][j] }} />
-                                  <span className="lab-txt">
-                                    <span className="lab-role">{ROLES[view][j]}</span>
+                                  <span className="lab-txt" data-role={ROLES[view][j] ? undefined : 'none'}>
+                                    <span className="lab-role" aria-hidden={ROLES[view][j] ? undefined : true}>{ROLES[view][j] || ' '}</span>
                                     <span className="lab-tx">{t}</span>
                                   </span>
                                 </li>

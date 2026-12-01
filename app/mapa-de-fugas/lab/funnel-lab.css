@@ -115,8 +115,6 @@
 @keyframes lab-line-y { from { scale: 1 0; } to { scale: 1 1; } }
 @keyframes lab-line-x { from { scale: 0 1; } to { scale: 1 1; } }
 
-.mdf-v4 .lab-q { margin: 0 0 14px; font-size: 1.02rem; font-weight: 700; line-height: 1.3; letter-spacing: -.01em; color: var(--navy); text-wrap: balance; }
-
 /* ---------- three-beat path: start → where it breaks → result ---------- */
 .mdf-v4 .lab-path { position: relative; display: grid; margin: 0; }
 .mdf-v4 .lab-node { position: relative; display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: start; padding-bottom: 16px; }
@@ -128,6 +126,10 @@
 .mdf-v4 .lab-txt { display: block; padding-top: 2px; }
 .mdf-v4 .lab-role { display: block; margin-bottom: 2px; font-size: .68rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-mute); }
 .mdf-v4 .lab-tx { display: block; font-size: .88rem; line-height: 1.4; color: var(--ink-soft); }
+/* the unlabeled first beat: stacked, its text centers on the icon; side by side, an invisible
+   placeholder keeps the three texts on the same line */
+.mdf-v4 .lab-txt[data-role="none"] { padding-top: 10px; }
+.mdf-v4 .lab-txt[data-role="none"] .lab-role { display: none; }
 
 /* lose: the break (step 2) carries the emphasis; the result (step 3) is its consequence */
 .mdf-v4 .lab-path[data-v="lose"] .lab-node:nth-child(2) .lab-ic { background: var(--rose); border-color: var(--rose); color: #fff; }
@@ -155,6 +157,8 @@
   .mdf-v4 .lab-node::before { left: calc(50% + 26px); right: calc(-50% + 26px); top: 19px; bottom: auto; width: auto; height: 2px; }
   .mdf-v4 .lab-path[data-v="lose"] .lab-node:nth-child(2)::before { background: repeating-linear-gradient(to right, var(--rose) 0 4px, transparent 4px 9px); }
   .mdf-v4 .lab-tx { font-size: .8rem; line-height: 1.35; }
+  .mdf-v4 .lab-txt[data-role="none"] { padding-top: 2px; }
+  .mdf-v4 .lab-txt[data-role="none"] .lab-role { display: block; visibility: hidden; }
   /* side by side, the connector grows left → right */
   @media (prefers-reduced-motion: no-preference) {
     .mdf-v4 .lab-stage[data-open] .lab-node::before { transform-origin: left; animation-name: lab-line-x; }
