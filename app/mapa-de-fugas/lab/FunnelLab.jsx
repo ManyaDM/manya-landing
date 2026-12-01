@@ -3,7 +3,8 @@
 // ajustes de lectura propuestos. No envía eventos a GTM ni abre la agenda: es solo para probar.
 import { useRef, useState } from 'react'
 import { DM_Mono } from 'next/font/google'
-import { J, JOURNEY_LABELS } from './stages'
+import { J, JOURNEY_LABELS, STAGE_ICONS } from './stages'
+import { ICONS } from './icons'
 import '../mapa-de-fugas.css'
 import './funnel-lab.css'
 
@@ -18,18 +19,12 @@ const IC_MID = {
 }
 
 // Each stage tells the same three-beat story: where the client starts, the turn ("Pero…" / "Y…"), how it
-// ends. No text labels: the icon and the color of each sentence already say which beat is the problem.
-const ICONS = {
-  lose: [
-    svg('<circle cx="12" cy="8" r="3.6"/><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"/>'),
-    svg('<path d="M12 4.2 2.9 19.5h18.2z"/><path d="M12 10v4.2M12 17h.01"/>'),
-    svg('<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M9.5 16 5.5 12l4-4M5.5 12H15"/>'),
-  ],
-  win: [
-    svg('<circle cx="12" cy="8" r="3.6"/><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"/>'),
-    svg('<circle cx="12" cy="12" r="8.5"/><path d="M8.5 12h7M12.5 8.8l3.2 3.2-3.2 3.2"/>'),
-    svg('<circle cx="12" cy="12" r="8.5"/><path d="m8.4 12.3 2.5 2.5 4.8-5.1"/>'),
-  ],
+// ends. No text labels: each beat has its own scene icon, and the circle's color says which one is the
+// problem (rose = lose, blue/green = win). STAGE_ICONS = [situation, «Pero…», lose result, «Y…», win result].
+function beatIcon(stageKey, view, j) {
+  const set = STAGE_ICONS[stageKey]
+  const name = j === 0 ? set[0] : view === 'lose' ? set[j] : set[j + 2]
+  return svg(ICONS[name] || '')
 }
 
 const EMPTY = { reunion: {}, chat: {}, tienda: {} }
@@ -230,7 +225,7 @@ export default function FunnelLab() {
                             <ol className="lab-path" data-v={view} data-intro={intro ? '' : undefined} role="tabpanel" aria-label={view === 'lose' ? 'Pierdes la venta' : 'Ganas la venta'} key={`${view}-${isOpen}`}>
                               {s[view].map((t, j) => (
                                 <li className="lab-node" key={j}>
-                                  <span className="lab-ic" aria-hidden="true" dangerouslySetInnerHTML={{ __html: ICONS[view][j] }} />
+                                  <span className="lab-ic" aria-hidden="true" dangerouslySetInnerHTML={{ __html: beatIcon(s.k, view, j) }} />
                                   <span className="lab-txt">
                                     <span className="lab-tx">{t}</span>
                                   </span>

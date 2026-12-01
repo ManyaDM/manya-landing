@@ -87,3 +87,26 @@ export const J = {
       r: 'Vemos qué recibe si deja un carrito y cómo lo atiendes después de su primera compra.' },
   ],
 }
+
+// Íconos de cada etapa (nombres de ./icons.js), en el orden de la historia:
+// [situación, «Pero…», resultado al perder, «Y…», resultado al ganar].
+// La situación (1) es la misma en las dos versiones.
+export const STAGE_ICONS = {
+  medios: ['search', 'crosshair', 'eye-off', 'target', 'scale'],
+  contenido: ['smartphone', 'copy', 'ghost', 'lightbulb', 'heart'],
+  // En reunión
+  contacto: ['pointer', 'clipboard-list', 'door-open', 'messages-square', 'contact'],
+  cita: ['calendar', 'hourglass', 'calendar-x', 'calendar-check', 'list-checks'],
+  reunion: ['message-circle', 'list', 'ellipsis', 'presentation', 'handshake'],
+  seguimiento: ['files', 'bell', 'signature', 'message-circle-question', 'file-pen-line'],
+  // Por chat
+  escriben: ['eye', 'circle-help', 'search-x', 'message-circle-plus', 'message-circle-more'],
+  responden: ['map-pin', 'hand', 'store', 'truck', 'thumbs-up'],
+  pedido: ['shopping-bag', 'badge-dollar-sign', 'package-x', 'receipt', 'package-check'],
+  retoman: ['message-square-dashed', 'badge-percent', 'check-check', 'reply', 'messages-square'],
+  // Tienda online
+  producto: ['columns-2', 'circle-help', 'store', 'lightbulb', 'shopping-cart'],
+  checkout: ['shopping-cart', 'calculator', 'shopping-cart-x', 'receipt', 'credit-card'],
+  pago: ['credit-card', 'loader-circle', 'shield-alert', 'circle-check', 'shopping-bag'],
+  recompra: ['shopping-bag', 'badge-percent', 'store', 'gift', 'repeat'],
+}
