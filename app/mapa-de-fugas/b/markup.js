@@ -97,7 +97,7 @@ export const MARKUP = `<a class="skip" href="#etapas">Ir al embudo</a>
 <input class="trap" id="website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
 <label class="accept"><input id="permission" name="permission" type="checkbox" required aria-describedby="permission-err"><span>Acepto que Manya me contacte por esta solicitud. <a href="https://manya.pe/terminos-y-condiciones/" target="_blank" rel="noopener">Privacidad</a></span></label><p class="error" id="permission-err" hidden></p>
 <p class="error" id="form-err" role="alert" hidden></p>
-<button class="primary full" id="submit-lead" type="submit">Pedir reunión</button><p class="note">Después puedes elegir un horario o pedir una llamada.</p></form></div></dialog>
+<button class="primary full" id="submit-lead" type="submit">Pedir reunión</button><p class="note">Después eliges el día y la hora de tu reunión.</p></form></div></dialog>
 <div id="after" class="after" hidden>
 <div class="receipt">
   <div class="receipt-top">
@@ -105,7 +105,7 @@ export const MARKUP = `<a class="skip" href="#etapas">Ir al embudo</a>
   </div>
   <section id="schedule">
     <h1 id="receipt-title" tabindex="-1">Solicitud <em>lista.</em></h1>
-    <p class="sub">Elige cuándo revisar tu caso con Manya. Si lo dejas para después, un asesor te llamará para coordinar.</p>
+    <p class="sub">Elige cuándo revisar tu caso con Manya.</p>
     <fieldset class="meeting-format"><legend>¿Cómo nos reunimos?</legend>
       <div class="format-options">
         <label><input type="radio" name="meeting-format" value="presencial" checked>Presencial</label>
@@ -126,9 +126,7 @@ export const MARKUP = `<a class="skip" href="#etapas">Ir al embudo</a>
     <fieldset class="hour-field" id="hour-field" hidden><legend>Elige una hora <span>· Lima, Perú</span></legend><div class="choices" id="times"></div></fieldset>
     <p class="summary" id="slot-summary" aria-live="polite"></p>
     <p class="error" id="book-err" role="alert" hidden></p>
-    <button class="primary full" id="confirm-slot" type="button" disabled hidden>Confirmar horario</button>
-    <button class="quiet full" id="callback" type="button">Prefiero que me llamen</button>
-  </section>
+    <button class="primary full" id="confirm-slot" type="button" disabled hidden>Confirmar horario</button>  </section>
   <section id="result" hidden>
     <h1 id="result-title" tabindex="-1"></h1>
     <time id="booking-slot" class="booking-slot" hidden>

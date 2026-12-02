@@ -223,7 +223,7 @@ export function mountVariantB(root, { variant = 'B' } = {}) {
     const saved = JSON.parse(sessionStorage.getItem(RECEIPT_KEY))
     const b = saved?.booking
     const validBooking = b && /^\d{4}-\d{2}-\d{2}$/.test(b.day) && /^\d{2}:\d{2}$/.test(b.time) && has(FORMAT_LABELS, b.format)
-    if (saved && (saved.choice === 'llamada' || (saved.choice === 'hora' && validBooking))) {
+    if (saved && saved.choice === 'hora' && validBooking) {
       const sourcePlan = has(PLANS, saved.plan) ? saved.plan : plan
       const stage = PLANS[sourcePlan].find((item) => item.key === saved.stage)
       receipt = {
@@ -425,7 +425,7 @@ export function mountVariantB(root, { variant = 'B' } = {}) {
       .filter((d) => d.slots.length)
       .sort((a, b) => a.date.localeCompare(b.date))
     slotsState = days.length ? 'ready' : 'empty'
-    showStatus(days.length ? '' : 'Por ahora no hay horarios disponibles. Pide que te llamemos y coordinamos la reunión contigo.')
+    showStatus(days.length ? '' : 'Por ahora no hay horarios disponibles. Vuelve a intentarlo en unas horas.')
     // Keep the visitor's choice only while it is still offered.
     const day = days.find((d) => d.date === receipt?.day)
     if (receipt && !day) { receipt.day = ''; receipt.slot = null }
@@ -524,35 +524,8 @@ export function mountVariantB(root, { variant = 'B' } = {}) {
     }
     drawChoices()
     showBookError(code === 'rate_limited'
-      ? 'Hiciste varios intentos seguidos. Espera unos minutos o pide que te llamemos.'
-      : 'No pudimos agendar tu horario. Inténtalo de nuevo o pide que te llamemos.')
-  })
-
-  on(byId('callback'), 'click', async () => {
-    if (acting) return
-    if (!contact) { location.hash = 'caso'; return }
-    const button = byId('callback')
-    acting = true
-    showBookError('')
-    setBusy(button, 'Enviando…')
-    // Same lead flow as the form (same lead_id), flagged as a call request.
-    const res = await post('/api/agenda/lead', {
-      lead: contact, utms: context.utms, click_ids: context.click_ids,
-      page_url: pageUrl(), honeypot: context.honeypot, choice: 'llamada',
-    })
-    acting = false
-    if (ac.signal.aborted) return
-    setBusy(button, '')
-    if (res.ok) {
-      receipt.choice = 'llamada'
-      receipt.booking = null
-      remember()
-      location.hash = 'paso-llamada'
-      return
-    }
-    showBookError(errorCode(res) === 'rate_limited'
       ? 'Hiciste varios intentos seguidos. Espera unos minutos y vuelve a intentarlo.'
-      : 'No pudimos registrar tu pedido de llamada. Inténtalo de nuevo.')
+      : 'No pudimos agendar tu horario. Inténtalo de nuevo.')
   })
 
   on(byId('change-choice'), 'click', () => {
