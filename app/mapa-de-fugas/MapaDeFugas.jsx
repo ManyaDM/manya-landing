@@ -390,6 +390,7 @@ export default function MapaDeFugas() {
       lead_id: leadId,
       fugas: leaks.map((s) => s.t),
       recorrido: JOURNEY_LABELS[journey],
+      variant: 'A', // A/B test of /mapa-de-fugas (variant B lives in ./b)
     }
     const u = captureUtms()
     const c = captureClickIds()
