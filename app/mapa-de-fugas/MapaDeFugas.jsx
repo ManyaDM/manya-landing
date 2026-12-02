@@ -476,7 +476,7 @@ export default function MapaDeFugas() {
 
       <div className="bar">
         <button className="v4-btn v4-btn-pri v4-btn-full" data-cta="sticky" data-open-book onClick={() => openBook('sticky')}>
-          {leaks.length ? `Revisar ${leaks.length === 1 ? 'mi fuga' : 'mis ' + leaks.length + ' fugas'}` : 'Agendar prediagnóstico'}
+          {leaks.length ? 'Agendar mi cita' : 'Agendar prediagnóstico'}
         </button>
       </div>
 

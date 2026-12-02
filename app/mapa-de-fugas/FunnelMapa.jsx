@@ -1,7 +1,7 @@
 'use client'
 // Embudo de /mapa-de-fugas (variante A). Nace de FunnelLabV3: misma tarjeta, etapas y paso 3.
 // La página controla journey/marked y la agenda; este componente controla la apertura, la vista y el progreso.
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { J, JOURNEY_LABELS, STAGE_ICONS } from './funnel-stages'
 import { ICONS } from './funnel-icons'
 
@@ -32,6 +32,36 @@ function html(id, make) {
 
 const EMPTY = { reunion: {}, chat: {}, tienda: {} }
 const MOTION_MS = 450
+
+// cubic-bezier(x1, y1, x2, y2) as a JS easing, so the page scroll can follow the exact curve of the
+// accordion (--ease in mapa-de-fugas.css). With the same curve and duration, the layout change and
+// the scroll cancel out frame by frame and the stage glides straight to the center, no back-step.
+function bezier(x1, y1, x2, y2) {
+  const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx
+  const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by
+  const sx = (t) => ((ax * t + bx) * t + cx) * t
+  const sy = (t) => ((ay * t + by) * t + cy) * t
+  const dx = (t) => (3 * ax * t + 2 * bx) * t + cx
+  return (x) => {
+    let t = x
+    for (let n = 0; n < 8; n++) {
+      const e = sx(t) - x
+      if (Math.abs(e) < 1e-5) break
+      const d = dx(t)
+      if (Math.abs(d) < 1e-6) break
+      t -= e / d
+    }
+    if (t < 0 || t > 1 || Math.abs(sx(t) - x) > 1e-4) {
+      let lo = 0, hi = 1
+      t = x
+      for (let n = 0; n < 30; n++) { const v = sx(t); if (Math.abs(v - x) < 1e-5) break; if (v < x) lo = t; else hi = t; t = (lo + hi) / 2 }
+    }
+    return sy(t)
+  }
+}
+const EASE = bezier(0.16, 1, 0.3, 1)
+// useLayoutEffect warns during SSR; this component only needs it in the browser.
+const useIsoLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect
 const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 export default function FunnelMapa({
@@ -60,6 +90,9 @@ export default function FunnelMapa({
   const stageRefs = useRef([])
   const btnRefs = useRef([])
   const summaryRef = useRef(null)
+  const funnelRef = useRef(null)
+  // stage index waiting to be centered once React has committed its new open state
+  const pendingCenterRef = useRef(null)
   const autoScrollRef = useRef({ id: 0, timer: null, cleanup: null, started: false })
 
   const leaks = stages.filter((s) => marked?.[journey]?.[s.k])
@@ -89,34 +122,37 @@ export default function FunnelMapa({
   // Margin above a stage taller than the viewport (it is top-aligned instead of centered).
   const edgeMargin = () => (window.matchMedia('(min-width: 768px)').matches ? 24 : 16)
 
-  // Height of a stage's header row (the whole stage when closed); differs between mobile and desktop.
-  const headHeight = (el) => el.querySelector('.l3-sh-h')?.getBoundingClientRect().height || 52
-
-  // The open stage's final height, measured without waiting for the accordion: the panel content
-  // already has its final height while the grid row is 0fr.
-  function finalStageHeight(el) {
-    const pc = el.querySelector('.l3-pc')
-    if (!pc) return el.getBoundingClientRect().height
-    const marginBottom = parseFloat(getComputedStyle(pc).marginBottom) || 0
-    return headHeight(el) + pc.getBoundingClientRect().height + marginBottom
+  // Final layout of the funnel, read before the accordion has moved: an invisible copy of the
+  // already-committed DOM with every transition off settles at once, so it holds the exact end state
+  // (open stage margins, taller header, panel, a newly shown booking button…).
+  function measureFinal(i) {
+    const funnel = funnelRef.current
+    if (!funnel) return null
+    const width = funnel.getBoundingClientRect().width
+    const clone = funnel.cloneNode(true)
+    clone.classList.add('l3-measure')
+    clone.setAttribute('aria-hidden', 'true')
+    Object.assign(clone.style, { position: 'absolute', left: '0', top: '0', width: `${width}px`, visibility: 'hidden', pointerEvents: 'none' })
+    funnel.parentElement.appendChild(clone)
+    const cr = clone.getBoundingClientRect()
+    const sr = clone.querySelectorAll('.l3-stage')[i]?.getBoundingClientRect()
+    clone.remove()
+    if (!sr) return null
+    return { offset: sr.top - cr.top, height: sr.height, total: cr.height }
   }
 
-  function targetForStage(i, prevIndex) {
-    const el = stageRefs.current[i]
-    if (!el) return null
+  function targetForStage(i) {
+    const funnel = funnelRef.current
+    const fin = measureFinal(i)
+    if (!funnel || !fin) return null
     const vh = window.innerHeight
     const margin = edgeMargin()
-    const rect = el.getBoundingClientRect()
-    const scrollY = window.scrollY
-    let finalTop = scrollY + rect.top
-    const prevEl = prevIndex !== null && prevIndex !== i ? stageRefs.current[prevIndex] : null
-    const prevReduction = prevEl ? Math.max(0, prevEl.getBoundingClientRect().height - headHeight(prevEl)) : 0
-    if (prevEl && prevIndex < i) finalTop -= prevReduction
-    const finalHeight = finalStageHeight(el)
-    const desired = finalHeight > vh ? margin : Math.max(margin, (vh - finalHeight) / 2)
-    const finalDocH = document.documentElement.scrollHeight + (finalHeight - rect.height) - prevReduction
+    const fr = funnel.getBoundingClientRect()
+    const finalTop = window.scrollY + fr.top + fin.offset
+    const desired = fin.height > vh ? margin : Math.max(margin, (vh - fin.height) / 2)
+    const finalDocH = document.documentElement.scrollHeight + (fin.total - fr.height)
     const max = Math.max(0, finalDocH - vh)
-    return { top: Math.max(0, Math.min(max, finalTop - desired)), finalHeight }
+    return { top: Math.max(0, Math.min(max, finalTop - desired)) }
   }
 
   function animateScrollTo(target, state, id) {
@@ -128,12 +164,10 @@ export default function FunnelMapa({
       return
     }
     const t0 = performance.now()
-    const duration = 450
-    const ease = (t) => 1 - Math.pow(1 - t, 3)
     const step = (now) => {
       if (state.id !== id) return
-      const t = Math.min(1, (now - t0) / duration)
-      window.scrollTo({ top: start + delta * ease(t), behavior: 'instant' })
+      const t = Math.min(1, (now - t0) / MOTION_MS)
+      window.scrollTo({ top: start + delta * EASE(t), behavior: 'instant' })
       if (t < 1) state.raf = requestAnimationFrame(step)
       else state.raf = null
     }
@@ -160,11 +194,15 @@ export default function FunnelMapa({
 
   // Start the scroll in the same frame as the tap, using the precomputed final layout,
   // then correct by a few pixels after the accordion transition if needed.
-  function scheduleCenter(i, prevIndex) {
+  function scheduleCenter(i) {
     cancelAutoScroll()
     const state = autoScrollRef.current
     const id = state.id
-    const target = targetForStage(i, prevIndex)
+    // Browser scroll anchoring would shift scrollY on its own while the stages above resize,
+    // fighting the animation; switch it off until the move has settled.
+    const root = document.documentElement
+    root.style.overflowAnchor = 'none'
+    const target = targetForStage(i)
     if (target) {
       animateScrollTo(target.top, state, id)
       state.timer = setTimeout(() => {
@@ -187,6 +225,7 @@ export default function FunnelMapa({
       window.removeEventListener('touchstart', onUser)
       window.removeEventListener('pointerdown', onUser)
       window.removeEventListener('keydown', onKey)
+      root.style.overflowAnchor = ''
       if (state.cleanup === cleanup) state.cleanup = null
     }
     state.cleanup = cleanup
@@ -194,6 +233,15 @@ export default function FunnelMapa({
   }
 
   useEffect(() => () => cancelAutoScroll(), []) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Center right after React commits the new open stage, before paint: the accordion transitions
+  // and the scroll start in the same frame, and the final layout can be measured from the DOM.
+  useIsoLayoutEffect(() => {
+    const i = pendingCenterRef.current
+    if (i === null) return
+    pendingCenterRef.current = null
+    scheduleCenter(i)
+  })
 
   function bringIntoView(el) {
     if (!el) return
@@ -218,8 +266,9 @@ export default function FunnelMapa({
     // not a user view, so it stays untracked (same baseline as the old closed-on-load funnel).
     onStageView?.(stages[i].k)
     if (move) btnRefs.current[i]?.focus({ preventScroll: true })
-    // Every user-opened stage is centered in the viewport, on mobile and desktop.
-    scheduleCenter(i, open)
+    // Every user-opened stage is centered in the viewport, on mobile and desktop (after commit).
+    cancelAutoScroll()
+    pendingCenterRef.current = i
   }
 
   function toggle(i) {
@@ -237,13 +286,12 @@ export default function FunnelMapa({
     else finish()
   }
 
-  // "Sí" marks the stage and stays on it to show what we would review; "No" moves on.
+  // "Sí" marks the stage as a leak and, like "No", moves on to the next stage. What Manya reviews
+  // for each leak is shown once, in the final map.
   function answer(i, yes) {
     setMark(stages[i].k, yes)
-    if (!yes) { next(i); return }
-    dropOnCounter()
-    // The pressed button is replaced by "Siguiente etapa": keep keyboard focus on the new button.
-    setTimeout(() => stageRefs.current[i]?.querySelector('.l3-reward .l3-btn-pri')?.focus({ preventScroll: true }), 0)
+    if (yes) dropOnCounter()
+    next(i)
   }
 
   function finish() {
@@ -333,7 +381,7 @@ export default function FunnelMapa({
           ))}
         </ol>
 
-        <div className="l3-funnel" role="group" aria-labelledby="l3-s2">
+        <div className="l3-funnel" role="group" aria-labelledby="l3-s2" ref={funnelRef}>
           {stages.map((s, i) => {
             const isOpen = open === i
             const mine = Boolean(marked?.[journey]?.[s.k])
@@ -387,14 +435,11 @@ export default function FunnelMapa({
                       </ol>
                       <div className="l3-ask">
                         {mine ? (
-                          // "Sí, me pasa" answers with what Manya would review: the explanation arrives
-                          // as a response to the visitor's choice, not as reading before it.
+                          // Revisiting a stage already marked as a leak: move on, book, or undo the mark.
                           <div className="l3-reward">
-                            <p className="l3-rev"><b>En el prediagnóstico:</b> {s.r}</p>
                             {leaks.length >= 2 ? (
-                              // With 2+ leaks the visitor can book right here; continuing stays one tap away.
                               <div className="l3-btns l3-btns-stack">
-                                <button type="button" className="l3-btn l3-btn-pri" onClick={() => onBook?.('fuga')}>Revisar mis {leaks.length} fugas</button>
+                                <button type="button" className="l3-btn l3-btn-book" onClick={() => onBook?.('fuga')}>Agendar mi cita</button>
                                 <button type="button" className="l3-btn l3-btn-sec" onClick={() => next(i)}>{i < last ? 'Siguiente etapa' : 'Ver mi mapa'} →</button>
                               </div>
                             ) : (
@@ -410,6 +455,11 @@ export default function FunnelMapa({
                               <button type="button" className="l3-btn l3-btn-pri" onClick={() => answer(i, true)}>Sí, pierdo la venta</button>
                               <button type="button" className="l3-btn l3-btn-sec" onClick={() => answer(i, false)}>{i < last ? 'No, siguiente etapa' : 'No, ver mi mapa'}</button>
                             </div>
+                            {/* With 2+ leaks the visitor can book right away; the button books the meeting, it
+                                does not "review" the leaks by itself, so it says what it does. */}
+                            {leaks.length >= 2 && (
+                              <button type="button" className="l3-btn l3-btn-book l3-btn-full l3-book-now" onClick={() => onBook?.('fuga')}>Agendar mi cita</button>
+                            )}
                           </>
                         )}
                       </div>
@@ -453,7 +503,7 @@ export default function FunnelMapa({
           )}
           <p className="l3-sum-txt">En la reunión revisamos {leaks.length === 1 ? 'esa etapa' : leaks.length ? 'esas etapas' : 'tu recorrido'} contigo y te decimos qué conviene comprobar primero.</p>
           <button type="button" className="v4-btn v4-btn-pri v4-btn-full" onClick={() => onBook?.('fuga')}>
-            {leaks.length ? `Revisar ${leaks.length === 1 ? 'mi fuga' : `mis ${leaks.length} fugas`}` : 'Agendar prediagnóstico'}
+            {leaks.length ? 'Agendar mi cita' : 'Agendar prediagnóstico'}
           </button>
           <p className="l3-sum-meta">Presencial en Barranco o por Google Meet</p>
           <button type="button" className="l3-link l3-again" onClick={() => { setDone(false); show(0, { move: true }) }}>Volver a revisar las etapas</button>

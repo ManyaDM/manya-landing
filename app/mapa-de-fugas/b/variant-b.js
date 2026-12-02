@@ -451,9 +451,26 @@ export function mountVariantB(root, { variant = 'B' } = {}) {
     on(b, 'click', () => { act(); showBookError(''); drawChoices() })
     return b
   }
+  // Mobile only: after a choice, scroll just enough to show what comes next (the hours after a day,
+  // the confirm button after an hour). Runs on the next frame, once drawChoices has unhidden it.
+  function revealNext(id) {
+    if (!window.matchMedia('(max-width: 799px)').matches) return
+    requestAnimationFrame(() => {
+      const el = byId(id)
+      if (!el || el.hidden) return
+      const r = el.getBoundingClientRect()
+      const pad = 16
+      const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+      // Taller than the screen: bring its top under the sticky header instead of its bottom up.
+      const header = document.querySelector('.mdfb header')?.getBoundingClientRect().bottom || 0
+      if (r.height > window.innerHeight - header - pad * 2) window.scrollBy({ top: r.top - header - pad, behavior })
+      else if (r.bottom > window.innerHeight - pad) window.scrollBy({ top: r.bottom - window.innerHeight + pad, behavior })
+    })
+  }
   function renderDays() {
     byId('days').replaceChildren(...days.map((d) => choiceButton(d.date, dayTile(d.date), dateLabels.format(dateTime(d.date)), () => {
       if (receipt.day !== d.date) { receipt.day = d.date; receipt.slot = null }
+      revealNext('hour-field')
     })))
     renderedDay = null
   }
@@ -462,7 +479,7 @@ export function mountVariantB(root, { variant = 'B' } = {}) {
     if (renderedDay === receipt.day) return
     renderedDay = receipt.day
     const day = days.find((d) => d.date === receipt.day)
-    byId('times').replaceChildren(...(day?.slots || []).map((s) => choiceButton(s.start, s.time, s.time + ', hora de Lima', () => { receipt.slot = s })))
+    byId('times').replaceChildren(...(day?.slots || []).map((s) => choiceButton(s.start, s.time, s.time + ', hora de Lima', () => { receipt.slot = s; revealNext('confirm-slot') })))
   }
 
   const formatRadios = root.querySelectorAll('input[name="meeting-format"]')

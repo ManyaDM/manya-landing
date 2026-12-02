@@ -104,6 +104,7 @@ export const MARKUP = `<a class="skip" href="#etapas">Ir al embudo</a>
     <span class="success-mark" aria-hidden="true"></span>
   </div>
   <section id="schedule">
+    <div class="schedule-setup">
     <h1 id="receipt-title" tabindex="-1">Solicitud <em>lista.</em></h1>
     <p class="sub">Elige cuándo revisar tu caso con Manya.</p>
     <fieldset class="meeting-format"><legend>¿Cómo nos reunimos?</legend>
@@ -121,12 +122,16 @@ export const MARKUP = `<a class="skip" href="#etapas">Ir al embudo</a>
         <p>En persona podemos dibujar juntos el recorrido de una venta que se enfrió. Así conoces al equipo y ves cómo trabaja con un caso tuyo.</p>
       </aside>
     </div>
+    </div>
+    <div class="schedule-pick">
     <p class="summary" id="slots-status" aria-live="polite" hidden></p>
     <fieldset id="day-field" hidden><legend>Elige un día</legend><div class="choices" id="days"></div></fieldset>
     <fieldset class="hour-field" id="hour-field" hidden><legend>Elige una hora <span>· Lima, Perú</span></legend><div class="choices" id="times"></div></fieldset>
     <p class="summary" id="slot-summary" aria-live="polite"></p>
     <p class="error" id="book-err" role="alert" hidden></p>
-    <button class="primary full" id="confirm-slot" type="button" disabled hidden>Confirmar horario</button>  </section>
+    <button class="primary full" id="confirm-slot" type="button" disabled hidden>Confirmar horario</button>
+    </div>
+  </section>
   <section id="result" hidden>
     <h1 id="result-title" tabindex="-1"></h1>
     <time id="booking-slot" class="booking-slot" hidden>

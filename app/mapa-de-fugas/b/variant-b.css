@@ -475,3 +475,15 @@ body:has(.mdfb) .site-head,body:has(.mdfb)>footer,body:has(.mdfb) #wa-fab{displa
 .mdfb #virtual-note strong { color: var(--ink); font-size: 15px; }
 .mdfb #virtual-note p { margin: 4px 0 0; color: var(--muted); font-size: 14px; line-height: 1.45; }
 .mdfb #result-office { margin: 0 0 var(--space-4); }
+
+/* Desktop schedule: two columns so the whole choice fits on screen. Left: how we meet (format and
+   office/virtual note); right: day, hour and confirm. The days grid gets four columns instead of three,
+   so the hour and the confirm button stay visible. Mobile keeps the single column. */
+@media (min-width: 800px) {
+  .mdfb .after:not(.completed) { width: min(960px, 100%); }
+  .mdfb #schedule:not([hidden]) { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 0 40px; align-items: start; }
+  .mdfb .schedule-pick { padding-top: 4px; }
+  .mdfb .schedule-pick #slots-status:not([hidden]) { margin-top: 0; }
+  .mdfb #days, .mdfb #times { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .mdfb #days button { min-height: 54px; }
+}
