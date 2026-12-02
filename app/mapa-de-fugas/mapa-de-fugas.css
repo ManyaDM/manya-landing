@@ -240,7 +240,7 @@ body:has(.mdf-v4) main { margin-top: calc(-1 * var(--mdf-header-h, 80px)); }
 .mdf-v4 .cons { display: grid; grid-template-columns: 22px 1fr; gap: 11px; align-items: start; margin: 8px 0 24px; font-size: .9rem; color: var(--ink-soft); line-height: 1.45; cursor: pointer; }
 .mdf-v4 .cons input { appearance: none; -webkit-appearance: none; width: 22px; height: 22px; min-height: 0; padding: 0; margin: 1px 0 0; background: #fff; border: 1.5px solid var(--line); border-radius: 6px; position: relative; cursor: pointer; }
 .mdf-v4 .cons input:checked { background: var(--blue); border-color: var(--blue); }
-.mdf-v4 .cons input:checked::after { content: ""; position: absolute; left: 6px; top: 1.5px; width: 5px; height: 10px; border: solid #fff; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+.mdf-v4 .cons input:checked::after { content: ""; position: absolute; left: 6px; top: 3.5px; width: 5px; height: 10px; border: solid #fff; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
 .mdf-v4 .cons input:focus-visible { box-shadow: 0 0 0 4px rgba(35, 150, 254, .18); }
 .mdf-v4 .cons .msg { grid-column: 2; margin-top: 3px; }
 .mdf-v4 .cons a { color: var(--blue-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
