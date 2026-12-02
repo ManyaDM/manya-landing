@@ -1,6 +1,6 @@
 import { json, readJson } from '@/lib/agenda/http'
 import { clientIp, createRateLimiter } from '@/lib/agenda/ratelimit'
-import { cleanClickIds, cleanPageUrl, cleanUtms, leadLabels, qualify, validateLead } from '@/lib/agenda/validation'
+import { cleanChoice, cleanClickIds, cleanPageUrl, cleanUtms, leadLabels, qualify, validateLead } from '@/lib/agenda/validation'
 import { toZonedIso } from '@/lib/agenda/slots'
 import { sendToMake } from '@/lib/agenda/webhook'
 import { eventIds, hashedUserData } from '@/lib/tracking'
@@ -14,6 +14,8 @@ const limiter = createRateLimiter({ windowMs: 10 * 60_000, max: 10 })
  * POST /api/agenda/lead — every completed form (fit or not) is forwarded to Make as
  * type 'mapa_de_fugas_lead'. Bookings arrive later as 'mapa_de_fugas_booking' with the same lead_id.
  * body: { lead: {...form fields, lead_id}, utms, page_url, honeypot } → { ok }
+ * Variant B (lead.variant 'B') re-sends the same lead with choice: 'llamada' when the visitor asks for a
+ * call instead of booking; that event carries `choice: 'llamada'`. Without it the payload is unchanged.
  */
 export async function POST(request) {
   const rl = limiter.check(clientIp(request))
@@ -25,10 +27,12 @@ export async function POST(request) {
   const v = validateLead(body.lead)
   if (!v.ok) return json({ error: 'invalid_lead', fields: v.errors }, 400)
   const fit = qualify(v.lead)
+  const choice = cleanChoice(body.choice, v.lead)
   await sendToMake({
     type: 'mapa_de_fugas_lead',
     // Same event_id and hashes as the browser's mdf_form_qualified push, for CAPI / Google deduplication.
     event_id: eventIds(v.lead.lead_id).lead,
+    ...(choice ? { choice } : {}),
     lead: v.lead,
     lead_labels: leadLabels(v.lead),
     fit,
