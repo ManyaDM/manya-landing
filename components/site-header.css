@@ -99,3 +99,28 @@
   .site-head-cta{padding:0 14px;font-size:.875rem;gap:4px}
   .site-head-cta svg{width:14px;height:14px}
 }
+
+/* ---------- Variante A: header in normal flow on /mapa-de-fugas ---------- */
+/* The page pulls main up by this height so the hero background sits behind the logo; the header
+   itself scrolls away with the page (no fixed/sticky). */
+:root{--mdf-header-h:80px}
+@media (max-width:760px){:root{--mdf-header-h:66px}}
+.site-head.is-static{
+  position:static;top:auto;left:auto;right:auto;
+  width:100%;max-width:none;height:var(--mdf-header-h);
+  margin:0;padding:0 var(--sh-gutter);border-radius:0;
+  background:transparent;isolation:auto;
+}
+.site-head.is-static::before{display:none}
+/* The hero is pulled up under the header; keep the header row above that background without
+   turning the header into a fixed/sticky element. */
+.site-head.is-static .site-head-row{position:relative;z-index:1;height:100%;min-height:0}
+.site-head.is-static .site-head-logo svg{scale:1.15}
+.site-head.is-static .site-head-cta{scale:1}
+.site-head.is-static.is-scrolled{
+  width:100%;height:var(--mdf-header-h);margin:0;padding:0 var(--sh-gutter);
+  border-radius:0;color:#fff;background:transparent;
+}
+.site-head.is-static.is-scrolled::before{opacity:0;transform:none}
+.site-head.is-static.is-scrolled .site-head-logo svg{scale:1.15}
+.site-head.is-static.is-scrolled .site-head-cta{scale:1}

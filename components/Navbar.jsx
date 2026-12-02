@@ -40,6 +40,7 @@ export default function Navbar() {
   // /mapa-de-fugas/b is served at /mapa-de-fugas by the A/B middleware rewrite: the server sees one path
   // and the browser the other, so both must render the same header (B hides it with its own CSS).
   const isMapa = pathname === '/mapa-de-fugas' || pathname === '/mapa-de-fugas/b'
+  const isVariantA = pathname === '/mapa-de-fugas'
   const [scrolled, setScrolled] = useState(false)
   const [ready, setReady] = useState(false)
 
@@ -90,7 +91,7 @@ export default function Navbar() {
 
   return (
     <header
-      className={`site-head${isMapa ? '' : ' is-wide'}${scrolled ? ' is-scrolled' : ''}${ready ? ' is-ready' : ''}`}
+      className={`site-head${isVariantA ? ' is-static' : ''}${isMapa ? '' : ' is-wide'}${scrolled ? ' is-scrolled' : ''}${ready ? ' is-ready' : ''}`}
     >
       <div className="site-head-row">
       {/* Logo scrolls to the top of the current page — no exit to the site under construction. */}
@@ -135,13 +136,13 @@ export default function Navbar() {
         </li>
       </ul>*/}
 
-      {!isMapa && (
+      {(!isMapa || isVariantA) && (
       <Link
-        href="/marketing-de-performance#contacto"
+        href={isVariantA ? '#agendar' : '/marketing-de-performance#contacto'}
         className="site-head-cta"
         data-cta="header"
       >
-        Agendar evaluación
+        {isVariantA ? 'Agendar prediagnóstico' : 'Agendar evaluación'}
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path
             d="M4 12h15M13 6l6 6-6 6"

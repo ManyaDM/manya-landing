@@ -1,11 +1,14 @@
 'use client'
-import { Fragment, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { DM_Mono } from 'next/font/google'
 import Image from 'next/image'
 import { captureClickIds, captureUtms } from '@/lib/utm'
 import { eventIds, hashedUserData } from '@/lib/tracking'
 import { COUNTRIES } from './countries'
+import FunnelMapa from './FunnelMapa'
+import { J, JOURNEY_LABELS } from './funnel-stages'
 import './mapa-de-fugas.css'
+import './funnel-v3.css'
 
 const dmMono = DM_Mono({ subsets: ['latin'], weight: ['400', '500'], display: 'swap', variable: '--mdf-dmmono' })
 
@@ -37,94 +40,12 @@ function rucOk(v) {
   return d === Number(r[10])
 }
 
-const JOURNEY_LABELS = { reunion: 'En reunión', chat: 'Por chat', tienda: 'Tienda online' }
-
-const J = {
-  reunion: [
-    { k: 'medios', t: '¿Te ven?', q: '¿Te ven las personas que podrían comprarte?',
-      lose: ['Alguien necesita lo que ofreces', 'Tu campaña llega a otro público', 'Cuando compara opciones, tu marca ni aparece'],
-      win: ['Alguien necesita lo que ofreces', 'Te encuentra donde suele buscar', 'Te incluye entre sus opciones'],
-      r: 'Revisamos dónde inviertes, a quién llegas y si tus campañas buscan visitas, consultas o compras.', c: 'Veamos a quién llegas' },
-    { k: 'contenido', t: '¿Les interesa?', q: '¿Tu contenido le da una razón para elegirte?',
-      lose: ['Se cruza con tu contenido', 'Le suena a lo mismo de siempre', 'Sigue de largo sin recordarte'],
-      win: ['Se cruza con tu contenido', 'Reconoce su problema en lo que muestras', '«Eso es justo lo que necesito»'],
-      r: 'Miramos qué dices, cómo lo cuentas y qué recuerda de ti alguien que recién te conoce.', c: 'Démosle fuerza a tu contenido' },
-    { k: 'contacto', t: '¿Te contactan?', q: '¿Le resulta fácil pasar del interés al contacto?',
-      lose: ['Le interesa lo que ofreces', 'Le pides sus datos antes de aclarar su duda', 'Se va sin dejar sus datos'],
-      win: ['Le interesa lo que ofreces', 'Entiende qué ganará al conversar contigo', 'Te deja sus datos o agenda una cita'],
-      r: 'Recorremos el camino que sigue para contactarte y vemos dónde duda o abandona.', c: 'Veamos qué frena el contacto' },
-    { k: 'cita', t: '¿Llegan a la cita?', q: '¿Llega a la cita con las mismas ganas que tenía al escribirte?',
-      lose: ['Te pide una cita para resolver una duda', 'Pasa el día esperando tu respuesta', '«Ya elegí otro proveedor»'],
-      win: ['Te pide una cita para resolver una duda', 'Le respondes a tiempo y acuerdan qué van a revisar', 'Llega con sus preguntas listas'],
-      r: 'Revisamos cuánto tarda la respuesta y qué recibe antes de la cita, incluso si la agendó por su cuenta.', c: 'Revisemos el camino a la cita' },
-    { k: 'reunion', t: '¿La reunión avanza?', q: '¿Sale de la reunión sabiendo qué decidir?',
-      lose: ['Cuenta lo que necesita', 'Solo escucha una lista de paquetes', '«Déjame pensarlo»'],
-      win: ['Cuenta lo que necesita', 'Ve cómo resolverías su problema', '«¿Cuándo podemos empezar?»'],
-      r: 'Revisamos qué pregunta tu equipo, quién decide y con qué acuerdo termina la reunión.', c: 'Veamos qué frena el cierre' },
-    { k: 'seguimiento', t: '¿Vuelven a hablar?', q: '¿El seguimiento resuelve la duda que quedó pendiente?',
-      lose: ['Aún compara tu propuesta con otra', 'Solo recibe «¿alguna novedad?»', 'Firma con el otro proveedor'],
-      win: ['Aún compara tu propuesta con otra', 'Le aclaras lo que le preocupaba', 'Te pide el contrato'],
-      r: 'Vemos cuándo retomas la conversación y si lo que envías le ayuda a decidir.', c: 'Afinemos tu seguimiento' },
-  ],
-  chat: [
-    { k: 'medios', t: '¿Te ven?', q: '¿Te ven las personas que podrían comprarte?',
-      lose: ['Alguien necesita lo que ofreces', 'Tu campaña llega a otro público', 'Cuando compara opciones, tu marca ni aparece'],
-      win: ['Alguien necesita lo que ofreces', 'Te encuentra donde suele buscar', 'Te incluye entre sus opciones'],
-      r: 'Revisamos dónde inviertes, a quién llegas y si tus campañas buscan visitas, consultas o compras.', c: 'Veamos a quién llegas' },
-    { k: 'contenido', t: '¿Les interesa?', q: '¿Tu contenido le da una razón para elegirte?',
-      lose: ['Se cruza con tu contenido', 'Le suena a lo mismo de siempre', 'Sigue de largo sin recordarte'],
-      win: ['Se cruza con tu contenido', 'Reconoce su problema en lo que muestras', '«Eso es justo lo que necesito»'],
-      r: 'Miramos qué dices, cómo lo cuentas y qué recuerda de ti alguien que recién te conoce.', c: 'Démosle fuerza a tu contenido' },
-    { k: 'escriben', t: '¿Te escriben?', q: '¿Le resulta fácil hacerte la primera pregunta?',
-      lose: ['Ve algo que le interesa', 'Le cuesta encontrar dónde preguntar', 'Sigue buscando por su cuenta'],
-      win: ['Ve algo que le interesa', 'Puede escribirte desde lo que está viendo', 'Te pregunta por esa opción'],
-      r: 'Revisamos desde dónde puede escribirte y cuántos pasos hay antes de su primera pregunta.', c: 'Facilitemos la primera consulta' },
-    { k: 'responden', t: '¿Le respondes?', q: '¿Recibe una respuesta útil mientras sigue interesada?',
-      lose: ['Te pregunta si llegas a su zona', 'Recibe un saludo y su duda sigue abierta', 'Escribe a otra tienda'],
-      win: ['Te pregunta si llegas a su zona', 'Le confirmas cuándo llegaría su pedido', '«Perfecto, ¿cómo lo pido?»'],
-      r: 'Medimos cuánto espera y si puede seguir la conversación sin repetir lo que ya explicó.', c: 'Revisemos tu primera respuesta' },
-    { k: 'pedido', t: '¿Hacen el pedido?', q: '¿Tiene lo que necesita para cerrar el pedido?',
-      lose: ['Ya te dijo «lo quiero»', 'Tiene que volver a preguntar cuánto paga', 'El pedido queda en el aire'],
-      win: ['Ya te dijo «lo quiero»', 'Ve el total y cómo confirmar', 'Hace el pedido'],
-      r: 'Leemos la conversación desde que decide comprar hasta que puede confirmar su pedido.', c: 'Veamos qué frena tus pedidos' },
-    { k: 'retoman', t: '¿Retoman el chat?', q: '¿Qué le daría un motivo para volver al chat?',
-      lose: ['La conversación quedó en una duda', 'Recibe una oferta que no viene al caso', 'Deja el mensaje en visto'],
-      win: ['La conversación quedó en una duda', 'Retomas justo lo que preguntó', 'Vuelve a hablarte del pedido'],
-      r: 'Revisamos qué conversación vale la pena retomar, cuándo y con qué respuesta.', c: 'Veamos cómo retomar tus chats' },
-  ],
-  tienda: [
-    { k: 'medios', t: '¿Te ven?', q: '¿Te ven las personas que podrían comprarte?',
-      lose: ['Alguien necesita lo que ofreces', 'Tu campaña llega a otro público', 'Cuando compara opciones, tu marca ni aparece'],
-      win: ['Alguien necesita lo que ofreces', 'Te encuentra donde suele buscar', 'Te incluye entre sus opciones'],
-      r: 'Revisamos dónde inviertes, a quién llegas y si tus campañas buscan visitas, consultas o compras.', c: 'Veamos a quién llegas' },
-    { k: 'contenido', t: '¿Les interesa?', q: '¿Tu contenido le da una razón para elegirte?',
-      lose: ['Se cruza con tu contenido', 'Le suena a lo mismo de siempre', 'Sigue de largo sin recordarte'],
-      win: ['Se cruza con tu contenido', 'Reconoce su problema en lo que muestras', '«Eso es justo lo que necesito»'],
-      r: 'Miramos qué dices, cómo lo cuentas y qué recuerda de ti alguien que recién te conoce.', c: 'Démosle fuerza a tu contenido' },
-    { k: 'producto', t: '¿Eligen un producto?', q: '¿Encuentra lo que necesita para elegir?',
-      lose: ['Dos productos le parecen parecidos', 'No queda clara la diferencia', 'Busca orientación en otra tienda'],
-      win: ['Dos productos le parecen parecidos', 'Entiende cuál le sirve y por qué', 'Lo añade al carrito'],
-      r: 'Revisamos qué información encuentra al comparar y qué preguntas siguen sin respuesta.', c: 'Veamos qué le falta para elegir' },
-    { k: 'checkout', t: '¿Siguen al pago?', q: '¿El carrito le da confianza para continuar?',
-      lose: ['Ya eligió lo que quiere comprar', 'No sabe cuánto pagará en total', 'Deja el carrito'],
-      win: ['Ya eligió lo que quiere comprar', 'Ve el total y cuándo llega el pedido', 'Continúa al pago'],
-      r: 'Revisamos qué descubre recién en el carrito y qué le falta saber antes de pagar.', c: 'Veamos por qué dejan el carrito' },
-    { k: 'pago', t: '¿Logran pagar?', q: '¿Puede terminar la compra con confianza?',
-      lose: ['Está a punto de pagar', 'No sabe si el cobro pasó', 'No se arriesga a pagar dos veces'],
-      win: ['Está a punto de pagar', 'Entiende qué pasó y cómo continuar', 'Completa la compra'],
-      r: 'Revisamos qué ocurre al momento de pagar y qué ve cuando algo falla.', c: 'Veamos dónde se traba el pago' },
-    { k: 'recompra', t: '¿Regresan?', q: '¿Tiene una buena razón para volver?',
-      lose: ['Ya conoce tu tienda', 'Recibe ofertas que no le interesan', 'Piensa en otra tienda la próxima vez'],
-      win: ['Ya conoce tu tienda', 'Recibe ayuda relacionada con lo que buscaba', 'Vuelve cuando necesita comprar'],
-      r: 'Vemos qué recibe si deja un carrito y cómo lo atiendes después de su primera compra.', c: 'Veamos qué le haría volver' },
-  ],
-}
 
 const CASES = [
-  { tag: 'Fuga en ¿Te ven?', num: '5.4×', lbl: 'más oportunidades de venta', txt: 'Storange tocó techo con Google Ads. Movimos la demanda a Meta + WhatsApp: +62% de clientes nuevos desde el segundo mes.', per: '8 meses · 2025–2026', logo: { src: '/mapa-de-fugas/logo-storange.png', width: 1000, height: 148, alt: 'Storange' } },
-  { tag: 'Fuga en ¿Te contactan?', num: '−61.8%', lbl: 'de costo por lead', txt: 'ROVCAL venía de una agencia sin métricas. Ordenamos landings, formularios y trazabilidad: 13 propiedades vendidas.', per: '15 meses · 2025–2026', logo: { src: '/mapa-de-fugas/logo-rovcal.webp', width: 337, height: 116, alt: 'ROVCAL', navy: true } },
-  { tag: 'Fuga en ¿Llegan a la cita?', num: '−51.5%', lbl: 'de costo por asistente', txt: 'Colegio Bertolt Brecht no sabía qué pasaba con cada lead en sus 3 sedes. Con CRM y confirmación automática, +80% de asistentes.', per: '3 meses · 2025', logo: { src: '/mapa-de-fugas/logo-bertolt-brecht.png', width: 140, height: 46, alt: 'Colegio Bertolt Brecht', large: true } },
-  { tag: 'Fuga en ¿La reunión avanza?', num: '+139%', lbl: 'en ventas generadas', txt: 'SAM Taller venía de dos agencias. No era generar leads: era cerrarlos. El ROAS pasó de 4.98× a 9.48×.', per: 'Q1 · 2026', logo: { src: '/mapa-de-fugas/logo-sam.svg', width: 500, height: 500, alt: 'SAM Taller' } },
+  { tag: 'Fuga en ¿Ven tu anuncio?', num: '5.4×', lbl: 'más oportunidades de venta', txt: 'Storange tocó techo con Google Ads. Movimos la demanda a Meta + WhatsApp: +62% de clientes nuevos desde el segundo mes.', per: '8 meses · 2025–2026', logo: { src: '/mapa-de-fugas/logo-storange.png', width: 1000, height: 148, alt: 'Storange' } },
+  { tag: 'Fuga en ¿Es fácil escribirte?', num: '−61.8%', lbl: 'de costo por lead', txt: 'ROVCAL venía de una agencia sin métricas. Ordenamos landings, formularios y trazabilidad: 13 propiedades vendidas.', per: '15 meses · 2025–2026', logo: { src: '/mapa-de-fugas/logo-rovcal.webp', width: 337, height: 116, alt: 'ROVCAL', navy: true } },
+  { tag: 'Fuga en ¿Llegan a la reunión?', num: '−51.5%', lbl: 'de costo por asistente', txt: 'Colegio Bertolt Brecht no sabía qué pasaba con cada lead en sus 3 sedes. Con CRM y confirmación automática, +80% de asistentes.', per: '3 meses · 2025', logo: { src: '/mapa-de-fugas/logo-bertolt-brecht.png', width: 140, height: 46, alt: 'Colegio Bertolt Brecht', large: true } },
+  { tag: 'Fuga en ¿Tu reunión convence?', num: '+139%', lbl: 'en ventas generadas', txt: 'SAM Taller venía de dos agencias. No era generar leads: era cerrarlos. El ROAS pasó de 4.98× a 9.48×.', per: 'Q1 · 2026', logo: { src: '/mapa-de-fugas/logo-sam.svg', width: 500, height: 500, alt: 'SAM Taller' } },
 ]
 
 const INVERSION_TO_PAUTA = {
@@ -136,21 +57,32 @@ const INVERSION_TO_PAUTA = {
   'mas-15000': '5000',
 }
 
-const OFFICE_ADDRESS = 'Manya · Av. Almirante Miguel Grau 629, Of. 406, Barranco, Lima'
 const MAPS_URL = 'https://www.google.com/maps/search/?api=1&query=Manya%20Av.%20Almte.%20Miguel%20Grau%20629%2C%20Barranco%2015063&query_place_id=ChIJkX1mMB7IBZERVCPHlimm4zo'
 
-const IC_P = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"/></svg>'
-const IC_MID = {
-  reunion: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></svg>',
-  chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a7.5 7.5 0 0 1-10.9 6.7L4 20l1.3-4.2A7.5 7.5 0 1 1 20 12z"/></svg>',
-  tienda: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2.2l2.3 10.4a1.6 1.6 0 0 0 1.6 1.3h7.6a1.6 1.6 0 0 0 1.6-1.2L20 7.5H6"/><circle cx="10" cy="19.4" r="1.2"/><circle cx="17" cy="19.4" r="1.2"/></svg>',
+function formatDayParts(ymd) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ymd || ''))
+  if (!m) return { dow: '', date: ymd || '', day: '', month: '', weekdayLong: '' }
+  const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12, 0, 0)
+  const dow = new Intl.DateTimeFormat('es-PE', { weekday: 'short' }).format(d).replace(/\.$/, '')
+  const date = new Intl.DateTimeFormat('es-PE', { day: 'numeric', month: 'short' }).format(d).replace(/\.$/, '')
+  const month = new Intl.DateTimeFormat('es-PE', { month: 'short' }).format(d).replace(/\.$/, '').toUpperCase()
+  const longDow = new Intl.DateTimeFormat('es-PE', { weekday: 'long' }).format(d)
+  return {
+    dow,
+    date,
+    day: String(d.getDate()),
+    month,
+    weekdayLong: longDay(longDow),
+  }
+}
+
+function longDay(value) {
+  return value ? value.charAt(0).toUpperCase() + value.slice(1) : ''
 }
 
 function formatDay(ymd) {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ymd || ''))
-  if (!m) return ymd || ''
-  const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12, 0, 0)
-  return new Intl.DateTimeFormat('es-PE', { weekday: 'short', day: 'numeric', month: 'short' }).format(d).replace(/\.$/, '')
+  const parts = formatDayParts(ymd)
+  return [parts.dow, parts.date].filter(Boolean).join(' ')
 }
 
 // Country picker: SVG flags (emoji flags do not render on Windows Chrome), short fixed list.
@@ -254,8 +186,6 @@ function DayRail({ children }) {
 
 export default function MapaDeFugas() {
   const [journey, setJourney] = useState('chat')
-  const [openStage, setOpenStage] = useState(null)
-  const [view, setView] = useState('lose')
   const [marked, setMarked] = useState({ reunion: {}, chat: {}, tienda: {} })
   const [sheetOpen, setSheetOpen] = useState(false)
   const [step, setStep] = useState(1)
@@ -340,17 +270,10 @@ export default function MapaDeFugas() {
 
   function closeBook() { setSheetOpen(false) }
 
-  function toggleStage(i) {
-    if (openStage === i) { setOpenStage(null); return }
-    setOpenStage(i)
-    setView('lose')
-    trackEvent('stage_tab_view', { stage: stages[i].k })
-  }
-
-  function markStage(key, label, on) {
+  function markStage(key, on) {
     setMarked((prev) => {
       const next = { ...prev, [journey]: { ...prev[journey] } }
-      if (on) next[journey][key] = label
+      if (on) next[journey][key] = true
       else delete next[journey][key]
       return next
     })
@@ -471,6 +394,10 @@ export default function MapaDeFugas() {
   const selectedDay = days.find((d) => d.date === selectedDate)
   // All days with availability (every active person, merged); the day rail scrolls with arrows.
   const shownDays = days
+  const firstName = (lead?.nombre || form.nombre || '').trim().split(/\s+/)[0] || ''
+  const firstNameCap = firstName ? firstName.charAt(0).toUpperCase() + firstName.slice(1) : ''
+  const doneTitle = firstNameCap ? `¡Listo, ${firstNameCap}! Te esperamos.` : '¡Listo! Te esperamos.'
+  const doneDay = formatDayParts(confirmation?.date)
 
   return (
     <div className={`mdf-v4 ${dmMono.variable}`}>
@@ -488,80 +415,20 @@ export default function MapaDeFugas() {
                 <span className="ln">Inviertes en marketing.</span>
                 <span className="line2"><span className="hot">Esperabas más</span> <mark className="hl">ventas.</mark></span>
               </h1>
-              <p className="sub">En 30 minutos revisamos cómo te encuentran tus clientes, dónde se frenan y qué conviene comprobar primero.</p>
+              <p className="sub">En la reunión revisamos cómo te encuentran tus clientes, dónde se frenan y qué conviene comprobar primero.</p>
               <div className="hero-ctas">
-                <button className="v4-btn v4-btn-pri" data-cta="hero" data-open-book onClick={() => openBook('hero')}>Agendar prediagnóstico gratis</button>
+                <button className="v4-btn v4-btn-pri" data-cta="hero" data-open-book onClick={() => openBook('hero')}>Agendar prediagnóstico</button>
               </div>
             </div>
 
-            <div className="fn-wrap" id="embudo">
-              <div className="fn-top">
-                <span className="fn-lbl">¿Cómo te compran?</span>
-                <span className={`count${leaks.length ? ' on' : ''}`}>{leaks.length ? `${leaks.length} ${leaks.length === 1 ? 'fuga' : 'fugas'}` : ''}</span>
-              </div>
-              <div className="tabs" role="group" aria-label="Tipo de recorrido">
-                {Object.keys(JOURNEY_LABELS).map((j) => (
-                  <button key={j} className="tab" data-j={j} aria-pressed={journey === j} onClick={() => { setJourney(j); setOpenStage(null) }}>
-                    <span className="tab-ico" dangerouslySetInnerHTML={{ __html: IC_MID[j] }} />
-                    {JOURNEY_LABELS[j]}
-                  </button>
-                ))}
-              </div>
-              <p className="fn-hint">Toca una etapa para ver dónde se pierde la venta.</p>
-              <div className="funnel" id="funnel" role="group" aria-label="Etapas del recorrido">
-                {stages.map((s, i) => {
-                  const isOpen = openStage === i
-                  const mine = Boolean(marked[journey]?.[s.k])
-                  return (
-                    <Fragment key={s.k}>
-                      <button
-                        className="stage"
-                        style={{ '--i': i }}
-                        data-i={i}
-                        data-stage={s.k}
-                        data-mine={mine ? '1' : '0'}
-                        data-open={isOpen ? '1' : undefined}
-                        data-view={isOpen ? view : undefined}
-                        aria-expanded={isOpen}
-                        aria-label={`Etapa ${i + 1} de 6: ${s.t}`}
-                        onClick={() => toggleStage(i)}
-                      >
-                        <span className="sh"><span className="n">{i + 1}</span>{s.t}
-                          <span className="plus" aria-hidden="true">{isOpen ? '−' : mine ? <i className="pdot" /> : '+'}</span>
-                        </span>
-                        <span className="drop" />
-                      </button>
-                      {isOpen && (
-                        <div className="panel on">
-                          <div className="panel-in">
-                            <div className="panel-c" data-v={view}>
-                              <p className="pq">{s.q}</p>
-                              <div className="tabs2" role="tablist" aria-label="Qué ocurre en esta etapa">
-                                <button className="tab2" data-v="lose" role="tab" aria-selected={view === 'lose'} onClick={() => setView('lose')}><span className="ck" aria-hidden="true">✕</span>Así se pierde</button>
-                                <button className="tab2" data-v="win" role="tab" aria-selected={view === 'win'} onClick={() => setView('win')}><span className="ck" aria-hidden="true">✓</span>Así avanza</button>
-                              </div>
-                              <div className="jrny" data-v={view} role="tabpanel">
-                                {s[view].map((t, j) => (
-                                  <div className="node" key={j}>
-                                    <span className="ic" dangerouslySetInnerHTML={{ __html: (j === 1 ? IC_MID[journey] : IC_P) + (j === 2 ? `<span class="bdg">${view === 'lose' ? '✕' : '✓'}</span>` : '') }} />
-                                    <span className="tx">{t}</span>
-                                  </div>
-                                ))}
-                              </div>
-                              <p className="rev" role="note"><span><b>Qué revisamos:</b> {s.r}</span></p>
-                              <div className="panel-act">
-                                <label className="mine"><input type="checkbox" checked={mine} onChange={(e) => markStage(s.k, s.t, e.target.checked)} /><span>Esta se parece a mi caso</span></label>
-                                <button className="scta" onClick={() => { markStage(s.k, s.t, true); openBook('fuga') }}>{s.c} →</button>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      )}
-                    </Fragment>
-                  )
-                })}
-              </div>
-            </div>
+            <FunnelMapa
+              journey={journey}
+              marked={marked}
+              onJourneyChange={setJourney}
+              onMark={markStage}
+              onStageView={(stage) => trackEvent('stage_tab_view', { stage })}
+              onBook={(location) => openBook(location)}
+            />
           </div>
         </section>
 
@@ -609,7 +476,7 @@ export default function MapaDeFugas() {
 
       <div className="bar">
         <button className="v4-btn v4-btn-pri v4-btn-full" data-cta="sticky" data-open-book onClick={() => openBook('sticky')}>
-          {leaks.length ? `Revisar ${leaks.length === 1 ? 'mi fuga' : 'mis ' + leaks.length + ' fugas'} · gratis` : 'Agendar prediagnóstico gratis'}
+          {leaks.length ? `Revisar ${leaks.length === 1 ? 'mi fuga' : 'mis ' + leaks.length + ' fugas'} · gratis` : 'Agendar prediagnóstico'}
         </button>
       </div>
 
@@ -657,7 +524,7 @@ export default function MapaDeFugas() {
                   </div>
                   <div className={`fld${errors.inversion ? ' bad' : ''}`} data-field="inversion">
                     <label htmlFor="inversion">Inversión mensual en pauta</label>
-                    <select id="inversion" name="inversion" value={form.inversion} onChange={(e) => setField('inversion', e.target.value)}>
+                    <select id="inversion" name="inversion" className={form.inversion ? undefined : 'is-placeholder'} value={form.inversion} onChange={(e) => setField('inversion', e.target.value)}>
                       <option value="" disabled>Elige un rango</option>
                       <option value="no-invierte">Todavía no invierto</option>
                       <option value="menos-500">Menos de USD 500</option>
@@ -671,9 +538,15 @@ export default function MapaDeFugas() {
                   <input id="sitio" name="sitio" value={form.sitio} onChange={(e) => setField('sitio', e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true" className="hp" />
                   <label className={`cons${errors.consent ? ' bad' : ''}`}>
                     <input type="checkbox" id="consent" checked={form.consent} onChange={(e) => setField('consent', e.target.checked)} />
-                    <span>Acepto que Manya me contacte por esta solicitud. <a href="https://manya.pe/terminos-y-condiciones/" target="_blank" rel="noopener">Privacidad</a>{errors.consent && <span className="msg">{errors.consent}</span>}</span>
+                    <span>Acepto que Manya me contacte por esta solicitud. <a href="https://manya.pe/terminos-y-condiciones/" target="_blank" rel="noopener">Privacidad</a></span>
+                    {errors.consent && <span className="msg">{errors.consent}</span>}
                   </label>
-                  <button id="submitBtn" className="v4-btn v4-btn-pri v4-btn-full" type="submit" disabled={submitting}>Continuar</button>
+                  <button id="submitBtn" className="v4-btn v4-btn-rose v4-btn-full v4-btn-step1" type="submit" disabled={submitting}>
+                    <span>Elige cómo y cuándo nos vemos</span>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </button>
                 </form>
               </div>
             )}
@@ -699,10 +572,12 @@ export default function MapaDeFugas() {
                     <span className="rd" /><b>Virtual</b><span className="d">Por Meet</span>
                   </button>
                 </div>
-                <div className="nudge on">
-                  <b>¿Nos conocemos en Barranco?</b>
-                  <p>En persona podemos dibujar juntos el recorrido de una venta que se enfrió. Así conoces al equipo y ves cómo trabaja con un caso tuyo.</p>
-                </div>
+                {modality === 'virtual' && (
+                  <div className="nudge">
+                    <b>¿Nos conocemos en Barranco?</b>
+                    <p>En persona podemos dibujar juntos el recorrido de una venta que se enfrió. Así conoces al equipo y ves cómo trabaja con un caso tuyo.</p>
+                  </div>
+                )}
                 {modality === 'presencial' && (
                   <div className="place">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" style={{ flex: 'none' }}><path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z" stroke="#2396FE" strokeWidth="2" strokeLinejoin="round" /><circle cx="12" cy="10" r="2.6" stroke="#2396FE" strokeWidth="2" /></svg>
@@ -718,7 +593,11 @@ export default function MapaDeFugas() {
                       <span className="slbl">Elige un día</span>
                       <DayRail>
                         {shownDays.map((d) => (
-                          <button key={d.date} className="pill" data-day={d.date} aria-pressed={selectedDate === d.date} onClick={() => { setSelectedDate(d.date); setSelectedSlot(null); setSlotError(false) }}>
+                          <button key={d.date} className="pill" data-day={d.date} aria-pressed={selectedDate === d.date} onClick={() => {
+                            // Re-clicking the already selected day must be a no-op: a re-render here can
+                            // swallow the next tap on the time, leaving the form in the "elige día y hora" state.
+                            if (selectedDate !== d.date) { setSelectedDate(d.date); setSelectedSlot(null) }
+                          }}>
                             {formatDay(d.date)}
                           </button>
                         ))}
@@ -744,17 +623,53 @@ export default function MapaDeFugas() {
             )}
 
             {step === 3 && (
-              <div data-step="3" className="ctr">
-                <div className="ok-ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.2 4.2L19 7" stroke="#2396FE" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg></div>
-                <h3 id="done-t" tabIndex={-1} ref={sheetTitleRef}>{confirmation?.modality === 'presencial' ? 'Listo, te esperamos' : 'Listo, nos vemos'}</h3>
-                <p className="sh-sub">Te confirmamos por WhatsApp.</p>
-                <div className="recap">
-                  <div><b>{confirmation?.modality === 'presencial' ? 'Presencial en Barranco' : 'Virtual por Meet'}</b></div>
-                  <div>{formatDay(confirmation?.date)} · {confirmation?.time} h</div>
-                  {confirmation?.modality === 'presencial' && <div style={{ color: 'var(--cadet-600)' }}>{OFFICE_ADDRESS}</div>}
-                  {confirmation?.modality === 'virtual' && confirmation?.meet_link && <div><a href={confirmation.meet_link} target="_blank" rel="noopener">Abrir el link de Meet</a></div>}
-                  {leaks.length > 0 && <div style={{ color: 'var(--cadet-600)' }}>Fugas: {leaks.map((s) => s.t).join(' · ')}</div>}
+              <div data-step="3" className="done-step">
+                <div className="done-ic" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.2 4.2L19 7" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
                 </div>
+                <h3 id="done-t" tabIndex={-1} ref={sheetTitleRef}>{doneTitle}</h3>
+                <div className="done-when">
+                  <div className="cal" aria-hidden="true">
+                    <span className="cal-mon">{doneDay.month}</span>
+                    <span className="cal-day">{doneDay.day}</span>
+                  </div>
+                  <div className="done-when-txt">
+                    <b>{doneDay.weekdayLong} · {confirmation?.time}</b>
+                    <span>Hora de Lima, Perú</span>
+                    <span>{confirmation?.modality === 'presencial' ? 'Presencial' : 'Virtual'}</span>
+                  </div>
+                </div>
+                {confirmation?.modality === 'presencial' && (
+                  <>
+                    <div className="done-place">
+                      <div className="map-thumb" aria-hidden="true">
+                        <svg viewBox="0 0 96 96" focusable="false">
+                          <rect width="96" height="96" fill="#EAF4FF" />
+                          <path d="M-8 24L104 12" stroke="#fff" strokeWidth="9" />
+                          <path d="M-8 64L104 50" stroke="#fff" strokeWidth="8" />
+                          <path d="M30-8L22 104" stroke="#fff" strokeWidth="7" />
+                          <path d="M72-8L64 104" stroke="#fff" strokeWidth="6" />
+                          <path d="M0 82L96 92" stroke="#CFE3F7" strokeWidth="4" />
+                          <path d="M10 0L0 96" stroke="#CFE3F7" strokeWidth="4" />
+                          <path d="M64 0L96 28" stroke="#D7E8FA" strokeWidth="5" />
+                          <circle cx="48" cy="48" r="14" fill="#2396FE" opacity=".14" />
+                          <path d="M48 32c-7 0-12.5 5.6-12.5 12.5C35.5 54 48 68 48 68s12.5-14 12.5-23.5C60.5 37.6 55 32 48 32z" fill="#2396FE" />
+                          <circle cx="48" cy="44.5" r="4.2" fill="#fff" />
+                        </svg>
+                      </div>
+                      <div className="done-place-txt">
+                        <b>Av. Almirante Miguel Grau 629</b>
+                        <span>Oficina 406 · Barranco, Lima</span>
+                        <a href={MAPS_URL} target="_blank" rel="noopener">Ver en Google Maps</a>
+                      </div>
+                    </div>
+                    <p className="done-attr">Mapa © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></p>
+                  </>
+                )}
+                {confirmation?.modality === 'virtual' && confirmation?.meet_link && (
+                  <p className="done-meet"><a href={confirmation.meet_link} target="_blank" rel="noopener">Abrir el link de Meet</a></p>
+                )}
+                <p className="done-close">En la reunión veremos dónde se frenan tus ventas y qué conviene probar primero.</p>
               </div>
             )}
           </div>
