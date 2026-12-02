@@ -44,14 +44,11 @@ export default function FunnelMapa({
 }) {
   const stages = J[journey]
   const last = stages.length - 1
-  const [open, setOpen] = useState(0)
+  const [open, setOpen] = useState(null)
   const [view, setView] = useState('lose')
   // true while a stage is opening (header animates first); false after a tab switch (steps start at once)
   const [intro, setIntro] = useState(true)
-  const [seen, setSeen] = useState(() => ({
-    ...EMPTY,
-    [journey]: J[journey]?.[0] ? { [J[journey][0].k]: true } : {},
-  }))
+  const [seen, setSeen] = useState(() => ({ ...EMPTY }))
   const [done, setDone] = useState(false)
   // stages whose "Ganas la venta" side was opened: the win tab stops nudging there
   const [winSeen, setWinSeen] = useState({})
@@ -63,17 +60,75 @@ export default function FunnelMapa({
   const stageRefs = useRef([])
   const btnRefs = useRef([])
   const summaryRef = useRef(null)
+  const autoScrollRef = useRef({ id: 0, timer: null, cleanup: null, started: false })
 
   const leaks = stages.filter((s) => marked?.[journey]?.[s.k])
   const seenCount = stages.filter((s) => seen?.[journey]?.[s.k]).length
 
-  // If ?recorrido= changes the journey after mount, keep the progress bar honest.
+  // Keep the progress bar honest if ?recorrido= changes the journey after mount. With no stage
+  // open (the new initial state), this is a no-op.
   useEffect(() => {
     if (open !== null && stages[open]) markSeen(journey, open)
   }, [journey]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Runs after the open/close transition, so scroll positions are measured on the final layout.
   const afterMotion = (fn) => setTimeout(fn, reducedMotion() ? 0 : MOTION_MS)
+
+  function cancelAutoScroll() {
+    const state = autoScrollRef.current
+    state.id += 1
+    if (state.timer) { clearTimeout(state.timer); state.timer = null }
+    if (state.cleanup) { state.cleanup(); state.cleanup = null }
+    if (state.started) {
+      state.started = false
+      window.scrollTo({ top: window.scrollY, behavior: 'instant' })
+    }
+  }
+
+  // Mobile only: wait for the accordion transition, then center the complete open stage. If the
+  // stage is taller than the viewport, leave its header 16px from the top instead.
+  function scheduleCenter(i) {
+    cancelAutoScroll()
+    const state = autoScrollRef.current
+    const id = state.id
+    const margin = 16
+    state.timer = setTimeout(() => {
+      if (state.id !== id) return
+      state.timer = null
+      requestAnimationFrame(() => {
+        if (state.id !== id) return
+        const el = stageRefs.current[i]
+        if (!el) return
+        const rect = el.getBoundingClientRect()
+        const vh = window.innerHeight
+        const target = rect.height > vh ? margin : Math.max(margin, (vh - rect.height) / 2)
+        const max = Math.max(0, document.documentElement.scrollHeight - vh)
+        const top = Math.max(0, Math.min(max, window.scrollY + rect.top - target))
+        state.started = true
+        window.scrollTo({ top, behavior: reducedMotion() ? 'instant' : 'smooth' })
+      })
+    }, reducedMotion() ? 0 : MOTION_MS)
+
+    const onUser = () => cancelAutoScroll()
+    const onKey = (e) => {
+      if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(e.key)) cancelAutoScroll()
+    }
+    window.addEventListener('wheel', onUser, { passive: true, once: true })
+    window.addEventListener('touchstart', onUser, { passive: true, once: true })
+    window.addEventListener('pointerdown', onUser, { passive: true, once: true })
+    window.addEventListener('keydown', onKey)
+    const cleanup = () => {
+      window.removeEventListener('wheel', onUser)
+      window.removeEventListener('touchstart', onUser)
+      window.removeEventListener('pointerdown', onUser)
+      window.removeEventListener('keydown', onKey)
+      if (state.cleanup === cleanup) state.cleanup = null
+    }
+    state.cleanup = cleanup
+    setTimeout(() => { if (state.id === id) cleanup() }, 1200)
+  }
+
+  useEffect(() => () => cancelAutoScroll(), []) // eslint-disable-line react-hooks/exhaustive-deps
 
   function bringIntoView(el) {
     if (!el) return
@@ -97,14 +152,17 @@ export default function FunnelMapa({
     // Same event the old inline funnel fired when a stage was opened. The initial auto-open is
     // not a user view, so it stays untracked (same baseline as the old closed-on-load funnel).
     onStageView?.(stages[i].k)
-    if (move) {
-      btnRefs.current[i]?.focus({ preventScroll: true })
+    if (move) btnRefs.current[i]?.focus({ preventScroll: true })
+    if (window.matchMedia('(max-width: 767px)').matches) {
+      scheduleCenter(i)
+    } else if (move) {
+      // Desktop keeps its previous scroll behavior.
       afterMotion(() => bringIntoView(stageRefs.current[i]))
     }
   }
 
   function toggle(i) {
-    if (open === i) { setOpen(null); return }
+    if (open === i) { cancelAutoScroll(); setOpen(null); return }
     setDone(false)
     show(i)
   }
@@ -128,6 +186,7 @@ export default function FunnelMapa({
   }
 
   function finish() {
+    cancelAutoScroll()
     setOpen(null)
     setDone(true)
     afterMotion(() => {
@@ -138,11 +197,11 @@ export default function FunnelMapa({
 
   function changeJourney(j) {
     if (j === journey) return
-    setOpen(0)
+    cancelAutoScroll()
+    setOpen(null)
     setView('lose')
     setIntro(true)
     setDone(false)
-    markSeen(j, 0)
     onJourneyChange?.(j)
   }
 
