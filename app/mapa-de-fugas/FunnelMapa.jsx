@@ -161,7 +161,11 @@ export default function FunnelMapa({
     const target = targetForStage(i, prevIndex)
     if (target) {
       animateScrollTo(target.top, state, id)
-      state.timer = setTimeout(() => correctCenter(i, state, id), MOTION_MS + 40)
+      state.timer = setTimeout(() => {
+        correctCenter(i, state, id)
+        // A second read after the closing/opening layout has fully settled catches late shifts.
+        if (state.id === id) state.timer = setTimeout(() => correctCenter(i, state, id), 300)
+      }, MOTION_MS + 40)
     }
 
     const onUser = () => cancelAutoScroll()
