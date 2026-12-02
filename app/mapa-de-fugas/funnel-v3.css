@@ -245,6 +245,12 @@
   .mdf-v4 .l3-step-row { flex-wrap: wrap; }
 }
 
+/* From 370px up there is enough width to fit the longest header (¿Haces buen seguimiento?)
+   on one line without dropping the 14px size; 360 keeps the softer taper and may use two lines. */
+@media (min-width: 370px) and (max-width: 560px) {
+  .mdf-v4 .l3-funnel { --taper: 4px; }
+}
+
 /* =====================================================================================================
    VERSIÓN 2: lo de arriba es la copia de la versión 1 (clases .l3-*); desde aquí, solo los cambios.
    ===================================================================================================== */
