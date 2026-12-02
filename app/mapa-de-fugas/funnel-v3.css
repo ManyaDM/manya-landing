@@ -232,11 +232,13 @@
 /* ---------- narrow cards ---------- */
 @media (max-width: 560px) {
   .mdf-v4 .l3-card { padding-inline: 14px; }
-  .mdf-v4 .l3-funnel { --taper: 10px; margin-inline: -4px; }
-  .mdf-v4 .l3-shape { min-height: 50px; padding-inline: calc(var(--taper) + 36px); font-size: .86rem; }
-  .mdf-v4 .l3-n { left: 10px; }
-  .mdf-v4 .l3-status { right: 6px; gap: 4px; }
-  .mdf-v4 .l3-chev { width: 26px; height: 26px; }
+  .mdf-v4 .l3-funnel { --taper: 10px; margin-inline: -14px; }
+  /* Keep every closed stage on one line at 360px: reclaim the card's side padding for the
+     funnel, shrink the number/chevron and use a uniform 14px title size (never per row). */
+  .mdf-v4 .l3-shape { min-height: 50px; padding-inline: calc(var(--taper) + 4px); font-size: .875rem; }
+  .mdf-v4 .l3-n { left: 4px; font-size: .7rem; }
+  .mdf-v4 .l3-status { right: 2px; gap: 2px; }
+  .mdf-v4 .l3-chev { width: 14px; height: 14px; }
   /* the "Fuga" pill becomes a dot so long stage names keep their room */
   .mdf-v4 .l3-tag { width: 10px; height: 10px; padding: 0; font-size: 0; }
   .mdf-v4 .l3-pc { padding: 16px 14px; }

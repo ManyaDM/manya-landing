@@ -78,6 +78,7 @@ export default function FunnelMapa({
     const state = autoScrollRef.current
     state.id += 1
     if (state.timer) { clearTimeout(state.timer); state.timer = null }
+    if (state.raf) { cancelAnimationFrame(state.raf); state.raf = null }
     if (state.cleanup) { state.cleanup(); state.cleanup = null }
     if (state.started) {
       state.started = false
@@ -85,29 +86,83 @@ export default function FunnelMapa({
     }
   }
 
-  // Mobile only: wait for the accordion transition, then center the complete open stage. If the
-  // stage is taller than the viewport, leave its header 16px from the top instead.
-  function scheduleCenter(i) {
+  // The open stage's final height, measured without waiting for the accordion: the panel content
+  // already has its final height while the grid row is 0fr.
+  function finalStageHeight(el) {
+    const pc = el.querySelector('.l3-pc')
+    if (!pc) return el.getBoundingClientRect().height
+    const marginBottom = parseFloat(getComputedStyle(pc).marginBottom) || 0
+    return 52 + pc.getBoundingClientRect().height + marginBottom
+  }
+
+  function targetForStage(i, prevIndex) {
+    const el = stageRefs.current[i]
+    if (!el) return null
+    const vh = window.innerHeight
+    const margin = 16
+    const rect = el.getBoundingClientRect()
+    const scrollY = window.scrollY
+    let finalTop = scrollY + rect.top
+    const prevEl = prevIndex !== null && prevIndex !== i ? stageRefs.current[prevIndex] : null
+    const prevReduction = prevEl ? Math.max(0, prevEl.getBoundingClientRect().height - 50) : 0
+    if (prevEl && prevIndex < i) finalTop -= prevReduction
+    const finalHeight = finalStageHeight(el)
+    const desired = finalHeight > vh ? margin : Math.max(margin, (vh - finalHeight) / 2)
+    const finalDocH = document.documentElement.scrollHeight + (finalHeight - rect.height) - prevReduction
+    const max = Math.max(0, finalDocH - vh)
+    return { top: Math.max(0, Math.min(max, finalTop - desired)), finalHeight }
+  }
+
+  function animateScrollTo(target, state, id) {
+    const start = window.scrollY
+    const delta = target - start
+    state.started = true
+    if (reducedMotion() || Math.abs(delta) < 1) {
+      window.scrollTo({ top: target, behavior: 'instant' })
+      return
+    }
+    const t0 = performance.now()
+    const duration = 450
+    const ease = (t) => 1 - Math.pow(1 - t, 3)
+    const step = (now) => {
+      if (state.id !== id) return
+      const t = Math.min(1, (now - t0) / duration)
+      window.scrollTo({ top: start + delta * ease(t), behavior: 'instant' })
+      if (t < 1) state.raf = requestAnimationFrame(step)
+      else state.raf = null
+    }
+    state.raf = requestAnimationFrame(step)
+  }
+
+  function correctCenter(i, state, id) {
+    if (state.id !== id) return
+    state.timer = null
+    const el = stageRefs.current[i]
+    if (!el) return
+    const rect = el.getBoundingClientRect()
+    const vh = window.innerHeight
+    const margin = 16
+    const tall = rect.height > vh
+    const desired = tall ? margin : Math.max(margin, (vh - rect.height) / 2)
+    const diff = tall ? rect.top - margin : (rect.top + rect.height / 2) - vh / 2
+    if (Math.abs(diff) <= 8) return
+    const max = Math.max(0, document.documentElement.scrollHeight - vh)
+    const top = Math.max(0, Math.min(max, window.scrollY + rect.top - desired))
+    state.started = true
+    window.scrollTo({ top, behavior: reducedMotion() || Math.abs(diff) < 24 ? 'instant' : 'smooth' })
+  }
+
+  // Mobile only: start the scroll in the same frame as the tap, using the precomputed final layout,
+  // then correct by a few pixels after the accordion transition if needed.
+  function scheduleCenter(i, prevIndex) {
     cancelAutoScroll()
     const state = autoScrollRef.current
     const id = state.id
-    const margin = 16
-    state.timer = setTimeout(() => {
-      if (state.id !== id) return
-      state.timer = null
-      requestAnimationFrame(() => {
-        if (state.id !== id) return
-        const el = stageRefs.current[i]
-        if (!el) return
-        const rect = el.getBoundingClientRect()
-        const vh = window.innerHeight
-        const target = rect.height > vh ? margin : Math.max(margin, (vh - rect.height) / 2)
-        const max = Math.max(0, document.documentElement.scrollHeight - vh)
-        const top = Math.max(0, Math.min(max, window.scrollY + rect.top - target))
-        state.started = true
-        window.scrollTo({ top, behavior: reducedMotion() ? 'instant' : 'smooth' })
-      })
-    }, reducedMotion() ? 0 : MOTION_MS)
+    const target = targetForStage(i, prevIndex)
+    if (target) {
+      animateScrollTo(target.top, state, id)
+      state.timer = setTimeout(() => correctCenter(i, state, id), MOTION_MS + 40)
+    }
 
     const onUser = () => cancelAutoScroll()
     const onKey = (e) => {
@@ -154,7 +209,7 @@ export default function FunnelMapa({
     onStageView?.(stages[i].k)
     if (move) btnRefs.current[i]?.focus({ preventScroll: true })
     if (window.matchMedia('(max-width: 767px)').matches) {
-      scheduleCenter(i)
+      scheduleCenter(i, open)
     } else if (move) {
       // Desktop keeps its previous scroll behavior.
       afterMotion(() => bringIntoView(stageRefs.current[i]))
