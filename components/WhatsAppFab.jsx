@@ -3,7 +3,8 @@
 import { usePathname } from 'next/navigation'
 
 // Pages that must not show the floating WhatsApp button (they have their own form).
-const HIDDEN_ON = ['/mapa-de-fugas']
+// /mapa-de-fugas/b is also served at /mapa-de-fugas (A/B rewrite): both paths must render the same.
+const HIDDEN_ON = ['/mapa-de-fugas', '/mapa-de-fugas/b']
 
 export default function WhatsAppFab() {
   const pathname = usePathname()
