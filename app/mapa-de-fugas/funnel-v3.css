@@ -1,0 +1,511 @@
+/* Embudo de /mapa-de-fugas (variante A). Nace de la V3 del laboratorio; reutiliza los tokens y piezas base de
+   mapa-de-fugas.css (.mdf-v4, .fn-wrap, .tabs/.tab, .tabs2/.tab2, .v4-btn) y mantiene las clases .l3-*.
+
+   Jerarquía (de más a menos peso):
+   1. Título de la tarjeta  2. Pasos numerados 1-2-3 y la etapa abierta  3. Pregunta de la etapa
+   4. Recorrido de 3 pasos  5. Acción "¿Te pasa algo parecido?"  6. Notas (qué revisamos, progreso)
+   Color con un solo significado: azul = acción, rosa = fuga, navy = estructura, verde = resultado bueno. */
+
+.mdf-v4 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* ---------- page shell ---------- */
+.mdf-v4 .l3-page {
+  min-height: 100vh;
+  padding: clamp(104px, 10vw, 140px) var(--gutter) 80px;
+  background:
+    radial-gradient(ellipse 95% 70% at 85% 10%, rgba(35, 150, 254, .28) 0%, rgba(35, 150, 254, .08) 45%, transparent 75%),
+    var(--navy);
+}
+.mdf-v4 .l3-col { max-width: 560px; margin-inline: auto; }
+.mdf-v4 .l3-flag { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 14px; font-size: .8rem; color: var(--on-navy-soft); }
+.mdf-v4 .l3-flag a { color: var(--ice); font-weight: 600; text-decoration: none; }
+.mdf-v4 .l3-flag a:hover { text-decoration: underline; }
+.mdf-v4 .l3-flag-tag { font-family: var(--mono); font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; background: #ffd65a; color: var(--navy); padding: 2px 8px; border-radius: 999px; }
+
+/* ---------- card header: what this is and how it works ---------- */
+.mdf-v4 .l3-card { padding: clamp(20px, 3vw, 28px); }
+.mdf-v4 .l3-head { margin-bottom: 22px; }
+/* overrides the page-wide `.mdf-v4 h2` (white, 900, uppercase) used by the dark sections */
+.mdf-v4 .l3-title { font-size: clamp(1.25rem, 1.1rem + .6vw, 1.5rem); font-weight: 800; line-height: 1.15; letter-spacing: -.02em; text-transform: none; color: var(--navy); text-wrap: balance; }
+.mdf-v4 .l3-lead { margin-top: 8px; max-width: 46ch; font-size: .92rem; line-height: 1.5; color: var(--ink-soft); text-wrap: pretty; }
+
+/* numbered steps 1 · 2 · 3 give the reading order */
+.mdf-v4 .l3-step + .l3-step { margin-top: 24px; }
+.mdf-v4 .l3-step-lbl { display: flex; align-items: center; gap: 9px; margin: 0 0 10px; font-size: .92rem; font-weight: 700; line-height: 1.2; color: var(--navy); }
+.mdf-v4 .l3-step-n { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--navy); color: #fff; font-family: var(--mono); font-size: .74rem; font-weight: 500; }
+.mdf-v4 .l3-step-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.mdf-v4 .l3-step-row .l3-step-lbl { margin: 0; }
+/* leak counter: only appears once there is something to count */
+.mdf-v4 .l3-count { flex: none; padding: 3px 10px; border-radius: 999px; background: var(--rose-tint); color: var(--rose-text); font-size: .74rem; font-weight: 700; line-height: 1.3; white-space: nowrap; }
+@media (prefers-reduced-motion: no-preference) {
+  .mdf-v4 .l3-count { animation: l3-in .25s var(--ease) both; }
+}
+
+/* progress: one segment per stage (rose = marked, blue = open, navy-grey = reviewed, pale = pending).
+   Reviewed vs pending needs real contrast now that the bar is the only progress cue. */
+.mdf-v4 .l3-progress { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin: 0 0 14px; }
+.mdf-v4 .l3-progress li { height: 4px; border-radius: 999px; background: var(--alice); transition: background-color .2s var(--ease); }
+.mdf-v4 .l3-progress li[data-state="seen"] { background: #7d8fb3; }
+.mdf-v4 .l3-progress li[data-state="now"] { background: var(--blue); }
+.mdf-v4 .l3-progress li[data-state="mine"] { background: var(--rose); }
+
+/* ---------- funnel stages ---------- */
+.mdf-v4 .l3-funnel { --taper: clamp(12px, 2.2vw, 20px); display: flex; flex-direction: column; }
+.mdf-v4 .l3-stage { scroll-margin-top: 16px; }
+.mdf-v4 .l3-stage + .l3-stage { margin-top: 3px; }
+.mdf-v4 .l3-sh-h { width: calc(100% - var(--i) * 2 * var(--taper)); margin: 0 auto; font: inherit; }
+/* the button carries the focus ring; the clipped trapezoid lives in .l3-shape so the ring is not clipped */
+.mdf-v4 .l3-sh { display: block; width: 100%; padding: 0; border: 0; background: transparent; color: inherit; text-align: center; cursor: pointer; border-radius: 6px; }
+.mdf-v4 .l3-sh:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+.mdf-v4 .l3-shape {
+  position: relative; display: flex; align-items: center; justify-content: center; min-height: 52px;
+  padding: 12px calc(var(--taper) + 48px);
+  background: color-mix(in srgb, #cfe2fb calc(var(--i) * 18%), var(--alice));
+  color: var(--navy); font-weight: 600; font-size: .95rem; line-height: 1.15;
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--taper)) 100%, var(--taper) 100%);
+  transition: background-color .22s var(--ease), color .22s var(--ease);
+}
+.mdf-v4 .l3-stage:not([data-open]):not([data-mine]) .l3-sh:hover .l3-shape { background: #bcd6f8; }
+.mdf-v4 .l3-n { position: absolute; left: calc(var(--taper) / 2 + 12px); top: 50%; translate: 0 -50%; font-family: var(--mono); font-size: .8rem; font-weight: 500; opacity: .75; }
+.mdf-v4 .l3-status { position: absolute; right: calc(var(--taper) / 2 + 8px); top: 50%; translate: 0 -50%; display: flex; align-items: center; gap: 6px; }
+.mdf-v4 .l3-seen { font-size: .82rem; font-weight: 800; color: var(--go-ink); }
+.mdf-v4 .l3-tag { display: inline-block; padding: 3px 7px; border-radius: 999px; background: var(--rose); color: #fff; font-size: .64rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; line-height: 1.2; }
+/* one chevron for both states: rotated, not swapped, so the change can animate */
+.mdf-v4 .l3-chev { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: rgba(24, 35, 69, .08); }
+.mdf-v4 .l3-chev::before { content: ""; width: 7px; height: 7px; border: solid currentColor; border-width: 0 2px 2px 0; rotate: 45deg; translate: 0 -2px; }
+.mdf-v4 .l3-stage[data-open] .l3-chev::before { rotate: -135deg; translate: 0 2px; }
+
+/* states: open = navy (where you are), marked = rose tint (a leak), default = blue tint */
+.mdf-v4 .l3-stage[data-mine] .l3-shape { background: var(--rose-tint); color: var(--rose-text); }
+.mdf-v4 .l3-stage[data-open] .l3-shape { background: var(--navy); color: #fff; }
+.mdf-v4 .l3-stage[data-open] .l3-chev { background: rgba(255, 255, 255, .18); }
+
+/* ---------- stage panel: animated open/close ----------
+   grid-template-rows 0fr ⇄ 1fr animates to the content's natural height in every current browser
+   (interpolate-size / ::details-content only animate in Chromium, and iPhone traffic matters here).
+   Closed panels stay in the DOM with `inert`, so the closing animation can play. */
+.mdf-v4 .l3-panel { display: grid; grid-template-rows: 0fr; }
+.mdf-v4 .l3-stage[data-open] .l3-panel { grid-template-rows: 1fr; }
+.mdf-v4 .l3-clip { min-height: 0; overflow: hidden; }
+.mdf-v4 .l3-pc {
+  margin: 8px 0 10px; padding: 18px;
+  background: var(--paper); border: 1px solid var(--line); border-radius: 16px;
+  opacity: 0; translate: 0 -6px;
+}
+.mdf-v4 .l3-stage[data-open] .l3-pc { opacity: 1; translate: 0 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .mdf-v4 .l3-panel { transition: grid-template-rows .36s var(--ease); }
+  .mdf-v4 .l3-pc { transition: opacity .2s ease, translate .36s var(--ease); }
+  /* content fades in just after the panel starts opening, and out right away when closing */
+  .mdf-v4 .l3-stage[data-open] .l3-pc { transition-delay: .08s; }
+  .mdf-v4 .l3-chev::before { transition: rotate .28s var(--ease), translate .28s var(--ease); }
+  .mdf-v4 .l3-sum { animation: l3-in .3s var(--ease) both; }
+
+  /* 1) Anchor: when a stage opens, its header flashes blue and settles to navy while the question rises
+        into place, so the eye lands on it before anything else moves. */
+  .mdf-v4 .l3-stage[data-open] .l3-shape { animation: l3-flash .9s ease-out both; }
+  .mdf-v4 .l3-stage[data-open] .l3-st { animation: l3-title-in .5s var(--ease) .06s both; }
+
+  /* 2) Follow: the three beats arrive one by one and the connector draws itself between them
+     (start → turn → result). The path remounts when the stage opens or the tab changes, restarting this.
+     --lead holds the beats back until the header has landed; switching tabs (no header motion) skips it. */
+  .mdf-v4 .l3-path { --lead: 0s; }
+  .mdf-v4 .l3-path[data-intro] { --lead: .4s; }
+  .mdf-v4 .l3-stage[data-open] .l3-node { animation: l3-in .34s var(--ease) both; }
+  .mdf-v4 .l3-stage[data-open] .l3-node:nth-child(1) { animation-delay: calc(var(--lead) + .12s); }
+  /* steps 2 and 3 wait a little longer (~0.6s apart) so the title and the first step can be read first */
+  .mdf-v4 .l3-stage[data-open] .l3-node:nth-child(2) { animation-delay: calc(var(--lead) + 1.05s); }
+  .mdf-v4 .l3-stage[data-open] .l3-node:nth-child(3) { animation-delay: calc(var(--lead) + 1.75s); }
+  .mdf-v4 .l3-stage[data-open] .l3-node::before { transform-origin: top; animation: l3-line-y .4s ease-in-out both; }
+  .mdf-v4 .l3-stage[data-open] .l3-node:nth-child(1)::before { animation-delay: calc(var(--lead) + .7s); }
+  .mdf-v4 .l3-stage[data-open] .l3-node:nth-child(2)::before { animation-delay: calc(var(--lead) + 1.4s); }
+}
+@keyframes l3-in { from { opacity: 0; translate: 0 6px; } to { opacity: 1; translate: 0 0; } }
+@keyframes l3-flash { from { background-color: var(--blue); } to { background-color: var(--navy); } }
+@keyframes l3-title-in { from { opacity: 0; translate: 0 10px; scale: .94; } to { opacity: 1; translate: 0 0; scale: 1; } }
+@keyframes l3-line-y { from { scale: 1 0; } to { scale: 1 1; } }
+@keyframes l3-line-x { from { scale: 0 1; } to { scale: 1 1; } }
+
+/* ---------- three-beat path: start → where it breaks → result ---------- */
+/* breathing room above (tabs) and below (question), now that no divider lines separate them */
+.mdf-v4 .l3-path { position: relative; display: grid; margin: 0; padding-block: 12px; }
+.mdf-v4 .l3-node { position: relative; display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: start; padding-bottom: 16px; }
+.mdf-v4 .l3-node:last-child { padding-bottom: 0; }
+.mdf-v4 .l3-node::before { content: ""; position: absolute; left: 19px; top: 40px; bottom: 0; width: 2px; background: var(--alice); }
+.mdf-v4 .l3-node:last-child::before { display: none; }
+.mdf-v4 .l3-ic { position: relative; z-index: 1; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #fff; border: 1.5px solid var(--alice); color: var(--ink-mute); }
+.mdf-v4 .l3-ic svg { width: 20px; height: 20px; }
+/* no text labels: icon + sentence color say which beat is which. Stacked, each first line centers on its icon */
+.mdf-v4 .l3-txt { display: block; padding-top: 10px; }
+.mdf-v4 .l3-tx { display: block; font-size: .88rem; line-height: 1.4; color: var(--ink-soft); }
+
+/* lose: the turn ("Pero…", step 2) in rose and bold, next to the alert icon; the result (step 3) in rose, regular */
+.mdf-v4 .l3-path[data-v="lose"] .l3-node:nth-child(2) .l3-ic { background: var(--rose); border-color: var(--rose); color: #fff; }
+/* alert badge on the turn: says "this is the problem", so the rose reads as a warning, not decoration */
+.mdf-v4 .l3-path[data-v="lose"] .l3-node:nth-child(2) .l3-ic::after {
+  content: "!"; position: absolute; top: -5px; right: -5px;
+  display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%;
+  background: #fff; color: var(--rose-text); box-shadow: 0 0 0 1.5px var(--rose);
+  font-size: .72rem; font-weight: 800; line-height: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* pops in right after the turn's sentence appears (same timing variables as the reveal) */
+  .mdf-v4 .l3-stage[data-open] .l3-path[data-v="lose"] .l3-node:nth-child(2) .l3-ic::after {
+    animation: l3-pop .35s cubic-bezier(.34, 1.56, .64, 1) calc(var(--lead) + 1.35s) both;
+  }
+}
+@keyframes l3-pop { from { opacity: 0; scale: .3; } to { opacity: 1; scale: 1; } }
+.mdf-v4 .l3-path[data-v="lose"] .l3-node:nth-child(2) .l3-tx { color: var(--rose-text); font-weight: 600; }
+.mdf-v4 .l3-path[data-v="lose"] .l3-node:nth-child(2)::before { background: repeating-linear-gradient(to bottom, var(--rose) 0 4px, transparent 4px 9px); }
+.mdf-v4 .l3-path[data-v="lose"] .l3-node:nth-child(3) .l3-ic { border-color: var(--rose); border-style: dashed; color: var(--rose-text); background: var(--rose-tint); }
+.mdf-v4 .l3-path[data-v="lose"] .l3-node:nth-child(3) .l3-tx { color: var(--rose-text); }
+/* win, same logic: the turn ("Y…") in blue and bold, the good result in green, regular */
+.mdf-v4 .l3-path[data-v="win"] .l3-node:nth-child(2) .l3-ic { background: var(--blue); border-color: var(--blue); color: #fff; }
+.mdf-v4 .l3-path[data-v="win"] .l3-node:nth-child(2) .l3-tx { color: var(--blue-ink); font-weight: 600; }
+.mdf-v4 .l3-path[data-v="win"] .l3-node:nth-child(-n+2)::before { background: var(--blue); }
+.mdf-v4 .l3-path[data-v="win"] .l3-node:nth-child(3) .l3-ic { background: var(--go); border-color: var(--go); color: #fff; }
+.mdf-v4 .l3-path[data-v="win"] .l3-node:nth-child(3) .l3-tx { color: var(--go-ink); }
+
+/* wide panels: the three beats sit side by side */
+.mdf-v4 .l3-clip { container-type: inline-size; }
+@container (min-width: 470px) {
+  .mdf-v4 .l3-path { grid-template-columns: repeat(3, 1fr); }
+  /* Left-aligned under each icon: ragged multi-line texts read better than centered ones.
+     align-content: start keeps the three labels on one line when one column has more text. */
+  .mdf-v4 .l3-node { grid-template-columns: 1fr; justify-items: start; align-content: start; gap: 10px; padding: 0 16px 0 0; text-align: start; }
+  /* connector: from just after this icon to just before the next one (which starts the next column) */
+  .mdf-v4 .l3-node::before { left: 46px; right: 6px; top: 19px; bottom: auto; width: auto; height: 2px; }
+  .mdf-v4 .l3-path[data-v="lose"] .l3-node:nth-child(2)::before { background: repeating-linear-gradient(to right, var(--rose) 0 4px, transparent 4px 9px); }
+  .mdf-v4 .l3-tx { font-size: .8rem; line-height: 1.35; }
+  /* side by side, sentences start right under the icons and on the same line in all three columns */
+  .mdf-v4 .l3-txt { padding-top: 2px; }
+  /* side by side, the connector grows left → right */
+  @media (prefers-reduced-motion: no-preference) {
+    .mdf-v4 .l3-stage[data-open] .l3-node::before { transform-origin: left; animation-name: l3-line-x; }
+  }
+}
+
+/* "what we review": only shown after "Sí, me pasa", as Manya's answer to the visitor's choice */
+.mdf-v4 .l3-rev { margin: 0 0 14px; padding: 12px 14px; border-radius: 12px; background: #eaf4ff; font-size: .84rem; line-height: 1.5; color: var(--ink-soft); text-wrap: pretty; }
+.mdf-v4 .l3-rev b { font-weight: 700; color: var(--navy); }
+@media (prefers-reduced-motion: no-preference) {
+  .mdf-v4 .l3-reward { animation: l3-in .3s var(--ease) both; }
+}
+/* marked state: one full-width next step, the undo centered underneath */
+.mdf-v4 .l3-btn-full { display: flex; width: 100%; }
+.mdf-v4 .l3-unmark { display: block; margin: 6px auto 0; }
+
+/* ---------- one decision per stage ---------- */
+/* No divider lines inside the panel: spacing alone separates tabs, path and question. The tab row keeps
+   only the active tab's underline (the base .tabs2 draws a full-width rule under the row). */
+.mdf-v4 .l3-pc .tabs2 { border-bottom: 0; gap: 18px; }
+/* "Pierdes la venta:" / "Ganas la venta:" stay on one line; on very narrow phones the ✕/✓ circles go
+   (color and the underline still mark the active tab) */
+.mdf-v4 .l3-pc .tab2 { white-space: nowrap; }
+@media (max-width: 380px) {
+  .mdf-v4 .l3-pc .tab2 .ck { display: none; }
+}
+.mdf-v4 .l3-ask { margin-top: 24px; }
+.mdf-v4 .l3-ask-q { margin: 0 0 10px; font-size: .95rem; font-weight: 700; color: var(--navy); }
+.mdf-v4 .l3-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.mdf-v4 .l3-btn { flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 10px 20px; border: 0; border-radius: 999px; font-size: .9rem; font-weight: 700; line-height: 1.15; cursor: pointer; transition: background-color .15s var(--ease), box-shadow .15s var(--ease); }
+.mdf-v4 .l3-btn:focus-visible, .mdf-v4 .l3-link:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.mdf-v4 .l3-btn-pri { background: var(--blue); color: #fff; }
+.mdf-v4 .l3-btn-pri:hover { background: #1a7fd4; }
+.mdf-v4 .l3-btn-sec { background: transparent; color: var(--navy); box-shadow: inset 0 0 0 1.5px var(--field); }
+.mdf-v4 .l3-btn-sec:hover { background: #fff; box-shadow: inset 0 0 0 1.5px var(--navy); }
+.mdf-v4 .l3-link { padding: 8px 2px; border: 0; background: none; color: var(--blue-ink); font-size: .84rem; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.mdf-v4 .l3-skip { display: block; margin: 12px auto 0; }
+
+/* ---------- step 3: the leak map ---------- */
+.mdf-v4 .l3-sum { padding-top: 20px; border-top: 1px solid var(--line); scroll-margin-top: 16px; }
+.mdf-v4 .l3-sum h3 { margin: 0 0 12px; font-size: 1.1rem; font-weight: 800; line-height: 1.25; color: var(--navy); text-wrap: balance; }
+.mdf-v4 .l3-sum h3:focus { outline: none; }
+.mdf-v4 .l3-sum-list { display: grid; gap: 6px; margin: 0 0 14px; }
+.mdf-v4 .l3-sum-list li { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--rose-tint); color: var(--rose-text); font-size: .9rem; font-weight: 600; }
+.mdf-v4 .l3-sum-n { font-family: var(--mono); font-size: .76rem; opacity: .8; }
+.mdf-v4 .l3-sum-txt { margin: 0 0 16px; font-size: .88rem; line-height: 1.5; color: var(--ink-soft); }
+.mdf-v4 .l3-sum-meta { margin-top: 8px; text-align: center; font-size: .78rem; color: var(--ink-mute); }
+.mdf-v4 .l3-note { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: #fff4cc; color: #5c4300; font-size: .8rem; line-height: 1.45; }
+.mdf-v4 .l3-again { display: block; margin: 10px auto 0; }
+
+/* ---------- narrow cards ---------- */
+@media (max-width: 560px) {
+  .mdf-v4 .l3-card { padding-inline: 14px; }
+  /* Softer funnel on mobile: the last row is ~83% of the first, not ~67%. The card padding and
+     number/chevron sizes stay as in 0314380; the title size is uniform 14px. */
+  .mdf-v4 .l3-funnel { --taper: 7px; margin-inline: 0; }
+  .mdf-v4 .l3-shape { min-height: 50px; padding-inline: calc(var(--taper) + 36px); font-size: .875rem; }
+  .mdf-v4 .l3-n { left: calc(var(--taper) / 2 + 13px); font-size: .8rem; }
+  .mdf-v4 .l3-status { right: calc(var(--taper) / 2 + 9px); gap: 8px; }
+  .mdf-v4 .l3-chev { width: 26px; height: 26px; }
+  /* the "Fuga" pill becomes a dot so long stage names keep their room */
+  .mdf-v4 .l3-tag { width: 10px; height: 10px; padding: 0; font-size: 0; }
+  .mdf-v4 .l3-pc { padding: 16px 14px; }
+  .mdf-v4 .l3-step-row { flex-wrap: wrap; }
+}
+
+/* =====================================================================================================
+   VERSIÓN 2: lo de arriba es la copia de la versión 1 (clases .l3-*); desde aquí, solo los cambios.
+   ===================================================================================================== */
+
+/* ---------- open stage: the tapered band straightens into the head of a card ---------- */
+.mdf-v4 .l3-stage[data-open] .l3-sh-h { width: 100%; }
+.mdf-v4 .l3-stage[data-open] .l3-shape {
+  min-height: 58px;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  border-radius: 16px 16px 0 0;
+}
+/* the card lifts off the funnel; drop-shadow follows the clipped header + panel as one shape */
+.mdf-v4 .l3-stage[data-open] { filter: drop-shadow(0 14px 22px rgba(24, 35, 69, .16)) drop-shadow(0 2px 4px rgba(24, 35, 69, .08)); }
+.mdf-v4 .l3-stage[data-open], .mdf-v4 .l3-stage + .l3-stage[data-open] { margin-top: 12px; }
+.mdf-v4 .l3-stage[data-open] + .l3-stage { margin-top: 12px; }
+/* panel hangs from the header: same card, no gap, white body */
+.mdf-v4 .l3-pc { margin: 0 0 2px; border-top: 0; border-radius: 0 0 16px 16px; background: #fff; }
+/* the rest of the funnel steps back while a stage is open */
+.mdf-v4 .l3-funnel:has(.l3-stage[data-open]) .l3-stage:not([data-open]) .l3-shape { opacity: .5; }
+.mdf-v4 .l3-funnel:has(.l3-stage[data-open]) .l3-stage:not([data-open]) .l3-sh:hover .l3-shape { opacity: .9; }
+
+/* ---------- "Pierdes / Ganas la venta": centered two-half switch ---------- */
+.mdf-v4 .l3-pc .tabs2 {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+  max-width: 400px; margin: 0 auto 4px; padding: 4px;
+  background: var(--paper); border: 1px solid var(--line); border-radius: 999px;
+}
+.mdf-v4 .l3-pc .tab2 { justify-content: center; margin: 0; padding: 9px 12px; border: 0; border-radius: 999px; font-size: .84rem; }
+.mdf-v4 .l3-pc .tab2:hover:not([aria-selected="true"]) { color: var(--navy); }
+.mdf-v4 .l3-pc .tab2[aria-selected="true"] { box-shadow: 0 1px 2px rgba(24, 35, 69, .08), 0 3px 10px rgba(24, 35, 69, .07); }
+.mdf-v4 .l3-pc .tab2[data-v="lose"][aria-selected="true"] { background: var(--rose-tint); }
+.mdf-v4 .l3-pc .tab2[data-v="win"][aria-selected="true"] { background: #dcebff; }
+.mdf-v4 .l3-pc .tab2:focus-visible { border-radius: 999px; outline-offset: 2px; }
+
+/* step 3 is a <section>: cancel the site-wide `section { padding: 6rem 5% }` from app/globals.css,
+   so the card ends right after its last line */
+.mdf-v4 .l3-sum { padding: 20px 0 0; }
+
+/* with 2+ leaks: book here (primary) or keep going (secondary), stacked full width */
+.mdf-v4 .l3-btns-stack { flex-direction: column; align-items: stretch; gap: 8px; }
+
+/* connector dot: travels from one beat to the next while the line draws */
+.mdf-v4 .l3-node::after { content: ""; position: absolute; left: 16px; top: 40px; width: 8px; height: 8px; border-radius: 50%; background: var(--blue); opacity: 0; pointer-events: none; }
+.mdf-v4 .l3-node:last-child::after { display: none; }
+.mdf-v4 .l3-path[data-v="lose"] .l3-node::after { background: var(--rose); }
+/* side by side: icon and sentence centered in each column; the connector runs from the right edge of this
+   icon (column center + 20px radius + 6px gap) to the left edge of the next one (next center − 26px) */
+@container (min-width: 470px) {
+  /* more air under the switch, same total height: 10px move from below the path to above it */
+  .mdf-v4 .l3-path { padding-block: 22px 2px; }
+  .mdf-v4 .l3-node { justify-items: center; text-align: center; padding: 0 8px; }
+  .mdf-v4 .l3-node::before { left: calc(50% + 26px); right: calc(-50% + 26px); }
+  .mdf-v4 .l3-node::after { left: calc(50% + 26px); top: 15px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* the band straightens, widens and rounds in one move, together with the panel opening */
+  .mdf-v4 .l3-sh-h { transition: width .45s var(--ease); }
+  .mdf-v4 .l3-shape { transition: background-color .22s var(--ease), color .22s var(--ease), opacity .3s var(--ease), clip-path .45s var(--ease), border-radius .45s var(--ease), min-height .45s var(--ease); }
+  .mdf-v4 .l3-stage { transition: margin-top .45s var(--ease), filter .45s var(--ease); }
+  .mdf-v4 .l3-panel { transition-duration: .45s; }
+
+  /* one delay per beat (--d); icon, sentence, ring and badge all key off it */
+  .mdf-v4 .l3-node:nth-child(1) { --d: calc(var(--lead) + .12s); }
+  .mdf-v4 .l3-node:nth-child(2) { --d: calc(var(--lead) + 1.05s); }
+  .mdf-v4 .l3-node:nth-child(3) { --d: calc(var(--lead) + 1.75s); }
+  .mdf-v4 .l3-stage[data-open] .l3-node { animation: none; }
+
+  /* 1) the circle pops in with a little overshoot */
+  .mdf-v4 .l3-stage[data-open] .l3-ic { animation: l3-ic-pop .55s cubic-bezier(.34, 1.56, .64, 1) var(--d) both; }
+  /* 2) then its icon draws itself, stroke by stroke (pathLength="1" is set in FunnelLabV3.jsx) */
+  .mdf-v4 .l3-stage[data-open] .l3-ic svg * { stroke-dasharray: 1; stroke-dashoffset: 1; animation: l3-draw .75s cubic-bezier(.65, 0, .35, 1) calc(var(--d) + .18s) forwards; }
+  /* 3) the sentence comes into focus */
+  .mdf-v4 .l3-stage[data-open] .l3-txt { animation: l3-focus .5s var(--ease) calc(var(--d) + .12s) both; }
+
+  /* the turn and the good ending send out a ring, so the eye catches the beat that matters */
+  .mdf-v4 .l3-ic::before { content: ""; position: absolute; inset: -2px; border-radius: 50%; border: 2px solid transparent; opacity: 0; pointer-events: none; }
+  .mdf-v4 .l3-stage[data-open] .l3-path[data-v="lose"] .l3-node:nth-child(2) .l3-ic::before { border-color: var(--rose); animation: l3-ring .8s ease-out calc(var(--d) + .25s) both; }
+  .mdf-v4 .l3-stage[data-open] .l3-path[data-v="win"] .l3-node:nth-child(2) .l3-ic::before { border-color: var(--blue); animation: l3-ring .8s ease-out calc(var(--d) + .25s) both; }
+  .mdf-v4 .l3-stage[data-open] .l3-path[data-v="win"] .l3-node:nth-child(3) .l3-ic::before { border-color: var(--go); animation: l3-ring .8s ease-out calc(var(--d) + .25s) both; }
+  /* the "!" badge pops, then shakes once */
+  .mdf-v4 .l3-stage[data-open] .l3-path[data-v="lose"] .l3-node:nth-child(2) .l3-ic::after {
+    animation: l3-pop .35s cubic-bezier(.34, 1.56, .64, 1) calc(var(--d) + .3s) both, l3-wiggle .5s ease-in-out calc(var(--d) + .7s);
+  }
+
+  /* the dot rides the connector as it draws */
+  .mdf-v4 .l3-stage[data-open] .l3-node:nth-child(1)::after { animation: l3-dot-y .5s cubic-bezier(.65, 0, .35, 1) calc(var(--lead) + .7s) both; }
+  .mdf-v4 .l3-stage[data-open] .l3-node:nth-child(2)::after { animation: l3-dot-y .5s cubic-bezier(.65, 0, .35, 1) calc(var(--lead) + 1.4s) both; }
+
+  /* "Ganas la venta" pulses once after the lose story ends, until it has been opened in that stage */
+  .mdf-v4 .l3-stage[data-open] .l3-pc[data-nudge] .tab2[data-v="win"] { animation: l3-nudge 1.4s ease-out 2.8s; }
+}
+@container (min-width: 470px) {
+  @media (prefers-reduced-motion: no-preference) {
+    .mdf-v4 .l3-stage[data-open] .l3-node:nth-child(-n+2)::after { animation-name: l3-dot-x; }
+  }
+}
+@keyframes l3-ic-pop { 0% { opacity: 0; scale: .2; } 50% { opacity: 1; } 100% { opacity: 1; scale: 1; } }
+@keyframes l3-draw { to { stroke-dashoffset: 0; } }
+@keyframes l3-focus { from { opacity: 0; translate: 0 8px; filter: blur(4px); } to { opacity: 1; translate: 0 0; filter: blur(0); } }
+@keyframes l3-ring { 0% { opacity: .7; scale: 1; } 100% { opacity: 0; scale: 1.9; } }
+@keyframes l3-wiggle { 0%, 100% { rotate: 0deg; } 20% { rotate: -16deg; } 40% { rotate: 12deg; } 60% { rotate: -8deg; } 80% { rotate: 4deg; } }
+@keyframes l3-dot-y { 0% { top: 40px; opacity: 0; } 15%, 85% { opacity: 1; } 100% { top: calc(100% - 8px); opacity: 0; } }
+@keyframes l3-dot-x { 0% { left: calc(50% + 26px); opacity: 0; } 15%, 85% { opacity: 1; } 100% { left: calc(150% - 34px); opacity: 0; } }
+@keyframes l3-nudge {
+  0% { box-shadow: 0 0 0 0 rgba(35, 150, 254, .5); color: var(--blue-ink); }
+  60% { color: var(--blue-ink); }
+  100% { box-shadow: 0 0 0 12px rgba(35, 150, 254, 0); }
+}
+
+/* =====================================================================================================
+   VERSIÓN 3: lo de arriba es la copia de la versión 2 (clases .l3-*); desde aquí, solo los cambios de v3.
+   ===================================================================================================== */
+
+/* ---------- leak counter: a small drop falls onto the number, which changes as it lands ---------- */
+/* always mounted (hidden at zero) so the first drop has a place to fall */
+.mdf-v4 .l3-count { position: relative; }
+.mdf-v4 .l3-count[data-empty] { visibility: hidden; }
+.mdf-v4 .l3-count-n { display: inline-block; font-weight: 800; }
+/* plural: the "s" grows from zero width instead of the word swapping, so the pill widens smoothly */
+.mdf-v4 .l3-count-s { display: inline-block; max-width: 1ch; overflow: hidden; vertical-align: bottom; }
+.mdf-v4 .l3-count-s[data-off] { max-width: 0; opacity: 0; }
+/* first leak: the pill is born where the drop lands (just under it, at the number) and settles to its tint */
+.mdf-v4 .l3-count { transform-origin: 14px 50%; }
+/* starts just above the number (a few px, not a long fall) and is absorbed into it */
+.mdf-v4 .l3-count-drop {
+  visibility: visible; position: absolute; left: 11px; top: -9px; width: 7px; height: 7px;
+  border-radius: 0 50% 50% 50%; background: var(--rose); rotate: 45deg; opacity: 0; pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mdf-v4 .l3-count-drop { animation: l3-drop-in .42s cubic-bezier(.5, 0, .75, 0) both; }
+  .mdf-v4 .l3-count-n[data-bump] { animation: l3-num-pop .38s cubic-bezier(.34, 1.56, .64, 1); }
+  .mdf-v4 .l3-count-s { transition: max-width .32s var(--ease), opacity .24s ease; }
+  /* runs when the pill stops being empty (0 → 1), not on later changes */
+  .mdf-v4 .l3-count:not([data-empty]) { animation: l3-pill-born .5s cubic-bezier(.34, 1.56, .64, 1); }
+}
+@keyframes l3-drop-in {
+  0% { opacity: 0; translate: 0 -6px; scale: .6; }
+  45% { opacity: 1; }
+  85% { opacity: 1; translate: 0 6px; scale: 1; }
+  100% { opacity: 0; translate: 0 9px; scale: .5; }
+}
+@keyframes l3-pill-born { 0% { scale: .15; opacity: 0; background: var(--rose); color: transparent; } 45% { opacity: 1; background: var(--rose); color: transparent; } 100% { scale: 1; } }
+@keyframes l3-num-pop { 0% { scale: 1; } 40% { scale: 1.35; color: var(--rose); } 100% { scale: 1; } }
+
+/* ---------- step 3: the map is the funnel in miniature ---------- */
+.mdf-v4 .l3-map { --t: clamp(8px, 1.6vw, 14px); display: grid; gap: 4px; margin: 0 0 18px; padding: 0; list-style: none; }
+.mdf-v4 .l3-map-row { display: grid; justify-items: center; }
+.mdf-v4 .l3-map-bar {
+  position: relative; display: flex; align-items: center; justify-content: center;
+  width: calc(100% - var(--i) * 2 * var(--t)); min-height: 38px; padding: 6px calc(var(--t) + 34px);
+  background: var(--alice); color: var(--ink-mute); font-size: .84rem; font-weight: 600; line-height: 1.2; text-align: center;
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--t)) 100%, var(--t) 100%);
+}
+.mdf-v4 .l3-map-n { position: absolute; left: calc(var(--t) + 10px); font-family: var(--mono); font-size: .74rem; font-weight: 500; opacity: .8; }
+.mdf-v4 .l3-map-drop {
+  position: absolute; right: calc(var(--t) + 12px); top: 50%; width: 11px; height: 11px; margin-top: -6px;
+  border-radius: 0 50% 50% 50%; background: var(--rose); rotate: 45deg; box-shadow: 0 0 0 3px rgba(255, 0, 110, .16);
+}
+.mdf-v4 .l3-map-row[data-leak] .l3-map-bar { background: var(--rose-tint); color: var(--rose-text); font-weight: 700; }
+/* what we review, right under its leak, as wide as that band */
+.mdf-v4 .l3-map-rev {
+  width: calc(100% - var(--i) * 2 * var(--t)); margin: 2px 0 6px; padding: 0 calc(var(--t) + 8px);
+  font-size: .72rem; line-height: 1.4; color: var(--ink-mute); text-align: center; text-wrap: pretty;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* bands settle one after another, top to bottom; then the drops fall into the leaks */
+  .mdf-v4 .l3-map-row { animation: l3-band-in .45s var(--ease) calc(.15s + var(--i) * .08s) both; }
+  .mdf-v4 .l3-map-drop { animation: l3-drop-fall .55s cubic-bezier(.5, 0, .75, 0) calc(.7s + var(--i) * .08s) both, l3-drop-land .35s ease-out calc(1.25s + var(--i) * .08s); }
+  .mdf-v4 .l3-map-rev { animation: l3-rev-in .5s var(--ease) calc(.9s + var(--i) * .08s) both; }
+}
+@keyframes l3-band-in { from { opacity: 0; translate: 0 -8px; scale: .96 1; } to { opacity: 1; translate: 0 0; scale: 1 1; } }
+@keyframes l3-drop-fall { from { opacity: 0; translate: 0 -26px; } to { opacity: 1; translate: 0 0; } }
+@keyframes l3-drop-land { 0% { scale: 1; } 40% { scale: 1.35 .8; } 100% { scale: 1; } }
+@keyframes l3-rev-in { from { opacity: 0; filter: blur(3px); } to { opacity: 1; filter: blur(0); } }
+
+/* ---------- narrow phones ---------- */
+@container (max-width: 400px) {
+  /* "Pierdes la venta / Ganas la venta" must fit on one line in each half */
+  .mdf-v4 .l3-pc .tab2 { gap: 6px; padding: 8px 6px; font-size: .78rem; }
+  .mdf-v4 .l3-pc .tab2 .ck { width: 18px; height: 18px; font-size: 10px; }
+}
+@media (max-width: 560px) {
+  .mdf-v4 .l3-map { --t: 7px; }
+  .mdf-v4 .l3-map-bar { font-size: .8rem; padding-inline: calc(var(--t) + 28px); }
+}
+
+/* a marked stage shows the "Fuga" pill next to the chevron: wider side padding keeps long titles clear of it */
+.mdf-v4 .l3-stage[data-mine] .l3-shape { padding-inline: calc(var(--taper) + 92px); }
+@media (max-width: 560px) {
+  /* on phones the pill is a dot, so the normal padding fits */
+  .mdf-v4 .l3-stage[data-mine] .l3-shape { padding-inline: calc(var(--taper) + 44px); }
+}
+
+/* ---------- variante A: recorrido compacto SOLO en mobile ----------
+   En desktop se mantiene el recorrido horizontal de la V3. En mobile la etapa abierta debe caber en
+   375×667: lista vertical, círculos de 30px, texto al centro y el resultado de la venta destacado. */
+@media (max-width: 899px) {
+  .mdf-v4 .l3-pc { padding: 14px; }
+  .mdf-v4 .l3-pc .tabs2 {
+    width: 100%; max-width: none; height: 44px; align-items: stretch;
+    padding: 4px; gap: 4px; margin: 0 0 12px;
+  }
+  .mdf-v4 .l3-pc .tab2 {
+    display: flex; align-items: center; justify-content: center;
+    padding: 8px 6px; font-size: .82rem;
+  }
+  .mdf-v4 .l3-path { display: block; padding-block: 10px 2px; }
+  .mdf-v4 .l3-node {
+    grid-template-columns: 30px 1fr; gap: 12px; align-items: center;
+    justify-items: start; padding: 0 0 14px; text-align: start;
+  }
+  .mdf-v4 .l3-node:last-child { padding-bottom: 0; }
+  .mdf-v4 .l3-node::before {
+    left: 14.5px; top: 30px; bottom: -14px; width: 1.5px; height: auto;
+    background: var(--line);
+  }
+  .mdf-v4 .l3-node:last-child::before { display: none; }
+  .mdf-v4 .l3-path[data-v="lose"] .l3-node:nth-child(1)::before,
+  .mdf-v4 .l3-path[data-v="lose"] .l3-node:nth-child(2)::before,
+  .mdf-v4 .l3-path[data-v="win"] .l3-node:nth-child(1)::before,
+  .mdf-v4 .l3-path[data-v="win"] .l3-node:nth-child(2)::before { background: var(--line); }
+  .mdf-v4 .l3-stage[data-open] .l3-node::before { animation: none; }
+  .mdf-v4 .l3-node::after { display: none; }
+  .mdf-v4 .l3-ic {
+    width: 30px; height: 30px; border: 1.5px solid var(--line);
+    background: #fff; color: var(--ink-mute);
+  }
+  .mdf-v4 .l3-ic svg { width: 16px; height: 16px; }
+  .mdf-v4 .l3-txt { padding-top: 0; align-self: center; }
+  .mdf-v4 .l3-tx { font-size: 15px; line-height: 1.3; color: var(--ink-soft); }
+
+  /* the turn keeps its filled icon, but the "!" badge shrinks to fit the 30px circle */
+  .mdf-v4 .l3-path[data-v="lose"] .l3-node:nth-child(2) .l3-ic::after {
+    top: -4px; right: -4px; width: 14px; height: 14px; font-size: .58rem;
+  }
+
+  /* the result is the step where the sale is lost or won: ring + ×/✓ badge + semibold text */
+  .mdf-v4 .l3-path[data-v="lose"] .l3-node:nth-child(3) .l3-ic {
+    border: 2px solid var(--rose); border-style: solid; background: #fff; color: var(--rose-text);
+  }
+  .mdf-v4 .l3-path[data-v="win"] .l3-node:nth-child(3) .l3-ic {
+    border: 2px solid var(--navy); border-style: solid; background: #fff; color: var(--navy);
+  }
+  .mdf-v4 .l3-path[data-v="lose"] .l3-node:nth-child(3) .l3-tx { color: var(--rose-text); font-weight: 600; }
+  .mdf-v4 .l3-path[data-v="win"] .l3-node:nth-child(3) .l3-tx { color: var(--navy); font-weight: 600; }
+  .mdf-v4 .l3-path[data-v="lose"] .l3-node:nth-child(3) .l3-ic::after,
+  .mdf-v4 .l3-path[data-v="win"] .l3-node:nth-child(3) .l3-ic::after {
+    content: "×"; position: absolute; right: -4px; bottom: -4px;
+    display: grid; place-items: center; width: 14px; height: 14px;
+    border-radius: 50%; border: 2px solid #fff; background: var(--rose);
+    color: #fff; font-size: 9px; font-weight: 800; line-height: 1;
+  }
+  .mdf-v4 .l3-path[data-v="win"] .l3-node:nth-child(3) .l3-ic::after {
+    content: "✓"; background: var(--navy);
+  }
+
+  /* question + answer buttons: both full width on 375px */
+  .mdf-v4 .l3-ask { margin-top: 18px; }
+  .mdf-v4 .l3-ask-q { margin-bottom: 8px; font-size: .95rem; }
+  .mdf-v4 .l3-ask .l3-btns { flex-direction: column; align-items: stretch; gap: 8px; }
+  .mdf-v4 .l3-ask .l3-btn { width: 100%; flex: none; min-height: 44px; padding: 10px 16px; font-size: .88rem; }
+  .mdf-v4 .l3-stage[data-open] .l3-shape { min-height: 52px; }
+}
