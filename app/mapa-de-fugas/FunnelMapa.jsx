@@ -151,7 +151,7 @@ export default function FunnelMapa({
     const finalTop = window.scrollY + fr.top + fin.offset
     const desired = fin.height > vh ? margin : Math.max(margin, (vh - fin.height) / 2)
     const finalDocH = document.documentElement.scrollHeight + (fin.total - fr.height)
-    const max = Math.max(0, finalDocH - vh)
+    const max = Math.max(0, finalDocH - window.innerHeight)
     return { top: Math.max(0, Math.min(max, finalTop - desired)) }
   }
 
@@ -186,7 +186,7 @@ export default function FunnelMapa({
     const desired = tall ? margin : Math.max(margin, (vh - rect.height) / 2)
     const diff = tall ? rect.top - margin : (rect.top + rect.height / 2) - vh / 2
     if (Math.abs(diff) <= 8) return
-    const max = Math.max(0, document.documentElement.scrollHeight - vh)
+    const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight)
     const top = Math.max(0, Math.min(max, window.scrollY + rect.top - desired))
     state.started = true
     window.scrollTo({ top, behavior: reducedMotion() || Math.abs(diff) < 24 ? 'instant' : 'smooth' })
@@ -435,16 +435,10 @@ export default function FunnelMapa({
                       </ol>
                       <div className="l3-ask">
                         {mine ? (
-                          // Revisiting a stage already marked as a leak: move on, book, or undo the mark.
+                          // Revisiting a stage already marked as a leak: move on or undo the mark. Booking
+                          // lives in the fixed bottom bar (2+ leaks), not inside the stage.
                           <div className="l3-reward">
-                            {leaks.length >= 2 ? (
-                              <div className="l3-btns l3-btns-stack">
-                                <button type="button" className="l3-btn l3-btn-book" onClick={() => onBook?.('fuga')}>Agendar mi cita</button>
-                                <button type="button" className="l3-btn l3-btn-sec" onClick={() => next(i)}>{i < last ? 'Siguiente etapa' : 'Ver mi mapa'} →</button>
-                              </div>
-                            ) : (
-                              <button type="button" className="l3-btn l3-btn-pri l3-btn-full" onClick={() => next(i)}>{i < last ? 'Siguiente etapa' : 'Ver mi mapa'} →</button>
-                            )}
+                            <button type="button" className="l3-btn l3-btn-pri l3-btn-full" onClick={() => next(i)}>{i < last ? 'Siguiente etapa' : 'Ver mi mapa'} →</button>
                             <button type="button" className="l3-link l3-unmark" onClick={() => setMark(s.k, false)}>Quitar marca</button>
                           </div>
                         ) : (
@@ -455,10 +449,13 @@ export default function FunnelMapa({
                               <button type="button" className="l3-btn l3-btn-pri" onClick={() => answer(i, true)}>Sí, pierdo la venta</button>
                               <button type="button" className="l3-btn l3-btn-sec" onClick={() => answer(i, false)}>{i < last ? 'No, siguiente etapa' : 'No, ver mi mapa'}</button>
                             </div>
-                            {/* With 2+ leaks the visitor can book right away; the button books the meeting, it
-                                does not "review" the leaks by itself, so it says what it does. */}
+                            {/* Subtle nudge once there are 2+ leaks: the visitor may book now instead of
+                                walking the rest of the funnel. A quiet note with a text link, not a button. */}
                             {leaks.length >= 2 && (
-                              <button type="button" className="l3-btn l3-btn-book l3-btn-full l3-book-now" onClick={() => onBook?.('fuga')}>Agendar mi cita</button>
+                              <p className="l3-note">
+                                Ya tienes {leaks.length} fugas.{' '}
+                                <button type="button" className="l3-note-link" onClick={() => onBook?.('fuga')}>¿Agendamos?</button>
+                              </p>
                             )}
                           </>
                         )}
@@ -471,7 +468,9 @@ export default function FunnelMapa({
           })}
         </div>
 
-        {!done && leaks.length > 0 && (
+        {/* Shortcut to the map only once there is something worth seeing: 2+ leaks. On the last stage
+            "No, ver mi mapa" already does the same, so it is not repeated there. */}
+        {!done && leaks.length >= 2 && open !== last && (
           <button type="button" className="l3-link l3-skip" onClick={finish}>Ver mi mapa ahora →</button>
         )}
       </div>
