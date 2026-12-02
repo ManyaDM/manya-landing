@@ -86,25 +86,31 @@ export default function FunnelMapa({
     }
   }
 
+  // Margin above a stage taller than the viewport (it is top-aligned instead of centered).
+  const edgeMargin = () => (window.matchMedia('(min-width: 768px)').matches ? 24 : 16)
+
+  // Height of a stage's header row (the whole stage when closed); differs between mobile and desktop.
+  const headHeight = (el) => el.querySelector('.l3-sh-h')?.getBoundingClientRect().height || 52
+
   // The open stage's final height, measured without waiting for the accordion: the panel content
   // already has its final height while the grid row is 0fr.
   function finalStageHeight(el) {
     const pc = el.querySelector('.l3-pc')
     if (!pc) return el.getBoundingClientRect().height
     const marginBottom = parseFloat(getComputedStyle(pc).marginBottom) || 0
-    return 52 + pc.getBoundingClientRect().height + marginBottom
+    return headHeight(el) + pc.getBoundingClientRect().height + marginBottom
   }
 
   function targetForStage(i, prevIndex) {
     const el = stageRefs.current[i]
     if (!el) return null
     const vh = window.innerHeight
-    const margin = 16
+    const margin = edgeMargin()
     const rect = el.getBoundingClientRect()
     const scrollY = window.scrollY
     let finalTop = scrollY + rect.top
     const prevEl = prevIndex !== null && prevIndex !== i ? stageRefs.current[prevIndex] : null
-    const prevReduction = prevEl ? Math.max(0, prevEl.getBoundingClientRect().height - 50) : 0
+    const prevReduction = prevEl ? Math.max(0, prevEl.getBoundingClientRect().height - headHeight(prevEl)) : 0
     if (prevEl && prevIndex < i) finalTop -= prevReduction
     const finalHeight = finalStageHeight(el)
     const desired = finalHeight > vh ? margin : Math.max(margin, (vh - finalHeight) / 2)
@@ -141,7 +147,7 @@ export default function FunnelMapa({
     if (!el) return
     const rect = el.getBoundingClientRect()
     const vh = window.innerHeight
-    const margin = 16
+    const margin = edgeMargin()
     const tall = rect.height > vh
     const desired = tall ? margin : Math.max(margin, (vh - rect.height) / 2)
     const diff = tall ? rect.top - margin : (rect.top + rect.height / 2) - vh / 2
@@ -152,7 +158,7 @@ export default function FunnelMapa({
     window.scrollTo({ top, behavior: reducedMotion() || Math.abs(diff) < 24 ? 'instant' : 'smooth' })
   }
 
-  // Mobile only: start the scroll in the same frame as the tap, using the precomputed final layout,
+  // Start the scroll in the same frame as the tap, using the precomputed final layout,
   // then correct by a few pixels after the accordion transition if needed.
   function scheduleCenter(i, prevIndex) {
     cancelAutoScroll()
@@ -212,12 +218,8 @@ export default function FunnelMapa({
     // not a user view, so it stays untracked (same baseline as the old closed-on-load funnel).
     onStageView?.(stages[i].k)
     if (move) btnRefs.current[i]?.focus({ preventScroll: true })
-    if (window.matchMedia('(max-width: 767px)').matches) {
-      scheduleCenter(i, open)
-    } else if (move) {
-      // Desktop keeps its previous scroll behavior.
-      afterMotion(() => bringIntoView(stageRefs.current[i]))
-    }
+    // Every user-opened stage is centered in the viewport, on mobile and desktop.
+    scheduleCenter(i, open)
   }
 
   function toggle(i) {

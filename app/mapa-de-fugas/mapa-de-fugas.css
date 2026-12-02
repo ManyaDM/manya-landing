@@ -327,12 +327,24 @@ body:has(.mdf-v4) main { margin-top: calc(-1 * var(--mdf-header-h, 80px)); }
 }
 /* Sticky only while the hero is two columns (the grid collapses below 1000px). */
 @media (min-width: 1000px) {
-  /* Fixed offset, not align-items:center: the copy stays put when the funnel card grows.
-     Targets the closed-card center at 1440–1920 (card 644.8px, copy 317–329px). */
-  .mdf-v4 .hero-copy { position: sticky; top: 24px; align-self: start; margin-top: clamp(150px, calc(180px - 1.1vw), 166px); }
   /* Origin/main's desktop breathing room (hero top + hero-copy offset + h1 margin) was 102px of
      fixed-header clearance; the header is now 80px in flow, so use the old gap above it. */
-  .mdf-v4 .hero { padding-top: calc(var(--mdf-header-h, 80px) + clamp(104px, 10vw, 140px) + clamp(20px, 3.5vw, 56px) - 84px); }
+  .mdf-v4 .hero {
+    --hero-pt: calc(var(--mdf-header-h, 80px) + clamp(104px, 10vw, 140px) + clamp(20px, 3.5vw, 56px) - 84px);
+    padding-top: var(--hero-pt);
+  }
+  /* Fixed offset, not align-items:center: the copy stays put when the funnel card grows.
+     H1 + description sit 36px higher than the closed-card center; the CTA keeps its Y because
+     .hero-ctas gains the same 36px. */
+  .mdf-v4 .hero-copy {
+    --copy-mt: clamp(114px, calc(144px - 1.1vw), 130px);
+    position: sticky; align-self: start; margin-top: var(--copy-mt);
+    /* Sticky: while a long open stage scrolls the page, the copy rides centered in the viewport
+       (copy ≈ 360px tall). min() keeps it from ever sitting lower than its resting place, so at
+       scroll 0 nothing moves. The hero hugs the page top (main pulls it up under the header). */
+    top: min(calc(50vh - 180px), calc(var(--hero-pt) + var(--copy-mt)));
+  }
+  .mdf-v4 .hero-ctas { margin-top: 80px; }
 }
 /* Narrow cards: gentler taper and tighter side padding so the last stage keeps room for its label. */
 @media (max-width: 560px) {
@@ -352,6 +364,9 @@ body:has(.mdf-v4) main { margin-top: calc(-1 * var(--mdf-header-h, 80px)); }
 }
 /* Mobile step 1: compact spacing so the whole form needs as little scroll as possible. */
 @media (max-width: 767px) {
+  /* Step 1 title on one line: ~2px smaller than desktop, scaled to the sheet width (the text is
+     ≈12.3em wide); the close button sits above, next to the progress bar, so no right padding. */
+  .mdf-v4 .sheet [data-step="1"] h3 { font-size: min(1.75rem, calc((100vw - 36px) / 12.7)); padding-right: 0; }
   .mdf-v4 .fld { margin-bottom: 16px; }
   .mdf-v4 .fld label { margin-bottom: 6px; }
   .mdf-v4 .f-hint { margin-bottom: 20px; }
