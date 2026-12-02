@@ -234,7 +234,7 @@
   .mdf-v4 .l3-card { padding-inline: 14px; }
   /* Softer funnel on mobile: the last row is ~83% of the first, not ~67%. The card padding and
      number/chevron sizes stay as in 0314380; the title size is uniform 14px. */
-  .mdf-v4 .l3-funnel { --taper: 5px; margin-inline: 0; }
+  .mdf-v4 .l3-funnel { --taper: 7px; margin-inline: 0; }
   .mdf-v4 .l3-shape { min-height: 50px; padding-inline: calc(var(--taper) + 36px); font-size: .875rem; }
   .mdf-v4 .l3-n { left: calc(var(--taper) / 2 + 13px); font-size: .8rem; }
   .mdf-v4 .l3-status { right: calc(var(--taper) / 2 + 9px); gap: 8px; }
@@ -243,12 +243,6 @@
   .mdf-v4 .l3-tag { width: 10px; height: 10px; padding: 0; font-size: 0; }
   .mdf-v4 .l3-pc { padding: 16px 14px; }
   .mdf-v4 .l3-step-row { flex-wrap: wrap; }
-}
-
-/* From 370px up there is enough width to fit the longest header (¿Haces buen seguimiento?)
-   on one line without dropping the 14px size; 360 keeps the softer taper and may use two lines. */
-@media (min-width: 370px) and (max-width: 560px) {
-  .mdf-v4 .l3-funnel { --taper: 4px; }
 }
 
 /* =====================================================================================================
