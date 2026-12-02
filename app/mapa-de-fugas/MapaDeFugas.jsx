@@ -366,7 +366,7 @@ export default function MapaDeFugas() {
     if (!form.nombre.trim()) e.nombre = 'Escribe tu nombre'
     if (!form.empresa.trim()) e.empresa = 'Escribe el nombre de tu empresa'
     if (!rucOk(form.ruc)) e.ruc = 'Revisa tu RUC: debe tener 11 dígitos y ser válido'
-    if (form.telefono.replace(/\D/g, '').length < 6) e.telefono = 'Escribe tu número de WhatsApp'
+    if (form.telefono.replace(/\D/g, '').length < 6) e.telefono = 'Escribe tu número de teléfono'
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.correo.trim())) e.correo = 'Escribe un correo válido'
     if (!form.inversion) e.inversion = 'Elige un rango de inversión'
     if (!form.consent) e.consent = 'Necesitamos tu autorización para contactarte'
@@ -390,6 +390,7 @@ export default function MapaDeFugas() {
       lead_id: leadId,
       fugas: leaks.map((s) => s.t),
       recorrido: JOURNEY_LABELS[journey],
+      variant: 'A', // A/B test of /mapa-de-fugas (variant B lives in ./b)
     }
     const u = captureUtms()
     const c = captureClickIds()
@@ -642,7 +643,7 @@ export default function MapaDeFugas() {
                     </div>
                   </div>
                   <div className={`fld${errors.telefono ? ' bad' : ''}`} data-field="telefono">
-                    <label htmlFor="telefono">WhatsApp</label>
+                    <label htmlFor="telefono">Teléfono</label>
                     <div className="tel">
                       <CountryPicker value={form.cc} countryCode={form.ccCountry} onChange={(c) => { setField('cc', c.dial); setField('ccCountry', c.code) }} />
                       <input id="telefono" name="telefono" type="tel" inputMode="tel" autoComplete="tel-national" placeholder="999 000 000" value={form.telefono} onChange={(e) => setField('telefono', e.target.value)} />

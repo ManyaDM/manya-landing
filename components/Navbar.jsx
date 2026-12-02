@@ -37,6 +37,9 @@ export default function Navbar() {
   const [dropOpen, setDropOpen] = useState(false)
   const dropRef = useRef(null)
   const pathname = usePathname()
+  // /mapa-de-fugas/b is served at /mapa-de-fugas by the A/B middleware rewrite: the server sees one path
+  // and the browser the other, so both must render the same header (B hides it with its own CSS).
+  const isMapa = pathname === '/mapa-de-fugas' || pathname === '/mapa-de-fugas/b'
   const [scrolled, setScrolled] = useState(false)
   const [ready, setReady] = useState(false)
 
@@ -87,7 +90,7 @@ export default function Navbar() {
 
   return (
     <header
-      className={`site-head${pathname === '/mapa-de-fugas' ? '' : ' is-wide'}${scrolled ? ' is-scrolled' : ''}${ready ? ' is-ready' : ''}`}
+      className={`site-head${isMapa ? '' : ' is-wide'}${scrolled ? ' is-scrolled' : ''}${ready ? ' is-ready' : ''}`}
     >
       <div className="site-head-row">
       {/* Logo scrolls to the top of the current page — no exit to the site under construction. */}
@@ -132,7 +135,7 @@ export default function Navbar() {
         </li>
       </ul>*/}
 
-      {pathname !== '/mapa-de-fugas' && (
+      {!isMapa && (
       <Link
         href="/marketing-de-performance#contacto"
         className="site-head-cta"
