@@ -26,7 +26,7 @@ Both variants post to the same endpoints (`/api/agenda/lead`, `/api/agenda/book`
 - `lead.variant`: `'A'` or `'B'`. It is new for A too (leads from older cached pages arrive without it: treat as A).
 - B sends `lead.recorrido` with A's labels (`En reunión`, `Por chat`, `Tienda online`), `lead.etapa` (stage key the form was opened from: `medios`, `mensaje`, `pagina`, `antes`, `reunion`, `seguimiento`; absent when opened from the hero/header) and `lead.negocio` (free text "¿A qué se dedica tu empresa?", optional).
 - B does **not** send: `empresa` (arrives as `''`), `ruc` (absent), `pauta` (`''`, so `lead_labels.pauta` is `''`), `fugas` (absent). `fit.level` is always `precalificado` for B because there is no investment question to qualify on.
-- "Prefiero que me llamen" (B only) re-sends `mapa_de_fugas_lead` with the same `lead_id` and `event_id` plus a top-level `choice: 'llamada'`. Make should branch on `choice` so it does not create a second lead/deal. A never sends `choice`.
+- Neither variant offers a call request: the only exit after the form is booking a slot. The `/api/agenda/lead` route still accepts a top-level `choice: 'llamada'` for variant B, but no page sends it, so Make needs no branch for it.
 - The calendar event of a B booking adds `Negocio:` and `Etapa:` lines; A's description is unchanged.
 
 ## Events you may want in B (not implemented)
@@ -41,10 +41,9 @@ All in `app/mapa-de-fugas/b/variant-b.js`; B keeps everything in one closure, so
 | Slot selected | `choiceButton(...)` callback in `renderTimes()` |
 | Booking confirmed | `confirm-slot` click handler, inside `if (res.ok)` (`receipt.booking` has day, time, format) |
 | Booking failed / slot taken | same handler, after `const code = errorCode(res)` |
-| Callback requested | `callback` click handler, inside `if (res.ok)` |
 
 For CAPI/Ads deduplication, A pushes `eventIds(lead_id).lead` / `.booking` from `lib/tracking.js`; B sends the same server events, so using the same ids in B's pushes keeps dedup working.
 
 ## Change in `lib/agenda`
 
-`validateLead` (`lib/agenda/validation.js`) accepts `variant: 'A' | 'B'`. Only `'B'` makes `empresa` optional (still validated if sent) and forwards `negocio` / `etapa`. A lead with no variant, `'A'` or anything else is validated exactly as before. `cleanChoice` only lets `choice: 'llamada'` through for variant B leads. Tests: `tests/agenda/variant.test.mjs`.
+`validateLead` (`lib/agenda/validation.js`) accepts `variant: 'A' | 'B'`. Only `'B'` makes `empresa` optional (still validated if sent) and forwards `negocio` / `etapa`. A lead with no variant, `'A'` or anything else is validated exactly as before. `cleanChoice` only lets `choice: 'llamada'` through for variant B leads (unused since B's call-request option was removed). Tests: `tests/agenda/variant.test.mjs`.
