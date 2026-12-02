@@ -2,7 +2,7 @@ import VariantB from './VariantB'
 
 // Variant B of the A/B test (see docs/ab-test-mapa-de-fugas.md). Not indexed: the canonical page is
 // /mapa-de-fugas, where the middleware serves this variant to half of the visitors when the test is on.
-const CANONICAL = 'https://manya.pe/mapa-de-fugas'
+const CANONICAL = 'https://go.manya.pe/mapa-de-fugas'
 const TITLE = '¿Dónde se pierden tus ventas? | Manya'
 
 export const metadata = {
@@ -17,7 +17,7 @@ export const metadata = {
     type: 'website',
     locale: 'es_PE',
     url: CANONICAL,
-    images: [{ url: 'https://manya.pe/mapa-de-fugas-b/portada.png', width: 1200, height: 630, alt: 'Manya y el recorrido de las ventas' }],
+    images: [{ url: 'https://go.manya.pe/mapa-de-fugas-b/portada.png', width: 1200, height: 630, alt: 'Manya y el recorrido de las ventas' }],
   },
   twitter: { card: 'summary_large_image' },
 }
