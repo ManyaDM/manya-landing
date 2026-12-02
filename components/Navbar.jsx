@@ -136,13 +136,13 @@ export default function Navbar() {
         </li>
       </ul>*/}
 
-      {(!isMapa || isVariantA) && (
+      {!isMapa && (
       <Link
-        href={isVariantA ? '#agendar' : '/marketing-de-performance#contacto'}
+        href="/marketing-de-performance#contacto"
         className="site-head-cta"
         data-cta="header"
       >
-        {isVariantA ? 'Agendar prediagnóstico' : 'Agendar evaluación'}
+        Agendar evaluación
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path
             d="M4 12h15M13 6l6 6-6 6"

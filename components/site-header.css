@@ -108,17 +108,20 @@
 .site-head.is-static{
   position:static;top:auto;left:auto;right:auto;
   width:100%;max-width:none;height:var(--mdf-header-h);
-  margin:0;padding:0 var(--sh-gutter);border-radius:0;
+  margin:0;padding:0;border-radius:0;
   background:transparent;isolation:auto;
 }
 .site-head.is-static::before{display:none}
-/* The hero is pulled up under the header; keep the header row above that background without
-   turning the header into a fixed/sticky element. */
-.site-head.is-static .site-head-row{position:relative;z-index:1;height:100%;min-height:0}
+/* Same content box as the page's .v4-wrap: max 1380px centered with the page gutter,
+   so the logo's left edge matches the H1's left edge at every desktop width. */
+.site-head.is-static .site-head-row{
+  position:relative;z-index:1;width:min(1380px,calc(100% - 2 * var(--sh-gutter)));
+  margin-inline:auto;height:100%;min-height:0;
+}
 .site-head.is-static .site-head-logo svg{scale:1.15}
 .site-head.is-static .site-head-cta{scale:1}
 .site-head.is-static.is-scrolled{
-  width:100%;height:var(--mdf-header-h);margin:0;padding:0 var(--sh-gutter);
+  width:100%;height:var(--mdf-header-h);margin:0;padding:0;
   border-radius:0;color:#fff;background:transparent;
 }
 .site-head.is-static.is-scrolled::before{opacity:0;transform:none}

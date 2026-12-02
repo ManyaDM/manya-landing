@@ -257,10 +257,14 @@ body:has(.mdf-v4) main { margin-top: calc(-1 * var(--mdf-header-h, 80px)); }
 .mdf-v4 .mode[aria-pressed="true"] b { color: var(--blue-ink); }
 .mdf-v4 .mode span.d { display: block; font-size: .7rem; color: var(--ink-mute); line-height: 1.2; }
 .mdf-v4 .mode em { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); font-style: normal; font-size: .56rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--rose-text); background: var(--rose-tint); border: 1px solid rgba(255, 0, 110, .35); border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
-.mdf-v4 .nudge { border-left: 3px solid var(--blue); background: #eaf4ff; border-radius: 0 12px 12px 0; padding: 13px 14px; margin-bottom: 16px; color: var(--navy); }
+.mdf-v4 .mode-extra { display: grid; margin-bottom: 16px; }
+.mdf-v4 .mode-extra > .nudge,
+.mdf-v4 .mode-extra > .place { grid-area: 1 / 1; align-self: stretch; margin-bottom: 0; }
+.mdf-v4 .mode-extra > .is-hidden { visibility: hidden; pointer-events: none; }
+.mdf-v4 .nudge { border-left: 3px solid var(--blue); background: #eaf4ff; border-radius: 0 12px 12px 0; padding: 13px 14px; color: var(--navy); }
 .mdf-v4 .nudge b { display: block; font-size: .9rem; margin-bottom: 5px; }
 .mdf-v4 .nudge p { font-size: .82rem; color: var(--ink-soft); line-height: 1.45; }
-.mdf-v4 .place { display: flex; gap: 11px; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 13px; margin-bottom: 16px; font-size: .82rem; line-height: 1.4; color: var(--navy); }
+.mdf-v4 .place { display: flex; gap: 11px; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 13px; font-size: .82rem; line-height: 1.4; color: var(--navy); }
 .mdf-v4 .place a { color: var(--blue-ink); font-weight: 600; text-decoration: none; font-size: .78rem; }
 .mdf-v4 .slbl { display: block; font-size: .68rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-mute); margin-bottom: 9px; }
 .mdf-v4 .pills { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 16px; scrollbar-width: none; }
@@ -311,14 +315,17 @@ body:has(.mdf-v4) main { margin-top: calc(-1 * var(--mdf-header-h, 80px)); }
   .mdf-v4 .rail { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; overflow: visible; padding: 4px 0 0; }
   .mdf-v4 .cs { flex: none; }
   .mdf-v4 .dots { display: none; }
-  .mdf-v4 .ov { align-items: center; padding: 24px; }
-  .mdf-v4 .sheet { max-width: 560px; border-radius: var(--r); max-height: 86vh; padding: 14px 26px 26px; }
+  .mdf-v4 .ov { align-items: flex-start; padding: 24px; overflow-y: auto; }
+  .mdf-v4 .sheet { max-width: 560px; border-radius: var(--r); max-height: none; overflow: visible; margin-block: auto; padding: 14px 26px 26px; }
   .mdf-v4 .grab { display: none; }
   .mdf-v4 .sheet h3 { font-size: 1.35rem; }
 }
 /* Sticky only while the hero is two columns (the grid collapses below 1000px). */
 @media (min-width: 1000px) {
   .mdf-v4 .hero-copy { position: sticky; top: 24px; align-self: start; margin-top: 0; }
+  /* Origin/main's desktop breathing room (hero top + hero-copy offset + h1 margin) was 102px of
+     fixed-header clearance; the header is now 80px in flow, so use the old gap above it. */
+  .mdf-v4 .hero { padding-top: calc(var(--mdf-header-h, 80px) + clamp(104px, 10vw, 140px) + clamp(20px, 3.5vw, 56px) - 84px); }
 }
 /* Narrow cards: gentler taper and tighter side padding so the last stage keeps room for its label. */
 @media (max-width: 560px) {
@@ -332,6 +339,21 @@ body:has(.mdf-v4) main { margin-top: calc(-1 * var(--mdf-header-h, 80px)); }
   .mdf-v4 .hero { padding-top: calc(var(--mdf-header-h, 80px) + 16px); }
   .mdf-v4 .hero h1 .ln, .mdf-v4 .hero h1 .line2 { white-space: normal; }
 }
+/* >=768: the origin/main gap between header and H1 returns; <768 keeps the current 16px. */
+@media (min-width: 768px) and (max-width: 999px) {
+  .mdf-v4 .hero { padding-top: calc(var(--mdf-header-h, 80px) + 38px); }
+}
+/* Mobile step 1: compact spacing so the whole form needs as little scroll as possible. */
+@media (max-width: 767px) {
+  .mdf-v4 .fld { margin-bottom: 16px; }
+  .mdf-v4 .fld label { margin-bottom: 6px; }
+  .mdf-v4 .f-hint { margin-bottom: 20px; }
+  .mdf-v4 input, .mdf-v4 select { min-height: 46px; height: 46px; }
+  .mdf-v4 .two { gap: 16px; margin-bottom: 16px; }
+  .mdf-v4 .cc-btn { min-height: 46px; }
+  .mdf-v4 .cc-pop input { height: 44px; min-height: 44px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .mdf-v4 * { animation: none !important; transition: none !important; }
 }

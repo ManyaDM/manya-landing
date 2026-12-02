@@ -274,7 +274,7 @@ export default function FunnelMapa({
                             {leaks.length >= 2 ? (
                               // With 2+ leaks the visitor can book right here; continuing stays one tap away.
                               <div className="l3-btns l3-btns-stack">
-                                <button type="button" className="l3-btn l3-btn-pri" onClick={() => onBook?.('fuga')}>Revisar mis {leaks.length} fugas gratis</button>
+                                <button type="button" className="l3-btn l3-btn-pri" onClick={() => onBook?.('fuga')}>Revisar mis {leaks.length} fugas</button>
                                 <button type="button" className="l3-btn l3-btn-sec" onClick={() => next(i)}>{i < last ? 'Siguiente etapa' : 'Ver mi mapa'} →</button>
                               </div>
                             ) : (
@@ -333,7 +333,7 @@ export default function FunnelMapa({
           )}
           <p className="l3-sum-txt">En la reunión revisamos {leaks.length === 1 ? 'esa etapa' : leaks.length ? 'esas etapas' : 'tu recorrido'} contigo y te decimos qué conviene comprobar primero.</p>
           <button type="button" className="v4-btn v4-btn-pri v4-btn-full" onClick={() => onBook?.('fuga')}>
-            {leaks.length ? `Revisar ${leaks.length === 1 ? 'mi fuga' : `mis ${leaks.length} fugas`} gratis` : 'Agendar prediagnóstico'}
+            {leaks.length ? `Revisar ${leaks.length === 1 ? 'mi fuga' : `mis ${leaks.length} fugas`}` : 'Agendar prediagnóstico'}
           </button>
           <p className="l3-sum-meta">Presencial en Barranco o por Google Meet</p>
           <button type="button" className="l3-link l3-again" onClick={() => { setDone(false); show(0, { move: true }) }}>Volver a revisar las etapas</button>

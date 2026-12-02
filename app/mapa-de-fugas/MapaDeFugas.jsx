@@ -476,7 +476,7 @@ export default function MapaDeFugas() {
 
       <div className="bar">
         <button className="v4-btn v4-btn-pri v4-btn-full" data-cta="sticky" data-open-book onClick={() => openBook('sticky')}>
-          {leaks.length ? `Revisar ${leaks.length === 1 ? 'mi fuga' : 'mis ' + leaks.length + ' fugas'} · gratis` : 'Agendar prediagnóstico'}
+          {leaks.length ? `Revisar ${leaks.length === 1 ? 'mi fuga' : 'mis ' + leaks.length + ' fugas'}` : 'Agendar prediagnóstico'}
         </button>
       </div>
 
@@ -572,18 +572,16 @@ export default function MapaDeFugas() {
                     <span className="rd" /><b>Virtual</b><span className="d">Por Meet</span>
                   </button>
                 </div>
-                {modality === 'virtual' && (
-                  <div className="nudge">
+                <div className="mode-extra">
+                  <div className={`nudge${modality === 'virtual' ? '' : ' is-hidden'}`} aria-hidden={modality !== 'virtual'}>
                     <b>¿Nos conocemos en Barranco?</b>
                     <p>En persona podemos dibujar juntos el recorrido de una venta que se enfrió. Así conoces al equipo y ves cómo trabaja con un caso tuyo.</p>
                   </div>
-                )}
-                {modality === 'presencial' && (
-                  <div className="place">
+                  <div className={`place${modality === 'presencial' ? '' : ' is-hidden'}`} aria-hidden={modality !== 'presencial'}>
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" style={{ flex: 'none' }}><path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z" stroke="#2396FE" strokeWidth="2" strokeLinejoin="round" /><circle cx="12" cy="10" r="2.6" stroke="#2396FE" strokeWidth="2" /></svg>
                     <div><b>Av. Almirante Miguel Grau 629, Of. 406</b><br />Barranco, Lima<br /><a href={MAPS_URL} target="_blank" rel="noopener">Ver en Google Maps →</a></div>
                   </div>
-                )}
+                </div>
                 <div id="sched">
                   {slotsState === 'loading' && <p className="sh-sub">Cargando horarios…</p>}
                   {slotsState === 'error' && <p className="sh-sub">No pudimos cargar los horarios. <button className="linkbtn blue" onClick={loadSlots}>Reintentar</button></p>}
