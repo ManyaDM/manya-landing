@@ -1,6 +1,7 @@
 # A/B test: /mapa-de-fugas
 
-Short note for tracking. No analytics events were added or changed for this test.
+Short note for tracking. Both variants push the same `mdf_*` dataLayer events, each tagged with
+`ab_variant`, plus one event added for this test: `mdf_ab_conversion` (see "dataLayer events" below).
 
 ## Routes
 
@@ -17,7 +18,7 @@ Short note for tracking. No analytics events were added or changed for this test
 - B is a rewrite (no redirect): the address bar stays `/mapa-de-fugas`.
 - QA: `?variant=a` or `?variant=b` forces that variant and overwrites the cookie.
 - While on, `/mapa-de-fugas` answers `Cache-Control: private, no-store` (one URL, two pages: Cloudflare must not cache it).
-- In GTM, `page_path` is `/mapa-de-fugas` for both variants. Read the variant from the `ab_mapa` cookie (1st-party cookie variable) or from the lead's `variant`.
+- In GTM, `page_path` is `/mapa-de-fugas` for both variants. Read the variant from the `ab_variant` key of any `mdf_*` event, from the `ab_mapa` cookie (1st-party cookie variable, e.g. for page views) or from the lead's `variant`.
 
 ## What reaches Make
 
@@ -29,20 +30,32 @@ Both variants post to the same endpoints (`/api/agenda/lead`, `/api/agenda/book`
 - Neither variant offers a call request: the only exit after the form is booking a slot. The `/api/agenda/lead` route still accepts a top-level `choice: 'llamada'` for variant B, but no page sends it, so Make needs no branch for it.
 - The calendar event of a B booking adds `Negocio:` and `Etapa:` lines; A's description is unchanged.
 
-## Events you may want in B (not implemented)
+## dataLayer events
 
-All in `app/mapa-de-fugas/b/variant-b.js`; B keeps everything in one closure, so a `dataLayer.push` goes right at these points:
+Both variants push through `createTracker(variant)` (`lib/mdf-analytics.js`): `{ event: 'mdf_<name>', ...data, ab_variant: 'A' | 'B' }`.
+Names and fields are the same in A and B, so existing GTM triggers and tags now also fire for B.
 
-| Event | Where |
-| --- | --- |
-| Form open | `route()`, branch `if (isForm)` just before `dialog.showModal()` (`intent` = stage or `null`) |
-| Lead submitted OK | `form` submit handler, after `if (!res.ok) {...}` (the lead is in `lead`, id in `lead.lead_id`) |
-| Lead failed | same handler, inside `if (!res.ok)` |
-| Slot selected | `choiceButton(...)` callback in `renderTimes()` |
-| Booking confirmed | `confirm-slot` click handler, inside `if (res.ok)` (`receipt.booking` has day, time, format) |
-| Booking failed / slot taken | same handler, after `const code = errorCode(res)` |
+| Event | Data | A | B |
+| --- | --- | --- | --- |
+| `mdf_cta_click` | `location`: `hero`, `header`, `sticky` (A only), `fuga` | yes | yes |
+| `mdf_form_step` | `step`: 1 form open, 2 lead sent, 3 booked, 0 not qualified (A only) | yes | yes |
+| `mdf_stage_tab_view` | `stage` (stage key; B's keys are `medios`, `mensaje`, …) | yes | yes |
+| `mdf_form_qualified` | `level`, `event_id`, `user_data` (hashed) | yes | yes, `level` always `precalificado` |
+| `mdf_slots_loaded` | `days`, `slots` | yes | yes |
+| `mdf_slot_selected` | `date`, `time` | yes | yes |
+| `mdf_booking_success` | `date`, `time`, `level`, `event_id`, `user_data` | yes | yes |
+| `mdf_booking_error` | `reason` | yes | yes |
+| `mdf_ab_conversion` | `conversion`: `lead` / `booking`, `level`, `event_id` | yes | yes |
 
-For CAPI/Ads deduplication, A pushes `eventIds(lead_id).lead` / `.booking` from `lib/tracking.js`; B sends the same server events, so using the same ids in B's pushes keeps dedup working.
+`mdf_ab_conversion` is the only event added for the test: one per lead and one per booking, pushed together with
+`mdf_form_qualified` / `mdf_booking_success`. In GTM: Custom Event trigger `mdf_ab_conversion` + Data Layer
+Variables `ab_variant` and `conversion` → e.g. a GA4 event `ab_conversion` with both as parameters. Do not attach
+ad conversion tags to it: those already fire on `mdf_form_qualified` / `mdf_booking_success`.
+
+Both variants push the lead events only after `/api/agenda/lead` answers `{ ok: true }`; on a rejection
+(`invalid_lead` with `fields`, `rate_limited`, network error or 15 s timeout in A) they show the error and push nothing.
+`event_id` is `eventIds(lead_id).lead` / `.booking` (`lib/tracking.js`) in both, the same ids Make sends server side,
+so CAPI/Ads deduplication keeps working.
 
 ## Change in `lib/agenda`
 

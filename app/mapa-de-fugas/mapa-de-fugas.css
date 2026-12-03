@@ -246,6 +246,7 @@ body:has(.mdf-v4) main { margin-top: calc(-1 * var(--mdf-header-h, 80px)); }
 .mdf-v4 .cons a { color: var(--blue-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 .mdf-v4 .err { font-size: .8rem; color: var(--rose-text); font-weight: 700; margin-top: 6px; display: none; }
 .mdf-v4 .err.on { display: block; }
+.mdf-v4 #leadForm .err.on { margin: 0 0 12px; }
 .mdf-v4 .msg { font-size: .76rem; color: var(--rose-text); font-weight: 700; margin-top: 5px; width: 100%; }
 .mdf-v4 .fld.bad input, .mdf-v4 .fld.bad select { border-color: var(--rose); }
 .mdf-v4 .cons.bad { color: var(--rose-text); }
