@@ -1,0 +1,273 @@
+- generic [active] [ref=f7e1]:
+  - banner [ref=f7e2]:
+    - link "Manya, ir al inicio" [ref=f7e4] [cursor=pointer]:
+      - /url: "#"
+      - img "Manya" [ref=f7e5]
+  - main [ref=f7e12]:
+    - generic [ref=f7e14]:
+      - generic [ref=f7e16]:
+        - generic [ref=f7e17]:
+          - heading "Inviertes en marketing. Esperabas más ventas." [level=1] [ref=f7e18]:
+            - generic [ref=f7e19]: Inviertes en marketing.
+            - generic [ref=f7e20]:
+              - text: Esperabas más
+              - mark [ref=f7e21]: ventas.
+          - paragraph [ref=f7e22]: En la reunión revisamos cómo te encuentran tus clientes, dónde se frenan y qué conviene comprobar primero.
+          - button "Agendar prediagnóstico" [ref=f7e24] [cursor=pointer]
+        - region "¿Dónde se te frena la venta?" [ref=f7e25]:
+          - generic [ref=f7e26]:
+            - heading "¿Dónde se te frena la venta?" [level=2] [ref=f7e27]
+            - paragraph [ref=f7e28]: Marca dónde se te escapa la venta y arma tu mapa de fugas.
+          - generic [ref=f7e29]:
+            - paragraph [ref=f7e30]:
+              - generic [aria-hidden] [ref=f7e31]: "1"
+              - text: ¿Cómo te compran?
+            - group "¿Cómo te compran?" [ref=f7e32]:
+              - button "En reunión" [ref=f7e33] [cursor=pointer]
+              - button "Por chat" [pressed] [ref=f7e38] [cursor=pointer]
+              - button "Tienda online" [ref=f7e42] [cursor=pointer]
+          - generic [ref=f7e48]:
+            - generic [ref=f7e49]:
+              - paragraph [ref=f7e50]:
+                - generic [aria-hidden] [ref=f7e51]: "2"
+                - text: Revisa cada etapa
+              - paragraph [ref=f7e52]: 0 de 6 revisadas
+            - list [aria-hidden] [ref=f7e53]:
+              - listitem [ref=f7e54]
+              - listitem [ref=f7e55]
+              - listitem [ref=f7e56]
+              - listitem [ref=f7e57]
+              - listitem [ref=f7e58]
+              - listitem [ref=f7e59]
+            - group "Revisa cada etapa" [ref=f7e60]:
+              - generic [ref=f7e61]:
+                - heading [level=3] [ref=f7e62]:
+                  - 'button "Etapa 1 de 6: ¿Ven tu anuncio?" [ref=f7e63] [cursor=pointer]':
+                    - generic [ref=f7e64]:
+                      - generic [aria-hidden] [ref=f7e65]: "1"
+                      - generic [ref=f7e66]:
+                        - generic [ref=f7e67]: "Etapa 1 de 6:"
+                        - text: ¿Ven tu anuncio?
+                - generic [ref=f7e70]:
+                  - tablist "Qué ocurre en esta etapa" [ref=f7e71]:
+                    - tab "Pierdes la venta" [selected] [ref=f7e72] [cursor=pointer]:
+                      - generic [aria-hidden] [ref=f7e73]: ✕
+                      - text: Pierdes la venta
+                    - tab "Ganas la venta" [ref=f7e74] [cursor=pointer]:
+                      - generic [aria-hidden] [ref=f7e75]: ✓
+                      - text: Ganas la venta
+                  - tabpanel "Pierdes la venta" [ref=f7e76]:
+                    - listitem [ref=f7e77]:
+                      - generic [ref=f7e82]: Alguien necesita tu producto
+                    - listitem [ref=f7e84]:
+                      - generic [aria-hidden] [ref=f7e85]: "!"
+                      - generic [ref=f7e88]: Pero tu campaña le llega a otro público
+                    - listitem [ref=f7e90]:
+                      - generic [ref=f7e97]: Para tu público objetivo, tu marca no existe
+                  - generic [ref=f7e99]:
+                    - paragraph [ref=f7e100]: ¿Pierdes la venta en esta etapa?
+                    - generic [ref=f7e101]:
+                      - button "Sí, pierdo la venta" [ref=f7e102] [cursor=pointer]
+                      - button "No, siguiente etapa" [ref=f7e103] [cursor=pointer]
+              - generic [ref=f7e104]:
+                - heading [level=3] [ref=f7e105]:
+                  - 'button "Etapa 2 de 6: ¿Les interesa tu contenido?" [ref=f7e106] [cursor=pointer]':
+                    - generic [ref=f7e107]:
+                      - generic [aria-hidden] [ref=f7e108]: "2"
+                      - generic [ref=f7e109]:
+                        - generic [ref=f7e110]: "Etapa 2 de 6:"
+                        - text: ¿Les interesa tu contenido?
+                - generic [ref=f7e113]:
+                  - tablist "Qué ocurre en esta etapa" [ref=f7e114]:
+                    - tab "Pierdes la venta" [selected] [ref=f7e115] [cursor=pointer]:
+                      - generic [aria-hidden] [ref=f7e116]: ✕
+                      - text: Pierdes la venta
+                    - tab "Ganas la venta" [ref=f7e117] [cursor=pointer]:
+                      - generic [aria-hidden] [ref=f7e118]: ✓
+                      - text: Ganas la venta
+                  - tabpanel "Pierdes la venta" [ref=f7e119]:
+                    - listitem [ref=f7e120]:
+                      - generic [ref=f7e124]: Tu cliente ve tu anuncio
+                    - listitem [ref=f7e126]:
+                      - generic [aria-hidden] [ref=f7e127]: "!"
+                      - generic [ref=f7e131]: Pero dice lo mismo que todos
+                    - listitem [ref=f7e133]:
+                      - generic [ref=f7e137]: Sigue de largo y no te recuerda
+                  - generic [ref=f7e139]:
+                    - paragraph [ref=f7e140]: ¿Pierdes la venta en esta etapa?
+                    - generic [ref=f7e141]:
+                      - button "Sí, pierdo la venta" [ref=f7e142] [cursor=pointer]
+                      - button "No, siguiente etapa" [ref=f7e143] [cursor=pointer]
+              - generic [ref=f7e144]:
+                - heading [level=3] [ref=f7e145]:
+                  - 'button "Etapa 3 de 6: ¿Es fácil escribirte?" [ref=f7e146] [cursor=pointer]':
+                    - generic [ref=f7e147]:
+                      - generic [aria-hidden] [ref=f7e148]: "3"
+                      - generic [ref=f7e149]:
+                        - generic [ref=f7e150]: "Etapa 3 de 6:"
+                        - text: ¿Es fácil escribirte?
+                - generic [ref=f7e153]:
+                  - tablist "Qué ocurre en esta etapa" [ref=f7e154]:
+                    - tab "Pierdes la venta" [selected] [ref=f7e155] [cursor=pointer]:
+                      - generic [aria-hidden] [ref=f7e156]: ✕
+                      - text: Pierdes la venta
+                    - tab "Ganas la venta" [ref=f7e157] [cursor=pointer]:
+                      - generic [aria-hidden] [ref=f7e158]: ✓
+                      - text: Ganas la venta
+                  - tabpanel "Pierdes la venta" [ref=f7e159]:
+                    - listitem [ref=f7e160]:
+                      - generic [ref=f7e165]: Ve algo que le interesa
+                    - listitem [ref=f7e167]:
+                      - generic [aria-hidden] [ref=f7e168]: "!"
+                      - generic [ref=f7e172]: Pero no encuentra dónde preguntar
+                    - listitem [ref=f7e174]:
+                      - generic [ref=f7e181]: Sigue buscando en otro lado
+                  - generic [ref=f7e183]:
+                    - paragraph [ref=f7e184]: ¿Pierdes la venta en esta etapa?
+                    - generic [ref=f7e185]:
+                      - button "Sí, pierdo la venta" [ref=f7e186] [cursor=pointer]
+                      - button "No, siguiente etapa" [ref=f7e187] [cursor=pointer]
+              - generic [ref=f7e188]:
+                - heading [level=3] [ref=f7e189]:
+                  - 'button "Etapa 4 de 6: ¿Respondes a tiempo?" [ref=f7e190] [cursor=pointer]':
+                    - generic [ref=f7e191]:
+                      - generic [aria-hidden] [ref=f7e192]: "4"
+                      - generic [ref=f7e193]:
+                        - generic [ref=f7e194]: "Etapa 4 de 6:"
+                        - text: ¿Respondes a tiempo?
+                - generic [ref=f7e197]:
+                  - tablist "Qué ocurre en esta etapa" [ref=f7e198]:
+                    - tab "Pierdes la venta" [selected] [ref=f7e199] [cursor=pointer]:
+                      - generic [aria-hidden] [ref=f7e200]: ✕
+                      - text: Pierdes la venta
+                    - tab "Ganas la venta" [ref=f7e201] [cursor=pointer]:
+                      - generic [aria-hidden] [ref=f7e202]: ✓
+                      - text: Ganas la venta
+                  - tabpanel "Pierdes la venta" [ref=f7e203]:
+                    - listitem [ref=f7e204]:
+                      - generic [ref=f7e209]: Te pregunta si llegas a su zona
+                    - listitem [ref=f7e211]:
+                      - generic [aria-hidden] [ref=f7e212]: "!"
+                      - generic [ref=f7e218]: Pero recibe un saludo y su duda sigue sin respuesta
+                    - listitem [ref=f7e220]:
+                      - generic [ref=f7e227]: Le escribe a otra tienda
+                  - generic [ref=f7e229]:
+                    - paragraph [ref=f7e230]: ¿Pierdes la venta en esta etapa?
+                    - generic [ref=f7e231]:
+                      - button "Sí, pierdo la venta" [ref=f7e232] [cursor=pointer]
+                      - button "No, siguiente etapa" [ref=f7e233] [cursor=pointer]
+              - generic [ref=f7e234]:
+                - heading [level=3] [ref=f7e235]:
+                  - 'button "Etapa 5 de 6: ¿Cierras el pedido?" [ref=f7e236] [cursor=pointer]':
+                    - generic [ref=f7e237]:
+                      - generic [aria-hidden] [ref=f7e238]: "5"
+                      - generic [ref=f7e239]:
+                        - generic [ref=f7e240]: "Etapa 5 de 6:"
+                        - text: ¿Cierras el pedido?
+                - generic [ref=f7e243]:
+                  - tablist "Qué ocurre en esta etapa" [ref=f7e244]:
+                    - tab "Pierdes la venta" [selected] [ref=f7e245] [cursor=pointer]:
+                      - generic [aria-hidden] [ref=f7e246]: ✕
+                      - text: Pierdes la venta
+                    - tab "Ganas la venta" [ref=f7e247] [cursor=pointer]:
+                      - generic [aria-hidden] [ref=f7e248]: ✓
+                      - text: Ganas la venta
+                  - tabpanel "Pierdes la venta" [ref=f7e249]:
+                    - listitem [ref=f7e250]:
+                      - generic [ref=f7e255]: "Te dice: «Lo quiero»"
+                    - listitem [ref=f7e257]:
+                      - generic [aria-hidden] [ref=f7e258]: "!"
+                      - generic [ref=f7e262]: Pero tiene que volver a preguntar cuánto paga
+                    - listitem [ref=f7e264]:
+                      - generic [ref=f7e271]: El pedido queda en el aire
+                  - generic [ref=f7e273]:
+                    - paragraph [ref=f7e274]: ¿Pierdes la venta en esta etapa?
+                    - generic [ref=f7e275]:
+                      - button "Sí, pierdo la venta" [ref=f7e276] [cursor=pointer]
+                      - button "No, siguiente etapa" [ref=f7e277] [cursor=pointer]
+              - generic [ref=f7e278]:
+                - heading [level=3] [ref=f7e279]:
+                  - 'button "Etapa 6 de 6: ¿Retomas los chats?" [ref=f7e280] [cursor=pointer]':
+                    - generic [ref=f7e281]:
+                      - generic [aria-hidden] [ref=f7e282]: "6"
+                      - generic [ref=f7e283]:
+                        - generic [ref=f7e284]: "Etapa 6 de 6:"
+                        - text: ¿Retomas los chats?
+                - generic [ref=f7e287]:
+                  - tablist "Qué ocurre en esta etapa" [ref=f7e288]:
+                    - tab "Pierdes la venta" [selected] [ref=f7e289] [cursor=pointer]:
+                      - generic [aria-hidden] [ref=f7e290]: ✕
+                      - text: Pierdes la venta
+                    - tab "Ganas la venta" [ref=f7e291] [cursor=pointer]:
+                      - generic [aria-hidden] [ref=f7e292]: ✓
+                      - text: Ganas la venta
+                  - tabpanel "Pierdes la venta" [ref=f7e293]:
+                    - listitem [ref=f7e294]:
+                      - generic [ref=f7e301]: La conversación quedó en una duda
+                    - listitem [ref=f7e303]:
+                      - generic [aria-hidden] [ref=f7e304]: "!"
+                      - generic [ref=f7e308]: Pero le llega una oferta que no viene al caso
+                    - listitem [ref=f7e310]:
+                      - generic [ref=f7e315]: Deja tu mensaje en visto
+                  - generic [ref=f7e317]:
+                    - paragraph [ref=f7e318]: ¿Pierdes la venta en esta etapa?
+                    - generic [ref=f7e319]:
+                      - button "Sí, pierdo la venta" [ref=f7e320] [cursor=pointer]
+                      - button "No, ver mi mapa" [ref=f7e321] [cursor=pointer]
+      - generic [ref=f7e323]:
+        - generic [ref=f7e324]:
+          - generic [ref=f7e325]: Casos
+          - heading "Esto pasa cuando se arreglan las fugas" [level=2] [ref=f7e326]
+        - generic [ref=f7e327]:
+          - article [ref=f7e328]:
+            - generic [ref=f7e329]:
+              - img "Storange" [ref=f7e331]
+              - paragraph [ref=f7e332]:
+                - text: Fuga en
+                - generic [ref=f7e333]: ¿Ven tu anuncio?
+            - generic [ref=f7e334]: 5.4×
+            - paragraph [ref=f7e335]: más oportunidades de venta
+            - paragraph [ref=f7e336]: "Storange tocó techo con Google Ads. Movimos la demanda a Meta + WhatsApp: +62% de clientes nuevos desde el segundo mes."
+            - generic [ref=f7e337]: 8 meses · 2025–2026
+          - article [ref=f7e338]:
+            - generic [ref=f7e339]:
+              - img "ROVCAL" [ref=f7e341]
+              - paragraph [ref=f7e342]:
+                - text: Fuga en
+                - generic [ref=f7e343]: ¿Es fácil escribirte?
+            - generic [ref=f7e344]: −61.8%
+            - paragraph [ref=f7e345]: de costo por lead
+            - paragraph [ref=f7e346]: "ROVCAL venía de una agencia sin métricas. Ordenamos landings, formularios y trazabilidad: 13 propiedades vendidas."
+            - generic [ref=f7e347]: 15 meses · 2025–2026
+          - article [ref=f7e348]:
+            - generic [ref=f7e349]:
+              - img "Colegio Bertolt Brecht" [ref=f7e351]
+              - paragraph [ref=f7e352]:
+                - text: Fuga en
+                - generic [ref=f7e353]: ¿Llegan a la reunión?
+            - generic [ref=f7e354]: −51.5%
+            - paragraph [ref=f7e355]: de costo por asistente
+            - paragraph [ref=f7e356]: Colegio Bertolt Brecht no sabía qué pasaba con cada lead en sus 3 sedes. Con CRM y confirmación automática, +80% de asistentes.
+            - generic [ref=f7e357]: 3 meses · 2025
+          - article [ref=f7e358]:
+            - generic [ref=f7e359]:
+              - img "SAM Taller" [ref=f7e361]
+              - paragraph [ref=f7e362]:
+                - text: Fuga en
+                - generic [ref=f7e363]: ¿Tu reunión convence?
+            - generic [ref=f7e364]: +139%
+            - paragraph [ref=f7e365]: en ventas generadas
+            - paragraph [ref=f7e366]: "SAM Taller venía de dos agencias. No era generar leads: era cerrarlos. El ROAS pasó de 4.98× a 9.48×."
+            - generic [ref=f7e367]: Q1 · 2026
+        - paragraph [ref=f7e368]:
+          - text: Resultados de corregir fugas. El prediagnóstico dice cuál te toca a ti.
+          - link "Ver más casos →" [ref=f7e369] [cursor=pointer]:
+            - /url: https://manya.pe/presentacion
+  - contentinfo [ref=f7e370]:
+    - link "Volver al inicio" [ref=f7e371] [cursor=pointer]:
+      - /url: "#"
+      - img "Manya" [ref=f7e372]
+    - paragraph [ref=f7e373]:
+      - text: © 2026 Manya Agency · Performance Marketing ·
+      - link "Términos y condiciones" [ref=f7e374] [cursor=pointer]:
+        - /url: https://manya.pe/terminos-y-condiciones/

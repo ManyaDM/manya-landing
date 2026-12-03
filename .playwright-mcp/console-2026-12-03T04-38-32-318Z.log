@@ -1,0 +1,22 @@
+[    1178ms] [INFO] %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold @ webpack-internal:///(app-pages-browser)/./node_modules/next/dist/compiled/react-dom/cjs/react-dom.development.js:38560
+[   33956ms] [LOG] [Fast Refresh] rebuilding @ webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/react-dev-overlay/app/hot-reloader-client.js:187
+[   36997ms] [LOG] [Fast Refresh] done in 3043ms @ webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/react-dev-overlay/app/hot-reloader-client.js:44
+[  496867ms] [ERROR] Failed to load resource: net::ERR_FAILED @ https://manya.pe/wp-content/uploads/2025/03/manyalogoblue.svg:1
+[  497547ms] [INFO] %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold @ :38560
+[  497901ms] [ERROR] Failed to load resource: net::ERR_FAILED @ https://manya.pe/wp-content/uploads/2025/03/manyafavicon.svg:1
+[  498064ms] [ERROR] Failed to load resource: net::ERR_FAILED @ https://www.googletagmanager.com/gtm.js?id=GTM-P6FZFMM2:1
+[  502135ms] [LOG] [Fast Refresh] rebuilding @ :187
+[  503860ms] [INFO] %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold @ :38560
+[  504206ms] [ERROR] Failed to load resource: net::ERR_FAILED @ https://www.googletagmanager.com/gtm.js?id=GTM-P6FZFMM2:1
+[  856597ms] [ERROR] Failed to load resource: net::ERR_FAILED @ https://manya.pe/wp-content/uploads/2025/03/manyalogoblue.svg:1
+[  857344ms] [INFO] %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold @ :38560
+[  857666ms] [ERROR] Failed to load resource: net::ERR_FAILED @ https://manya.pe/wp-content/uploads/2025/03/manyafavicon.svg:1
+[  857827ms] [ERROR] Failed to load resource: net::ERR_FAILED @ https://www.googletagmanager.com/gtm.js?id=GTM-P6FZFMM2:1
+[  910747ms] [ERROR] Failed to load resource: net::ERR_FAILED @ https://manya.pe/wp-content/uploads/2025/03/manyalogoblue.svg:1
+[  911403ms] [INFO] %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold @ :38560
+[  911652ms] [ERROR] Failed to load resource: net::ERR_FAILED @ https://manya.pe/wp-content/uploads/2025/03/manyafavicon.svg:1
+[  911789ms] [ERROR] Failed to load resource: net::ERR_FAILED @ https://www.googletagmanager.com/gtm.js?id=GTM-P6FZFMM2:1
+[  924223ms] [LOG] [Fast Refresh] rebuilding @ :187
+[  925156ms] [LOG] [Fast Refresh] done in 933ms @ :44
+[  926053ms] [INFO] %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold @ :38560
+[  926402ms] [ERROR] Failed to load resource: net::ERR_FAILED @ https://www.googletagmanager.com/gtm.js?id=GTM-P6FZFMM2:1

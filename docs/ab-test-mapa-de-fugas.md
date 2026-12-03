@@ -8,7 +8,7 @@ Short note for tracking. Both variants push the same `mdf_*` dataLayer events, e
 | URL | What it serves |
 | --- | --- |
 | `/mapa-de-fugas` | Variant A (`app/mapa-de-fugas/MapaDeFugas.jsx`). With the test on, half the visitors get B here (same URL). |
-| `/mapa-de-fugas/b` | Variant B (`app/mapa-de-fugas/b/`), always reachable directly. `noindex`, canonical and `og:url` point to `https://go.manya.pe/mapa-de-fugas`. |
+| `/mapa-de-fugas/b` | Variant B (`app/mapa-de-fugas/b/`), always reachable directly. Canonical and `og:url` point to `https://go.manya.pe/mapa-de-fugas`. **Not** `noindex`: the middleware serves B at `/mapa-de-fugas` to crawlers too, so a `noindex` would reach the real URL. A declares the same canonical. |
 | `/mapa-de-fugas/lab` | Untouched; never part of the split. |
 
 ## Switch and assignment (`middleware.js`)

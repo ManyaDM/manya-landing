@@ -1,0 +1,39 @@
+- main [ref=e2]:
+  - generic [ref=e3]:
+    - link "Ir al embudo" [ref=e4] [cursor=pointer]:
+      - /url: "#etapas"
+    - link "Manya, inicio" [ref=e7] [cursor=pointer]:
+      - /url: "#"
+    - generic [ref=e8]:
+      - generic [ref=e9]:
+        - heading [level=1] [ref=e10]:
+          - text: Inviertes en marketing.
+          - emphasis [ref=e11]: Esperabas más ventas.
+        - paragraph [ref=e12]: En la reunión revisamos cómo te encuentran tus clientes, dónde se frenan y qué conviene comprobar primero.
+        - button "Pedir reunión de diagnóstico" [ref=e14] [cursor=pointer]
+        - group [ref=e15]:
+          - generic "Cómo una clínica cuadruplicó sus contactos" [ref=e16] [cursor=pointer]
+      - region "Embudo de ventas interactivo" [ref=e17]:
+        - generic [ref=e18]:
+          - generic [ref=e19]: ¿Cómo suelen comprarte?
+          - group "¿Cómo suelen comprarte?" [ref=e20]:
+            - button "En reunión" [pressed] [ref=e21] [cursor=pointer]
+            - button "Por chat" [ref=e22] [cursor=pointer]
+            - button "Tienda online" [ref=e23] [cursor=pointer]
+        - heading "Toca una etapa para ver la fuga" [level=2] [ref=e25]
+        - generic [ref=e26]:
+          - group "Explorar seis etapas":
+            - button "¿Te ven?" [ref=e27] [cursor=pointer]:
+              - generic [aria-hidden] [ref=e29]: +
+            - button "¿Les interesa?" [ref=e30] [cursor=pointer]:
+              - generic [aria-hidden] [ref=e32]: +
+            - button "¿Te contactan?" [ref=e33] [cursor=pointer]:
+              - generic [aria-hidden] [ref=e35]: +
+            - button "¿Llegan a la cita?" [ref=e36] [cursor=pointer]:
+              - generic [aria-hidden] [ref=e38]: +
+            - button "¿La reunión avanza?" [ref=e39] [cursor=pointer]:
+              - generic [aria-hidden] [ref=e41]: +
+            - button "¿Vuelven a hablar?" [ref=e42] [cursor=pointer]:
+              - generic [aria-hidden] [ref=e44]: +
+          - generic [ref=e45]: Ventas
+        - status [ref=e46]: Etapa cerrada.
