@@ -4,6 +4,7 @@ import { DM_Mono } from 'next/font/google'
 import Image from 'next/image'
 import { captureClickIds, captureUtms } from '@/lib/utm'
 import { eventIds, hashedUserData } from '@/lib/tracking'
+import { createTracker } from '@/lib/mdf-analytics'
 import { COUNTRIES } from './countries'
 import FunnelMapa from './FunnelMapa'
 import { J, JOURNEY_LABELS } from './funnel-stages'
@@ -12,10 +13,35 @@ import './funnel-v3.css'
 
 const dmMono = DM_Mono({ subsets: ['latin'], weight: ['400', '500'], display: 'swap', variable: '--mdf-dmmono' })
 
-/* Analítica: mismos eventos que el main (prefijo mdf_). No se agregan eventos nuevos. */
-const trackEvent = (event, data = {}) => {
-  window.dataLayer = window.dataLayer || []
-  window.dataLayer.push(Object.assign({ event: 'mdf_' + event }, data))
+/* Analítica: mismos eventos que el main (prefijo mdf_), con ab_variant: 'A' (lib/mdf-analytics.js).
+   No se agregan eventos nuevos sin aprobación; el único aprobado es mdf_ab_conversion (A/B test). */
+const trackEvent = createTracker('A')
+
+// /api/agenda/lead answers { error: 'invalid_lead', fields: [...] } with the server's field names
+// (lib/agenda/validation.js). Each one → [input id of the form, message shown under it].
+const SERVER_FIELD_ERRORS = {
+  nombre: ['nombre', 'Revisa tu nombre: usa solo letras'],
+  empresa: ['empresa', 'Revisa el nombre de tu empresa'],
+  ruc: ['ruc', 'Revisa tu RUC: debe tener 11 dígitos y ser válido'],
+  telefono: ['telefono', 'Revisa tu número de teléfono y el código de país'],
+  correo: ['correo', 'Escribe un correo válido'],
+  pauta: ['inversion', 'Elige un rango de inversión'],
+}
+
+/** POST the lead → { ok, data }. ok only on 2xx with { ok: true }; a network error or 15 s without an answer is not ok. */
+async function postLead(body) {
+  try {
+    const res = await fetch('/api/agenda/lead', {
+      method: 'POST', keepalive: true, cache: 'no-store',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(body),
+      ...(typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? { signal: AbortSignal.timeout(15000) } : {}),
+    })
+    const data = await res.json().catch(() => ({}))
+    return { ok: res.ok && data?.ok === true, data: data || {} }
+  } catch {
+    return { ok: false, data: {} }
+  }
 }
 
 function newId() {
@@ -193,6 +219,7 @@ export default function MapaDeFugas() {
   const [form, setForm] = useState({ nombre: '', empresa: '', ruc: '', cc: '+51', ccCountry: 'PE', telefono: '', correo: '', inversion: '', consent: false, sitio: '' })
   const [errors, setErrors] = useState({})
   const [submitting, setSubmitting] = useState(false)
+  const [formError, setFormError] = useState('')
   const [lead, setLead] = useState(null)
   const [level, setLevel] = useState('')
   const [utms, setUtms] = useState({})
@@ -263,6 +290,7 @@ export default function MapaDeFugas() {
     setSheetOpen(true)
     setStep(1)
     setErrors({})
+    setFormError('')
     setBookError('')
     setSlotError(false)
     if (!slotsLoadedRef.current) loadSlots()
@@ -317,19 +345,34 @@ export default function MapaDeFugas() {
     }
     const u = captureUtms()
     const c = captureClickIds()
+    setFormError('')
+    // Waits for the server, like variant B: the lead is only counted (dataLayer) and the visitor only moves
+    // on once /api/agenda/lead accepted it. Its rules (lib/agenda/validation.js) are stricter than
+    // validateStep1, and /api/agenda/book would reject the same lead later anyway.
+    const res = await postLead({ lead: payload, utms: u, click_ids: c, page_url: location.href, honeypot: form.sitio })
+    setSubmitting(false)
+    if (!res.ok) {
+      const fields = res.data.error === 'invalid_lead' && Array.isArray(res.data.fields) ? res.data.fields : []
+      const known = fields.filter((f) => Object.prototype.hasOwnProperty.call(SERVER_FIELD_ERRORS, f))
+      if (known.length) {
+        setErrors(Object.fromEntries(known.map((f) => [SERVER_FIELD_ERRORS[f][0], SERVER_FIELD_ERRORS[f][1]])))
+        document.getElementById(SERVER_FIELD_ERRORS[known[0]][0])?.focus()
+        return
+      }
+      setFormError(res.data.error === 'rate_limited'
+        ? 'Hiciste varios intentos seguidos. Espera unos minutos o escríbenos por WhatsApp.'
+        : 'No pudimos enviar tus datos. Revisa tu conexión e inténtalo de nuevo.')
+      return
+    }
     const lvl = ['nada', 'bajo'].includes(pauta) ? 'no_apto' : 'precalificado'
     setLead(payload); setUtms(u); setClickIds(c); setLevel(lvl)
     const leadEventId = eventIds(leadId).lead
+    trackEvent('ab_conversion', { conversion: 'lead', level: lvl, event_id: leadEventId })
     hashedUserData(payload)
       .then((ud) => { setUserData(ud); trackEvent('form_qualified', { level: lvl, event_id: leadEventId, user_data: ud }) })
       .catch(() => trackEvent('form_qualified', { level: lvl, event_id: leadEventId }))
-    fetch('/api/agenda/lead', {
-      method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ lead: payload, utms: u, click_ids: c, page_url: location.href, honeypot: form.sitio }),
-    }).catch(() => { /* el registro no bloquea la agenda */ })
     if (lvl === 'no_apto') { trackEvent('form_step', { step: 0 }); setStep('x') }
     else { trackEvent('form_step', { step: 2 }); setStep(2); if (!slotsLoadedRef.current) loadSlots() }
-    setSubmitting(false)
   }
 
   async function confirmBook() {
@@ -350,6 +393,7 @@ export default function MapaDeFugas() {
         date: selectedDate, time: selectedSlot.time || '', level,
         event_id: eventIds(leadId).booking, ...(userData ? { user_data: userData } : {}),
       })
+      trackEvent('ab_conversion', { conversion: 'booking', level, event_id: eventIds(leadId).booking })
       trackEvent('form_step', { step: 3 })
       setConfirmation({ ...data, date: selectedDate, time: selectedSlot.time || '', modality })
       setStep(3)
@@ -541,8 +585,9 @@ export default function MapaDeFugas() {
                     <span>Acepto que Manya me contacte por esta solicitud. <a href="https://manya.pe/terminos-y-condiciones/" target="_blank" rel="noopener">Privacidad</a></span>
                     {errors.consent && <span className="msg">{errors.consent}</span>}
                   </label>
-                  <button id="submitBtn" className="v4-btn v4-btn-rose v4-btn-full v4-btn-step1" type="submit" disabled={submitting}>
-                    <span>Elige cómo y cuándo nos vemos</span>
+                  {formError && <p className="err on" role="alert">{formError}</p>}
+                  <button id="submitBtn" className="v4-btn v4-btn-rose v4-btn-full v4-btn-step1" type="submit" disabled={submitting} aria-busy={submitting}>
+                    <span>{submitting ? 'Enviando…' : 'Elige cómo y cuándo nos vemos'}</span>
                     <svg viewBox="0 0 24 24" aria-hidden="true">
                       <path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>

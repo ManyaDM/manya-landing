@@ -1,9 +1,12 @@
 // Behavior of variant B (ported from the original landing's script) wired to the real backend of
 // /mapa-de-fugas: the lead goes to /api/agenda/lead, days and hours come from /api/agenda/slots and the
-// booking is created by /api/agenda/book, exactly like variant A. No analytics events are pushed here.
+// booking is created by /api/agenda/book, exactly like variant A. It pushes A's dataLayer events (same
+// names and fields, ab_variant: 'B') through lib/mdf-analytics.js, so the existing GTM triggers fire here.
 //
 // mountVariantB(root) drives the static markup of ./markup.js inside `root` and returns a cleanup
 // function that removes every listener, observer and timer (React may mount it twice in development).
+import { createTracker } from '@/lib/mdf-analytics'
+import { eventIds, hashedUserData } from '@/lib/tracking'
 import { captureClickIds, captureUtms } from '@/lib/utm'
 import { GEOMETRY } from './markup'
 import { ASSETS, DEFAULT_PLAN, ICONS, PLANS, PLAN_LABELS } from './stages'
@@ -11,6 +14,8 @@ import { ASSETS, DEFAULT_PLAN, ICONS, PLANS, PLAN_LABELS } from './stages'
 // Only the server-confirmed outcome (no contact data) survives a page refresh, per browser tab.
 const RECEIPT_KEY = 'manya-mdf-b-receipt'
 const FORMAT_LABELS = { presencial: 'Presencial', virtual: 'Virtual' }
+// B asks no investment question, so the server always qualifies its leads as precalificado (qualify()).
+const LEVEL = 'precalificado'
 const has = (obj, key) => typeof key === 'string' && Object.prototype.hasOwnProperty.call(obj, key)
 
 function newId() {
@@ -54,6 +59,7 @@ export function mountVariantB(root, { variant = 'B' } = {}) {
   const form = byId('form')
   const timers = new Set()
   const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); fn() }, ms); timers.add(t); return t }
+  const track = createTracker(variant)
 
   // ---- funnel
   const params = new URLSearchParams(location.search)
@@ -178,6 +184,8 @@ export function mountVariantB(root, { variant = 'B' } = {}) {
     const hash = expanded ? '#fuga-' + stage.key : '#etapas'
     history.replaceState(null, '', location.pathname + location.search + hash)
     renderStory(true)
+    // Same event A fires when the visitor opens a stage (closing it is not a view).
+    if (expanded) track('stage_tab_view', { stage: stage.key })
     if (close && handheld.matches && mapPosition !== null) {
       const previousPosition = mapPosition
       mapPosition = null
@@ -210,6 +218,7 @@ export function mountVariantB(root, { variant = 'B' } = {}) {
   // `contact` (the validated form data) lives in memory only; `receipt` is what the after-screen shows.
   let contact = null
   let context = null // { utms, click_ids, honeypot } captured when the form was sent
+  let userData = null // hashed contact data for the dataLayer (lib/tracking.js), never plain PII
   let receipt = null
   function newReceipt() {
     return { plan, stage: intent?.key || null, format: 'presencial', day: '', slot: null, choice: '', booking: null }
@@ -252,7 +261,9 @@ export function mountVariantB(root, { variant = 'B' } = {}) {
     const r = dialog.getBoundingClientRect()
     if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) dismiss()
   })
-  function openForm(stage) {
+  // `cta` uses A's cta_click locations: 'hero', 'header' and 'fuga' (the CTA inside an open stage).
+  function openForm(stage, cta) {
+    track('cta_click', { location: cta })
     opener = document.activeElement
     returnHash = location.hash
     intent = stage
@@ -268,9 +279,9 @@ export function mountVariantB(root, { variant = 'B' } = {}) {
     updateHeaderButton()
   }, { rootMargin: '-68px 0px 0px 0px' })
   heroWatch.observe(byId('hero-case'))
-  on(headerButton, 'click', () => openForm(null))
-  on(byId('hero-case'), 'click', () => openForm(null))
-  on(byId('stage-case'), 'click', () => openForm(active))
+  on(headerButton, 'click', () => openForm(null, 'header'))
+  on(byId('hero-case'), 'click', () => openForm(null, 'hero'))
+  on(byId('stage-case'), 'click', () => openForm(active, 'fuga'))
 
   // ---- form (short on purpose: no company, RUC or investment questions)
   const phone = byId('phone'), nameField = byId('name'), emailField = byId('email'), business = byId('business')
@@ -366,6 +377,15 @@ export function mountVariantB(root, { variant = 'B' } = {}) {
     }
     contact = lead
     context = sent
+    // Same events as A, pushed once the server accepted the lead. form_qualified waits for the hashes;
+    // its event_id matches the one Make sends to CAPI / Ads, so both sides deduplicate.
+    const leadEventId = eventIds(lead.lead_id).lead
+    track('ab_conversion', { conversion: 'lead', level: LEVEL, event_id: leadEventId })
+    userData = null
+    hashedUserData(lead)
+      .then((ud) => { userData = ud; if (!ac.signal.aborted) track('form_qualified', { level: LEVEL, event_id: leadEventId, user_data: ud }) })
+      .catch(() => { if (!ac.signal.aborted) track('form_qualified', { level: LEVEL, event_id: leadEventId }) })
+    track('form_step', { step: 2 })
     receipt = newReceipt()
     slotsState = 'idle'
     form.reset()
@@ -424,6 +444,7 @@ export function mountVariantB(root, { variant = 'B' } = {}) {
       .map((d) => ({ date: d.date, slots: d.slots.filter((s) => s && typeof s.start === 'string' && /^\d{2}:\d{2}$/.test(s.time)) }))
       .filter((d) => d.slots.length)
       .sort((a, b) => a.date.localeCompare(b.date))
+    track('slots_loaded', { days: days.length, slots: days.reduce((n, d) => n + d.slots.length, 0) })
     slotsState = days.length ? 'ready' : 'empty'
     showStatus(days.length ? '' : 'Por ahora no hay horarios disponibles. Vuelve a intentarlo en unas horas.')
     // Keep the visitor's choice only while it is still offered.
@@ -479,7 +500,11 @@ export function mountVariantB(root, { variant = 'B' } = {}) {
     if (renderedDay === receipt.day) return
     renderedDay = receipt.day
     const day = days.find((d) => d.date === receipt.day)
-    byId('times').replaceChildren(...(day?.slots || []).map((s) => choiceButton(s.start, s.time, s.time + ', hora de Lima', () => { receipt.slot = s; revealNext('confirm-slot') })))
+    byId('times').replaceChildren(...(day?.slots || []).map((s) => choiceButton(s.start, s.time, s.time + ', hora de Lima', () => {
+      receipt.slot = s
+      track('slot_selected', { date: receipt.day, time: s.time })
+      revealNext('confirm-slot')
+    })))
   }
 
   const formatRadios = root.querySelectorAll('input[name="meeting-format"]')
@@ -528,11 +553,19 @@ export function mountVariantB(root, { variant = 'B' } = {}) {
         meetLink: typeof res.data.meet_link === 'string' && /^https:\/\//.test(res.data.meet_link) ? res.data.meet_link : '',
       }
       receipt.choice = 'hora'
+      const bookingEventId = eventIds(contact.lead_id).booking
+      track('booking_success', {
+        date: day, time: slot.time, level: LEVEL,
+        event_id: bookingEventId, ...(userData ? { user_data: userData } : {}),
+      })
+      track('ab_conversion', { conversion: 'booking', level: LEVEL, event_id: bookingEventId })
+      track('form_step', { step: 3 })
       remember()
       location.hash = 'paso-reserva'
       return
     }
     const code = errorCode(res)
+    track('booking_error', { reason: code })
     if (code === 'slot_taken' || code === 'slot_unavailable') {
       receipt.slot = null
       showBookError('Ese horario acaba de ocuparse. Actualizamos la agenda: elige otro horario.')
@@ -617,7 +650,10 @@ export function mountVariantB(root, { variant = 'B' } = {}) {
       byId('lead-context').textContent = intent
         ? 'Revisaremos ' + intent.topic + ' y acordaremos qué probar primero.'
         : '¿Dónde crees que se frenan tus ventas? En la reunión acordamos qué revisar primero.'
-      if (!dialog.open) dialog.showModal()
+      if (!dialog.open) {
+        track('form_step', { step: 1 })
+        dialog.showModal()
+      }
       byId('lead-title').focus({ preventScroll: true })
       return
     }
