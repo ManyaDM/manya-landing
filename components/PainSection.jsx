@@ -1,7 +1,7 @@
 'use client'
 import { useRef, useEffect } from 'react'
 import { tinaField } from 'tinacms/dist/react'
-import { PAGE_DEFAULTS, tf, withDefaults } from './tina-copy'
+import { tf } from './tina-copy'
 
 const SCROLL_PER_CARD = 360
 const EXTRA_SCROLL = SCROLL_PER_CARD * 5
@@ -45,8 +45,8 @@ const ICONS = {
   ),
 }
 
-export default function PainSection({ cards, copy }) {
-  const c = withDefaults(copy, PAGE_DEFAULTS.pain)
+export default function PainSection({ cards = [], copy }) {
+  const c = copy ?? {}
   const sectionRef = useRef(null)
   const trackRef = useRef(null)
   const wrapRef = useRef(null)
@@ -89,6 +89,7 @@ export default function PainSection({ cards, copy }) {
       className="pain-section"
       id="problema"
       ref={sectionRef}
+      data-tina-field={tf(copy)}
       style={{ height: `calc(100vh + ${EXTRA_SCROLL}px)` }}
     >
       <div className="pain-sticky">

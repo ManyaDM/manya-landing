@@ -1,12 +1,12 @@
 'use client'
 import { useRef, useEffect } from 'react'
 import { tinaField } from 'tinacms/dist/react'
-import { PAGE_DEFAULTS, tf, withDefaults } from './tina-copy'
+import { tf } from './tina-copy'
 
 const EXTRA_SCROLL = 2500
 
-export default function ResultsSection({ cards, copy }) {
-  const c = withDefaults(copy, PAGE_DEFAULTS.results)
+export default function ResultsSection({ cards = [], copy }) {
+  const c = copy ?? {}
   const sectionRef = useRef(null)
   const h2Ref = useRef(null)
 
@@ -43,7 +43,7 @@ export default function ResultsSection({ cards, copy }) {
   }, [])
 
   return (
-    <section className="results-section" id="resultados" ref={sectionRef}>
+    <section className="results-section" id="resultados" ref={sectionRef} data-tina-field={tf(copy)}>
       <div className="results-body">
         <div className="results-header reveal">
           <div>

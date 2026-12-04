@@ -1,7 +1,7 @@
 'use client'
 import { useState, useEffect, useRef } from 'react'
 import { captureUtms, EMPTY_UTMS } from '@/lib/utm'
-import { PAGE_DEFAULTS, tf, withDefaults } from './tina-copy'
+import { tf } from './tina-copy'
 
 const BUDGET_OPTIONS = [
   'Menos de US$500',
@@ -15,7 +15,15 @@ const BUDGET_OPTIONS = [
 const LOW_BUDGET = BUDGET_OPTIONS[0]
 
 
-const ECOMMERCE_OBJECTIVE = 'Quiero escalar mis ventas de ecommerce'
+// Submitted as `objetivo` and matched by Kommo routing, so they are not CMS-editable.
+const OBJECTIVE_OPTIONS = [
+  'Quiero mejorar la calidad de mis leads',
+  'Quiero escalar mis ventas de ecommerce',
+  'Quiero profundizar en la trazabilidad de mis resultados',
+  'Quiero expandir mi estrategia de medios digitales',
+]
+
+const ECOMMERCE_OBJECTIVE = OBJECTIVE_OPTIONS[1]
 
 const STEPS = [
   { n: 1, title: 'Tus datos' },
@@ -81,9 +89,9 @@ function buildWAUrl(fields) {
 }
 
 export default function ContactSection({ data, copy }) {
-  const { sectionTitle, sectionDesc, tagline, trustItems, objectives } = data
-  const c = withDefaults(copy, PAGE_DEFAULTS.contact)
-  const lb = withDefaults(copy?.lowBudget, PAGE_DEFAULTS.contact.lowBudget)
+  const { sectionTitle, sectionDesc, tagline, trustItems = [] } = data ?? {}
+  const c = copy ?? {}
+  const lb = copy?.lowBudget ?? {}
   const stepTitles = [c.step1Title, c.step2Title]
   const stepTitleFields = ['step1Title', 'step2Title']
 
@@ -232,7 +240,7 @@ export default function ContactSection({ data, copy }) {
 
 
   return (
-    <section className="results-section">
+    <section className="results-section" data-tina-field={tf(copy)}>
       <div className="contact-wrap">
         <div className="contact-info reveal">
           <div className="section-num" data-tina-field={tf(copy, 'eyebrow')}>{c.eyebrow}</div>
@@ -416,7 +424,7 @@ export default function ContactSection({ data, copy }) {
                   className={errors.objetivo ? 'field-error' : ''}
                 >
                   <option value="">{c.objectivePlaceholder}</option>
-                  {objectives.map(opt => (
+                  {OBJECTIVE_OPTIONS.map(opt => (
                     <option key={opt} value={opt}>{opt}</option>
                   ))}
                 </select>

@@ -1,0 +1,387 @@
+{
+  "title": "Marketing de Performance",
+  "seo": {
+    "title": "Marketing de Performance · Manya",
+    "description": "Campañas digitales optimizadas en Google Ads, Meta Ads, TikTok Ads y LinkedIn Ads. Metodología data-driven que convierte inversión en resultados medibles."
+  },
+  "blocks": [
+    {
+      "_template": "hero",
+      "enabled": true,
+      "eyebrow": "Creatividad en la era de la IA",
+      "title": "Tu inversión digital",
+      "accentBlue": "convertida en",
+      "accentRose": "resultados reales.",
+      "sub1": "Combinamos <strong>IA, estrategia y ejecución ágil</strong> en Google Ads, Meta Ads, TikTok Ads y LinkedIn Ads.",
+      "sub2": "El crecimiento real no se intuye. Se estructura. Se valida. <strong>Se logra.</strong>",
+      "ctaPrimary": "Quiero crecer con Manya →",
+      "ctaSecondary": "Ver resultados ↓",
+      "stats": [
+        {
+          "number": "800",
+          "suffix": "+",
+          "label": "Empresas escaladas"
+        },
+        {
+          "number": "4.5",
+          "suffix": "×",
+          "label": "ROAS promedio"
+        },
+        {
+          "number": "6Mill",
+          "suffix": "$",
+          "label": "De Inversión en pauta"
+        },
+        {
+          "number": "14",
+          "suffix": "+",
+          "label": "Años de ejecución"
+        }
+      ],
+      "badges": [
+        {
+          "src": "https://manya.pe/wp-content/uploads/2025/03/Facebook-Marketing-Partner-badge.webp",
+          "alt": "Facebook Marketing Partner"
+        },
+        {
+          "src": "https://manya.pe/wp-content/uploads/2025/03/premier-partner25.svg",
+          "alt": "Google Premier Partner 2025"
+        },
+        {
+          "src": "https://manya.pe/wp-content/uploads/2025/03/kommo_badge_light.svg",
+          "alt": "Kommo Partner"
+        }
+      ]
+    },
+    {
+      "_template": "logos",
+      "enabled": true,
+      "label": "Marcas que confían en Manya",
+      "items": [
+        {
+          "src": "https://manya.pe/wp-content/uploads/2025/03/Litec.png",
+          "alt": "Litec"
+        },
+        {
+          "src": "https://manya.pe/wp-content/uploads/2025/03/mapfre-logo-gray.png",
+          "alt": "MAPFRE"
+        },
+        {
+          "src": "https://manya.pe/wp-content/uploads/2025/05/ecpucp.png",
+          "alt": "PUCP"
+        },
+        {
+          "src": "https://manya.pe/wp-content/uploads/2025/03/arellano.png",
+          "alt": "Arellano"
+        },
+        {
+          "src": "https://manya.pe/wp-content/uploads/2025/03/GreenDreams.png",
+          "alt": "Green Dreams"
+        },
+        {
+          "src": "https://manya.pe/wp-content/uploads/2025/03/cirsa.png",
+          "alt": "CIRSA"
+        },
+        {
+          "src": "https://manya.pe/wp-content/uploads/2025/03/oriflame.png",
+          "alt": "Oriflame"
+        },
+        {
+          "src": "https://manya.pe/wp-content/uploads/2025/03/Coopacsm.png",
+          "alt": "Coopacsm"
+        },
+        {
+          "src": "https://manya.pe/wp-content/uploads/2025/03/cebacesarvallejo.png",
+          "alt": "CEBA César Vallejo"
+        },
+        {
+          "src": "https://manya.pe/wp-content/uploads/2025/03/Arteco.png",
+          "alt": "Arteco"
+        },
+        {
+          "src": "https://manya.pe/wp-content/uploads/2025/03/Coolbox.png",
+          "alt": "Coolbox"
+        },
+        {
+          "src": "https://manya.pe/wp-content/uploads/2025/03/Quimtia.png",
+          "alt": "Quimtia"
+        },
+        {
+          "src": "https://manya.pe/wp-content/uploads/2025/03/Chapacambio.png",
+          "alt": "Chapacambio"
+        },
+        {
+          "src": "https://manya.pe/wp-content/uploads/2025/03/Cumbra.png",
+          "alt": "Cumbra"
+        },
+        {
+          "src": "https://manya.pe/wp-content/uploads/2025/03/Academia-Pitagoras.png",
+          "alt": "Academia Pitágoras"
+        }
+      ]
+    },
+    {
+      "_template": "pain",
+      "enabled": true,
+      "eyebrow": "El problema",
+      "titleLine1": "¿Por qué tu inversión",
+      "titleLine2": "en ads no genera resultados?",
+      "intro": "El crecimiento digital no debería ser un proceso complejo, lento o frustrante. Si lo es, algo en el sistema está roto.",
+      "cards": [
+        {
+          "title": "⚠️ Presupuesto sin dirección",
+          "desc": "Campañas activas en múltiples plataformas, pero sin saber qué canal genera rentabilidad real. El dinero se gasta, no se invierte.",
+          "iconKey": "alert"
+        },
+        {
+          "title": "⚠️ Plataformas sin resultados",
+          "desc": "Google, Meta, TikTok y LinkedIn reportan gastos de forma inconsistente. Sin visión unificada, es imposible optimizar el mix correctamente.",
+          "iconKey": "monitor"
+        },
+        {
+          "title": "⚠️ ROAS impredecible",
+          "desc": "Funciona un mes, falla el siguiente. Sin metodología de testing continuo y creativos data-driven, los resultados no escalan.",
+          "iconKey": "activity"
+        },
+        {
+          "title": "⚠️ IA sin estrategia",
+          "desc": "PMax y Advantage+ automatizan targeting, pero sin señales de primera parte y creativos optimizados, la IA no puede convertir.",
+          "iconKey": "shield"
+        },
+        {
+          "title": "⚠️ Reportes sin contexto",
+          "desc": "Métricas de vanidad que no conectan con el negocio real. Un reporte sin insights accionables es solo ruido con colores.",
+          "iconKey": "document"
+        },
+        {
+          "title": "⚠️ Equipo sin especialización",
+          "desc": "Cada plataforma requiere expertise técnico distinto. Un generalista no puede competir contra especialistas full-time en cada canal.",
+          "iconKey": "team"
+        }
+      ]
+    },
+    {
+      "_template": "sistema",
+      "enabled": true,
+      "eyebrow": "Nuestra razón",
+      "titleLine1": "El sistema que nos",
+      "titleLine2": "hace diferentes",
+      "intro": "Desarrollamos sistemas integrales de crecimiento digital que transforman cómo una empresa se presenta, se comunica, vende y escala.",
+      "cta": "Quiero crecer con Manya →",
+      "cards": [
+        {
+          "label": "Atribución",
+          "name": "Trazabilidad Completa",
+          "desc": "Toma las mejores decisiones sabiendo desde qué plataforma, fuente, campaña, segmento o anuncio llegan tus leads calificados y no calificados.",
+          "iconKey": "shield"
+        },
+        {
+          "label": "Data & Reportes",
+          "name": "BigQuery · Looker Studio",
+          "desc": "Dashboard en tiempo real que conecta todas tus fuentes de campañas, para un análisis más profundo de tus resultados.",
+          "iconKey": "activity"
+        },
+        {
+          "label": "IA Publicitaria",
+          "name": "Google AI • Meta AI",
+          "desc": "Aprovechamos al máximo las mejores herramientas de IA para identificar al público que compra, profundizar en el análisis e identificar patrones de optimización.",
+          "iconKey": "broadcast"
+        },
+        {
+          "label": "Landing Pages",
+          "name": "UX/UI para ventas",
+          "desc": "La mitad de la venta lo hace tu activo digital. Realizamos A/B testing y tracking profundo, enfocados siempre en la conversión.",
+          "iconKey": "monitor"
+        },
+        {
+          "label": "Integración de CRM",
+          "name": "Kommo • Hubspot",
+          "desc": "Cerramos la brecha entre campañas y ventas. Cada lead tiene tracking completo desde el anuncio hasta el cierre, identificando el costo por adquisición real.",
+          "iconKey": "user"
+        },
+        {
+          "label": "Creatividad Inteligente",
+          "name": "Estáticas • Animación",
+          "desc": "Analizamos creativos de competencia, identificamos patrones ganadores y producimos ads basados en datos de performance, no en intuición.",
+          "iconKey": "star"
+        }
+      ]
+    },
+    {
+      "_template": "results",
+      "enabled": true,
+      "eyebrow": "Resultados",
+      "titleLine1": "No reportamos clics.",
+      "titleAccent": "Reportamos revenue.",
+      "intro": "Cada caso de éxito conecta inversión publicitaria con crecimiento real del negocio.",
+      "cards": [
+        {
+          "metricPrefix": "-",
+          "metricNumber": "79",
+          "metricSuffix": "%",
+          "label": "Reducción de CPL",
+          "desc": "Optimización de Creative + audience con IA redujo el costo por resultado drásticamente, mientras la inversión total incrementó."
+        },
+        {
+          "metricPrefix": "",
+          "metricNumber": "4.5",
+          "metricSuffix": "×",
+          "label": "ROAS promedio portafolio",
+          "desc": "$4.20 generados por cada $1 invertido en ads. Promedio ponderado de clientes activos en todos los sectores."
+        },
+        {
+          "metricPrefix": "+",
+          "metricNumber": "67",
+          "metricSuffix": "%",
+          "label": "Tasa de conversión",
+          "desc": "Landing pages con video + social proof integrado por Manya convierten hasta 67% más que páginas genéricas."
+        },
+        {
+          "metricPrefix": "-",
+          "metricNumber": "38",
+          "metricSuffix": "%",
+          "label": "Reducción de CPL en B2B",
+          "desc": "Empresas B2B que usan LinkedIn Lead Gen Forms + Google en estrategia integrada reducen su CPL consistentemente."
+        }
+      ]
+    },
+    {
+      "_template": "testimonials",
+      "enabled": true,
+      "eyebrow": "Testimonios",
+      "titleLine1": "Lo que dicen",
+      "titleLine2": "nuestros clientes",
+      "items": [
+        {
+          "name": "Amparo Nalvarte",
+          "role": "Founder",
+          "metric": "Culqi",
+          "logo": "https://manya.pe/wp-content/uploads/2025/03/culqi_logo.png",
+          "text": "\"Recomendaría el servicio de Manya por dos cosas: el primer lugar <strong>su metodología para obtener resultados súper potentes</strong> y en segundo lugar la receptividad y creatividad del equipo, hicimos bastante sinergia y explotaron todo su potencial con nosotros.\""
+        },
+        {
+          "name": "Michaela Domenack",
+          "role": "Jefe de Marketing",
+          "metric": "Niubiz",
+          "logo": "https://manya.pe/wp-content/uploads/2025/03/niubizvm_logo.png",
+          "text": "\"Lo que mas me gusta de Manya es cómo <strong>piensa fuera de la caja</strong> y su capacidad de amoldarse rápidamente a lo que se necesite… le ponen todo el corazón en cada uno de los trabajos que realizan, eso se ve reflejado totalmente en los entregables y resultados finales.\""
+        },
+        {
+          "name": "Karina Salavador",
+          "role": "Jefa de Desarrollo Comercial",
+          "metric": "EC PUCP",
+          "logo": "https://manya.pe/wp-content/uploads/2025/03/educacioncontinua_logo.png",
+          "text": "\"Desde la primera reunión <strong>entendieron bien nuestra necesidad</strong> y nuestras expectativas de trabajo. La recopilación de información y posterior sistematización estuvo súper. Además, todo el input que les brindamos fue rápidamente asimilado y aplicado. El servicio superó nuestras expectativas.\""
+        },
+        {
+          "name": "Brendam Castillo",
+          "role": "Coordinador de Marketing e Inteligencia Comercial",
+          "metric": "ChapaCambio",
+          "logo": "https://manya.pe/wp-content/uploads/2025/05/logo_chapacambio.png",
+          "text": "\"Gran <strong>servicio y profesionalismo.</strong> Siempre atentos y dispuestos a ayudarnos cuando lo necesitamos. Valoramos mucho la relación que hemos construido y <strong>estamos muy contentos con los resultados obtenidos</strong> como una de las referentes en el rubro.\""
+        }
+      ]
+    },
+    {
+      "_template": "ctaBand",
+      "enabled": true,
+      "titleLine1": "¿Listo para estructurar tu crecimiento digital",
+      "titleLine2Before": "con ",
+      "titleAccent": "resultados reales",
+      "titleLine2After": "?"
+    },
+    {
+      "_template": "contact",
+      "enabled": true,
+      "sectionTitle": "Revisemos juntos tus objetivos",
+      "sectionDesc": "En 30 minutos identificamos las principales oportunidades en tus campañas actuales y proyectamos el impacto potencial con la metodología Manya. Sin compromiso, con datos concretos.",
+      "tagline": "Agenda una reunión para un diagnóstico profesional → ",
+      "trustItems": [
+        "Análisis gratuito de tus cuentas actuales sin compromiso",
+        "Respuesta en menos de 24 horas hábiles",
+        "Recomendaciones accionables independientemente de si contratas",
+        "Reunión con especialista senior, no con un vendedor",
+        "NDA disponible para empresas con información sensible"
+      ],
+      "eyebrow": "Diagnóstico",
+      "mobileIntroLine1": "El crecimiento real toma tiempo. Empieza hoy.",
+      "mobileIntroLine2": "Llena tus datos y solicita una reunión por whatsapp.",
+      "step1Title": "Tus datos",
+      "step2Title": "Tu proyecto",
+      "nameLabel": "Nombre completo",
+      "namePlaceholder": "María García",
+      "whatsappLabel": "WhatsApp",
+      "whatsappPlaceholder": "987 654 321",
+      "emailLabel": "Email empresarial",
+      "emailPlaceholder": "maria@empresa.com",
+      "emailHint": "Si tienes un email de tu empresa, úsalo: nos ayuda a preparar tu diagnóstico.",
+      "companyLabel": "Empresa",
+      "companyPlaceholder": "Nombre de tu empresa",
+      "nextButton": "Continuar",
+      "budgetLabel": "¿Cuánto planeas invertir en pauta publicitaria al mes?",
+      "budgetInfoText": "Es el dinero que planeas destinar cada mes a anuncios en plataformas como Google, Meta o TikTok.",
+      "budgetInfoStrong": "No es lo que pagarías a Manya",
+      "budgetInfoAfter": "por gestionar tus campañas: el fee de la agencia va aparte.",
+      "budgetPlaceholder": "Selecciona un rango",
+      "budgetHelp": "Solo lo que inviertes en anuncios (Google, Meta, TikTok).",
+      "objectiveLabel": "¿Cuál es tu principal objetivo?",
+      "objectivePlaceholder": "Selecciona tu objetivo",
+      "websiteLabel": "Sitio web de tu tienda",
+      "websitePlaceholder": "https://tutienda.com",
+      "termsBefore": "Acepto los",
+      "termsLink": "términos y condiciones",
+      "newsletterBefore": "Acepto recibir, por correo electrónico, la newsletter \"Bitácora Manya\" con contenido editorial sobre marketing digital y tendencias, bajo esta",
+      "newsletterLink": "política de consentimiento",
+      "newsletterAfter": ".",
+      "submitButton": "Solicitar una reunión",
+      "sendingButton": "Enviando...",
+      "sentButton": "✓ Enviado",
+      "backButton": "← Volver",
+      "formNote": "Al enviar este formulario aceptas nuestra política de privacidad. Tu información es confidencial y nunca será compartida con terceros.",
+      "lowBudget": {
+        "title": "Gracias por tu interés",
+        "paragraph1": "Hoy trabajamos con inversiones en pauta desde US$500 al mes. Con un monto menor es difícil lograr resultados que de verdad muevan tu negocio, y no queremos prometerte algo que no podamos cumplir.",
+        "paragraph2": "Por ahora no podríamos acompañarte, pero nos encantaría volver a conversar más adelante, cuando tu inversión crezca.",
+        "note": "¿Elegiste ese rango por error? Al cerrar este mensaje puedes elegir otro.",
+        "button": "Entendido"
+      }
+    },
+    {
+      "_template": "proceso",
+      "enabled": true,
+      "eyebrow": "Metodología",
+      "title": "Cómo trabajamos juntos",
+      "intro": "Convertir no es suerte. Es estrategia con dirección. Guiamos cada paso, medimos cada impacto, construimos relaciones que cierran.",
+      "steps": [
+        {
+          "num": "01",
+          "title": "Diagnóstico inicial",
+          "desc": "Analizamos tus cuentas actuales, identificamos pérdidas de inversión y establecemos benchmarks reales de tu industria.",
+          "tag": "Auditoría gratis",
+          "active": false
+        },
+        {
+          "num": "02",
+          "title": "Kickoff & Investigación",
+          "desc": "Entendemos tu oferta, audiencia, competidores y objetivos. Definimos el mix de plataformas para bases sólidas.",
+          "tag": "Semana 1",
+          "active": true
+        },
+        {
+          "num": "03",
+          "title": "Configuración inicial",
+          "desc": "Setup completo de tracking, pixels y conversiones. Configuramos las herramientas para trazabilidad de datos sin ruido.",
+          "tag": "Semanas 2–3",
+          "active": false
+        },
+        {
+          "num": "04",
+          "title": "Estrategia de medios",
+          "desc": "Definimos objetivos SMART, planeamos el contenido, la estrategia del embudo y el plan de inversión para maximizar resultados.",
+          "tag": "En curso",
+          "active": false
+        }
+      ]
+    }
+  ]
+}

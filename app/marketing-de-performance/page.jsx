@@ -1,6 +1,6 @@
 import client from '@/tina/__generated__/client'
-import MarketingPageClient from './page-client'
-import StaticMarketingPage from './static-page'
+import PageView from '@/components/blocks/PageView'
+import { getPage } from '@/lib/content'
 
 export const metadata = {
   title: 'Marketing de Performance · Manya',
@@ -13,34 +13,8 @@ async function tryQuery(fn) {
 }
 
 export default async function MarketingDePerformancePage() {
-  const [hero, painCards, sistemaCards, techCards, results, testimonials, procesoSteps, contact, marketingPage] =
-    await Promise.all([
-      tryQuery(() => client.queries.hero({ relativePath: 'hero.json' })),
-      tryQuery(() => client.queries.painCardConnection()),
-      tryQuery(() => client.queries.sistemaCardConnection()),
-      tryQuery(() => client.queries.techCardConnection()),
-      tryQuery(() => client.queries.resultConnection()),
-      tryQuery(() => client.queries.testimonialConnection()),
-      tryQuery(() => client.queries.procesoStepConnection()),
-      tryQuery(() => client.queries.contact({ relativePath: 'contact.json' })),
-      tryQuery(() => client.queries.marketingPage({ relativePath: 'marketing-page.json' })),
-    ])
-
-  // Fallback a JSON directo si el servidor GraphQL no está disponible
-  // (ocurre en next build o si tinacms dev no está corriendo)
-  if (!hero) return <StaticMarketingPage />
-
-  return (
-    <MarketingPageClient
-      hero={hero}
-      painCards={painCards}
-      sistemaCards={sistemaCards}
-      techCards={techCards}
-      results={results}
-      testimonials={testimonials}
-      procesoSteps={procesoSteps}
-      contact={contact}
-      marketingPage={marketingPage}
-    />
+  const result = await tryQuery(
+    () => client.queries.page({ relativePath: 'marketing-de-performance.json' })
   )
+  return <PageView result={result} fallback={getPage('marketing-de-performance')} />
 }
