@@ -1,6 +1,7 @@
 'use client'
 import { useState, useEffect } from 'react'
 import { tinaField } from 'tinacms/dist/react'
+import { PAGE_DEFAULTS, tf, withDefaults } from './tina-copy'
 
 const VISIBLE = 3
 const DESKTOP_INTERVAL = 3000
@@ -153,7 +154,8 @@ function DesktopCarousel({ testimonials }) {
   )
 }
 
-export default function TestimonialsSection({ testimonials }) {
+export default function TestimonialsSection({ testimonials, copy }) {
+  const c = withDefaults(copy, PAGE_DEFAULTS.testimonials)
   const [isMobile, setIsMobile] = useState(false)
 
   useEffect(() => {
@@ -167,8 +169,8 @@ export default function TestimonialsSection({ testimonials }) {
   return (
     <section className="testi-section" id="testimonios">
       <div className="reveal">
-        <div className="section-num">Testimonios</div>
-        <h2 className="section-title">Lo que dicen<br />nuestros clientes</h2>
+        <div className="section-num" data-tina-field={tf(copy, 'eyebrow')}>{c.eyebrow}</div>
+        <h2 className="section-title" data-tina-field={tf(copy, 'titleLine1')}>{c.titleLine1}<br />{c.titleLine2}</h2>
       </div>
       {isMobile
         ? <MobileCarousel testimonials={testimonials} />

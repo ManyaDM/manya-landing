@@ -16,6 +16,12 @@ function sortByOrder(edges) {
     .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
 }
 
+// Subscribes to the page copy query; only mounted when that query succeeded
+function TinaPageCopy({ query, children }) {
+  const { data } = useTina(query)
+  return children(data.marketingPage)
+}
+
 export default function MarketingPageClient({
   hero,
   painCards,
@@ -25,6 +31,7 @@ export default function MarketingPageClient({
   testimonials,
   procesoSteps,
   contact,
+  marketingPage,
 }) {
   const { data: heroData } = useTina(hero)
   const { data: painData } = useTina(painCards)
@@ -34,17 +41,22 @@ export default function MarketingPageClient({
   const { data: procesoData } = useTina(procesoSteps)
   const { data: contactData } = useTina(contact)
 
-  return (
+  // page is null when the copy query failed; components then use their defaults
+  const renderPage = (page) => (
     <>
-      <Hero data={heroData.hero} tinaRef={heroData.hero} />
-      <LogosBar />
-      <PainSection cards={sortByOrder(painData.painCardConnection.edges)} />
-      <SistemaSection cards={sortByOrder(sistemaData.sistemaCardConnection.edges)} />
-      <ResultsSection cards={sortByOrder(resultsData.resultConnection.edges)} />
-      <TestimonialsSection testimonials={sortByOrder(testiData.testimonialConnection.edges)} />
-      <CtaBand />
-      <ContactSection data={contactData.contact} />
-      <ProcesoSection steps={sortByOrder(procesoData.procesoStepConnection.edges)} />
+      <Hero data={heroData.hero} tinaRef={heroData.hero} badges={page?.heroBadges} />
+      <LogosBar copy={page?.logos} />
+      <PainSection cards={sortByOrder(painData.painCardConnection.edges)} copy={page?.pain} />
+      <SistemaSection cards={sortByOrder(sistemaData.sistemaCardConnection.edges)} copy={page?.sistema} />
+      <ResultsSection cards={sortByOrder(resultsData.resultConnection.edges)} copy={page?.results} />
+      <TestimonialsSection testimonials={sortByOrder(testiData.testimonialConnection.edges)} copy={page?.testimonials} />
+      <CtaBand copy={page?.cta} />
+      <ContactSection data={contactData.contact} copy={page?.contact} />
+      <ProcesoSection steps={sortByOrder(procesoData.procesoStepConnection.edges)} copy={page?.proceso} />
     </>
   )
+
+  return marketingPage
+    ? <TinaPageCopy query={marketingPage}>{renderPage}</TinaPageCopy>
+    : renderPage(null)
 }

@@ -15,20 +15,22 @@ import {
   getTestimonials,
   getProcesoSteps,
   getContact,
+  getMarketingPage,
 } from '@/lib/content'
 
 export default function StaticMarketingPage() {
+  const page = getMarketingPage()
   return (
     <>
-      <Hero data={getHero()} />
-      <LogosBar />
-      <PainSection cards={getPainCards()} />
-      <SistemaSection cards={getSistemaCards()} />
-      <ResultsSection cards={getResultCards()} />
-      <TestimonialsSection testimonials={getTestimonials()} />
-      <CtaBand />
-      <ContactSection data={getContact()} />
-      <ProcesoSection steps={getProcesoSteps()} />
+      <Hero data={getHero()} badges={page.heroBadges} />
+      <LogosBar copy={page.logos} />
+      <PainSection cards={getPainCards()} copy={page.pain} />
+      <SistemaSection cards={getSistemaCards()} copy={page.sistema} />
+      <ResultsSection cards={getResultCards()} copy={page.results} />
+      <TestimonialsSection testimonials={getTestimonials()} copy={page.testimonials} />
+      <CtaBand copy={page.cta} />
+      <ContactSection data={getContact()} copy={page.contact} />
+      <ProcesoSection steps={getProcesoSteps()} copy={page.proceso} />
     </>
   )
 }

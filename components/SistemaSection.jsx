@@ -1,6 +1,7 @@
 'use client'
 import { useRef, useEffect } from 'react'
 import { tinaField } from 'tinacms/dist/react'
+import { PAGE_DEFAULTS, tf, withDefaults } from './tina-copy'
 
 const SCROLL_PER_CARD = 360
 const EXTRA_SCROLL = SCROLL_PER_CARD * 5
@@ -42,7 +43,8 @@ const ICONS = {
   ),
 }
 
-export default function SistemaSection({ cards }) {
+export default function SistemaSection({ cards, copy }) {
+  const c = withDefaults(copy, PAGE_DEFAULTS.sistema)
   const sectionRef = useRef(null)
   const trackRef = useRef(null)
   const wrapRef = useRef(null)
@@ -89,10 +91,10 @@ export default function SistemaSection({ cards }) {
     >
       <div className="sistema-sticky">
         <div className="sistema-top reveal">
-          <div className="section-num">Nuestra razón</div>
-          <h2 className="section-title">El sistema que nos<br />hace diferentes</h2>
-          <p className="section-sub">
-            Desarrollamos sistemas integrales de crecimiento digital que transforman cómo una empresa se presenta, se comunica, vende y escala.
+          <div className="section-num" data-tina-field={tf(copy, 'eyebrow')}>{c.eyebrow}</div>
+          <h2 className="section-title" data-tina-field={tf(copy, 'titleLine1')}>{c.titleLine1}<br />{c.titleLine2}</h2>
+          <p className="section-sub" data-tina-field={tf(copy, 'intro')}>
+            {c.intro}
           </p>
         </div>
         <div className="sistema-track-wrap" ref={wrapRef}>
@@ -119,7 +121,7 @@ export default function SistemaSection({ cards }) {
           <div className="sistema-fade-right" />
         </div>
         <div className="hero-actions btn-sistemas">
-          <a href="#contacto" className="btn-hero-primary">Quiero crecer con Manya →</a>
+          <a href="#contacto" className="btn-hero-primary" data-tina-field={tf(copy, 'cta')}>{c.cta}</a>
         </div>
       </div>
     </section>

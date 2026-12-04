@@ -1,6 +1,7 @@
 'use client'
 import { useState, useEffect, useRef } from 'react'
 import { captureUtms, EMPTY_UTMS } from '@/lib/utm'
+import { PAGE_DEFAULTS, tf, withDefaults } from './tina-copy'
 
 const BUDGET_OPTIONS = [
   'Menos de US$500',
@@ -79,8 +80,12 @@ function buildWAUrl(fields) {
   return `https://api.whatsapp.com/send/?phone=51997510692&text=${encodeURIComponent(msg)}`
 }
 
-export default function ContactSection({ data }) {
+export default function ContactSection({ data, copy }) {
   const { sectionTitle, sectionDesc, tagline, trustItems, objectives } = data
+  const c = withDefaults(copy, PAGE_DEFAULTS.contact)
+  const lb = withDefaults(copy?.lowBudget, PAGE_DEFAULTS.contact.lowBudget)
+  const stepTitles = [c.step1Title, c.step2Title]
+  const stepTitleFields = ['step1Title', 'step2Title']
 
   const [step, setStep] = useState(1)
   const [fields, setFields] = useState({
@@ -230,18 +235,18 @@ export default function ContactSection({ data }) {
     <section className="results-section">
       <div className="contact-wrap">
         <div className="contact-info reveal">
-          <div className="section-num">Diagnóstico</div>
-          <h2>{sectionTitle}</h2>
-          <p>{sectionDesc}</p>
+          <div className="section-num" data-tina-field={tf(copy, 'eyebrow')}>{c.eyebrow}</div>
+          <h2 data-tina-field={tf(data, 'sectionTitle')}>{sectionTitle}</h2>
+          <p data-tina-field={tf(data, 'sectionDesc')}>{sectionDesc}</p>
           <div className="trust-list">
-            {trustItems.map((item) => (
-              <div key={item} className="trust-item">
+            {trustItems.map((item, i) => (
+              <div key={item} className="trust-item" data-tina-field={tf(data, 'trustItems', i)}>
                 <div className="trust-bullet" />
                 {item}
               </div>
             ))}
           </div>
-          <div className="contact-tag">{tagline}</div>
+          <div className="contact-tag" data-tina-field={tf(data, 'tagline')}>{tagline}</div>
         </div>
 
         <form id="contacto" ref={formRef} className="lead-form reveal" onSubmit={onFormSubmit} noValidate>
@@ -252,14 +257,14 @@ export default function ContactSection({ data }) {
           <input type="hidden" id="utm_content" name="utm_content" value={utms.utm_content} readOnly />
 
           <div className="contact-info reveal">
-            <h2 className="title-mobile">{sectionTitle}</h2>
-            <p>El crecimiento real toma tiempo. Empieza hoy.<br />Llena tus datos y solicita una reunión por whatsapp.</p>
+            <h2 className="title-mobile" data-tina-field={tf(data, 'sectionTitle')}>{sectionTitle}</h2>
+            <p data-tina-field={tf(copy, 'mobileIntroLine1')}>{c.mobileIntroLine1}<br />{c.mobileIntroLine2}</p>
           </div>
 
           <div className="form-progress" aria-label={`Paso ${step} de ${STEPS.length}`}>
             <div className="form-progress-label">
               <span className="form-progress-count">Paso {step} de {STEPS.length}</span>
-              <span className="form-progress-title">{STEPS[step - 1].title}</span>
+              <span className="form-progress-title" data-tina-field={tf(copy, stepTitleFields[step - 1])}>{stepTitles[step - 1] ?? STEPS[step - 1].title}</span>
             </div>
             <div className="form-progress-track">
               {STEPS.map(s => (
@@ -272,12 +277,12 @@ export default function ContactSection({ data }) {
             <div className="form-step" key="step-1">
               <div className="form-row">
                 <div className="form-group">
-                  <label htmlFor="cf-nombre">Nombre completo</label>
+                  <label htmlFor="cf-nombre" data-tina-field={tf(copy, 'nameLabel')}>{c.nameLabel}</label>
                   <input
                     id="cf-nombre"
                     type="text"
                     autoComplete="name"
-                    placeholder="María García"
+                    placeholder={c.namePlaceholder}
                     value={fields.nombre}
                     onChange={e => setField('nombre', e.target.value)}
                     className={errors.nombre ? 'field-error' : ''}
@@ -285,7 +290,7 @@ export default function ContactSection({ data }) {
                   {errors.nombre && <span className="error-msg">{errors.nombre}</span>}
                 </div>
                 <div className="form-group">
-                  <label htmlFor="cf-whatsapp">WhatsApp</label>
+                  <label htmlFor="cf-whatsapp" data-tina-field={tf(copy, 'whatsappLabel')}>{c.whatsappLabel}</label>
                   <div className={`wa-input-wrap${errors.whatsapp ? ' field-error' : ''}`}>
                     <span className="wa-prefix">+51</span>
                     <input
@@ -293,7 +298,7 @@ export default function ContactSection({ data }) {
                       type="tel"
                       inputMode="numeric"
                       autoComplete="tel-national"
-                      placeholder="987 654 321"
+                      placeholder={c.whatsappPlaceholder}
                       value={fields.whatsapp}
                       onChange={e => {
                         const v = sanitizeWhatsapp(e.target.value)
@@ -311,12 +316,12 @@ export default function ContactSection({ data }) {
 
               <div className="form-row">
                 <div className="form-group">
-                  <label htmlFor="cf-email">Email empresarial</label>
+                  <label htmlFor="cf-email" data-tina-field={tf(copy, 'emailLabel')}>{c.emailLabel}</label>
                   <input
                     id="cf-email"
                     type="email"
                     autoComplete="email"
-                    placeholder="maria@empresa.com"
+                    placeholder={c.emailPlaceholder}
                     value={fields.email}
                     onChange={e => { setField('email', e.target.value); setEmailHint(false) }}
                     onBlur={e => setEmailHint(isFreeEmail(e.target.value))}
@@ -324,15 +329,15 @@ export default function ContactSection({ data }) {
                   />
                   {errors.email
                     ? <span className="error-msg">{errors.email}</span>
-                    : emailHint && <span className="helper-text">Si tienes un email de tu empresa, úsalo: nos ayuda a preparar tu diagnóstico.</span>}
+                    : emailHint && <span className="helper-text" data-tina-field={tf(copy, 'emailHint')}>{c.emailHint}</span>}
                 </div>
                 <div className="form-group">
-                  <label htmlFor="cf-empresa">Empresa</label>
+                  <label htmlFor="cf-empresa" data-tina-field={tf(copy, 'companyLabel')}>{c.companyLabel}</label>
                   <input
                     id="cf-empresa"
                     type="text"
                     autoComplete="organization"
-                    placeholder="Nombre de tu empresa"
+                    placeholder={c.companyPlaceholder}
                     value={fields.empresa}
                     onChange={e => setField('empresa', e.target.value)}
                     className={errors.empresa ? 'field-error' : ''}
@@ -342,8 +347,8 @@ export default function ContactSection({ data }) {
               </div>
 
               <div className="form-footer">
-                <button type="submit" className="btn-next">
-                  Continuar
+                <button type="submit" className="btn-next" data-tina-field={tf(copy, 'nextButton')}>
+                  {c.nextButton}
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M5 12h14M13 6l6 6-6 6" />
                   </svg>
@@ -356,7 +361,7 @@ export default function ContactSection({ data }) {
             <div className="form-step" key="step-2">
               <div className="form-group">
                 <div className="label-row">
-                  <label htmlFor="cf-presupuesto">¿Cuánto planeas invertir en pauta publicitaria al mes?</label>
+                  <label htmlFor="cf-presupuesto" data-tina-field={tf(copy, 'budgetLabel')}>{c.budgetLabel}</label>
                   <div
                     className="info-tip"
                     onMouseEnter={() => setBudgetInfo(true)}
@@ -375,9 +380,9 @@ export default function ContactSection({ data }) {
                       i
                     </button>
                     {budgetInfo && (
-                      <div id="cf-presupuesto-info" role="tooltip" className="info-tip-bubble">
-                        Es el dinero que planeas destinar cada mes a anuncios en plataformas como Google, Meta o TikTok.
-                        <strong> No es lo que pagarías a Manya</strong> por gestionar tus campañas: el fee de la agencia va aparte.
+                      <div id="cf-presupuesto-info" role="tooltip" className="info-tip-bubble" data-tina-field={tf(copy, 'budgetInfoText')}>
+                        {c.budgetInfoText}
+                        <strong data-tina-field={tf(copy, 'budgetInfoStrong')}> {c.budgetInfoStrong}</strong> {c.budgetInfoAfter}
                       </div>
                     )}
                   </div>
@@ -392,25 +397,25 @@ export default function ContactSection({ data }) {
                   className={errors.presupuesto ? 'field-error' : ''}
                   aria-describedby="cf-presupuesto-help"
                 >
-                  <option value="">Selecciona un rango</option>
+                  <option value="">{c.budgetPlaceholder}</option>
                   {BUDGET_OPTIONS.map(opt => (
                     <option key={opt} value={opt}>{opt}</option>
                   ))}
                 </select>
                 {errors.presupuesto
                   ? <span className="error-msg">{errors.presupuesto}</span>
-                  : <span id="cf-presupuesto-help" className="helper-text">Solo lo que inviertes en anuncios (Google, Meta, TikTok).</span>}
+                  : <span id="cf-presupuesto-help" className="helper-text" data-tina-field={tf(copy, 'budgetHelp')}>{c.budgetHelp}</span>}
               </div>
 
               <div className="form-group">
-                <label htmlFor="cf-objetivo">¿Cuál es tu principal objetivo?</label>
+                <label htmlFor="cf-objetivo" data-tina-field={tf(copy, 'objectiveLabel')}>{c.objectiveLabel}</label>
                 <select
                   id="cf-objetivo"
                   value={fields.objetivo}
                   onChange={e => setField('objetivo', e.target.value)}
                   className={errors.objetivo ? 'field-error' : ''}
                 >
-                  <option value="">Selecciona tu objetivo</option>
+                  <option value="">{c.objectivePlaceholder}</option>
                   {objectives.map(opt => (
                     <option key={opt} value={opt}>{opt}</option>
                   ))}
@@ -420,11 +425,11 @@ export default function ContactSection({ data }) {
 
               {fields.objetivo === ECOMMERCE_OBJECTIVE && (
                 <div className="form-group">
-                  <label htmlFor="cf-sitio">Sitio web de tu tienda</label>
+                  <label htmlFor="cf-sitio" data-tina-field={tf(copy, 'websiteLabel')}>{c.websiteLabel}</label>
                   <input
                     id="cf-sitio"
                     type="url"
-                    placeholder="https://tutienda.com"
+                    placeholder={c.websitePlaceholder}
                     value={fields.sitioWeb}
                     onChange={e => setField('sitioWeb', e.target.value.replace(/\s/g, ''))}
                     onBlur={e => setField('sitioWeb', normalizeSitioWeb(e.target.value))}
@@ -442,10 +447,10 @@ export default function ContactSection({ data }) {
                     onChange={e => setField('terms', e.target.checked)}
                   />
                   <span className="terms-checkbox-ui" />
-                  <span className="terms-text">
-                    Acepto los{' '}
-                    <a href="https://manya.pe/terminos-y-condiciones/" target="_blank" rel="noopener noreferrer">
-                      términos y condiciones
+                  <span className="terms-text" data-tina-field={tf(copy, 'termsBefore')}>
+                    {c.termsBefore}{' '}
+                    <a href="https://manya.pe/terminos-y-condiciones/" target="_blank" rel="noopener noreferrer" data-tina-field={tf(copy, 'termsLink')}>
+                      {c.termsLink}
                     </a>
                   </span>
                 </label>
@@ -460,11 +465,11 @@ export default function ContactSection({ data }) {
                     onChange={e => setField('bitacora', e.target.checked)}
                   />
                   <span className="terms-checkbox-ui" />
-                  <span className="terms-text">
-                    Acepto recibir, por correo electrónico, la newsletter "Bitácora Manya" con contenido editorial sobre marketing digital y tendencias, bajo esta{' '}
-                    <a href="https://manya.pe/politica-de-consentimiento-bitacora-manya/" target="_blank" rel="noopener noreferrer" className="terminos-link">
-                      política de consentimiento
-                    </a>.
+                  <span className="terms-text" data-tina-field={tf(copy, 'newsletterBefore')}>
+                    {c.newsletterBefore}{' '}
+                    <a href="https://manya.pe/politica-de-consentimiento-bitacora-manya/" target="_blank" rel="noopener noreferrer" className="terminos-link" data-tina-field={tf(copy, 'newsletterLink')}>
+                      {c.newsletterLink}
+                    </a>{c.newsletterAfter}
                   </span>
                 </label>
               </div>
@@ -474,6 +479,7 @@ export default function ContactSection({ data }) {
                   type="submit"
                   className={`btn-submit${sent ? ' sent' : ''}`}
                   disabled={sent || sending}
+                  data-tina-field={tf(copy, 'submitButton')}
                 >
                   {!sent && !sending && (
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="white" style={{ flexShrink: 0 }}>
@@ -481,19 +487,19 @@ export default function ContactSection({ data }) {
                     </svg>
                   )}
                   {sent
-                    ? '✓ Enviado'
+                    ? c.sentButton
                     : sending
-                    ? 'Enviando...'
-                    : 'Solicitar una reunión'}
+                    ? c.sendingButton
+                    : c.submitButton}
                 </button>
                 {!sent && (
-                  <button type="button" className="btn-back" onClick={goToStep1} disabled={sending}>
-                    ← Volver
+                  <button type="button" className="btn-back" onClick={goToStep1} disabled={sending} data-tina-field={tf(copy, 'backButton')}>
+                    {c.backButton}
                   </button>
                 )}
               </div>
-              <p className="form-note">
-                Al enviar este formulario aceptas nuestra política de privacidad. Tu información es confidencial y nunca será compartida con terceros.
+              <p className="form-note" data-tina-field={tf(copy, 'formNote')}>
+                {c.formNote}
               </p>
             </div>
           )}
@@ -507,21 +513,18 @@ export default function ContactSection({ data }) {
         closedby="any"
         onClose={onLowBudgetClose}
       >
-        <h1 id="low-budget-title">Gracias por tu interés</h1>
-        <p>
-          Hoy trabajamos con inversiones en pauta desde US$500 al mes. Con un monto menor es difícil
-          lograr resultados que de verdad muevan tu negocio, y no queremos prometerte algo que no
-          podamos cumplir.
+        <h1 id="low-budget-title" data-tina-field={tf(copy?.lowBudget, 'title')}>{lb.title}</h1>
+        <p data-tina-field={tf(copy?.lowBudget, 'paragraph1')}>
+          {lb.paragraph1}
         </p>
-        <p>
-          Por ahora no podríamos acompañarte, pero nos encantaría volver a conversar más adelante,
-          cuando tu inversión crezca.
+        <p data-tina-field={tf(copy?.lowBudget, 'paragraph2')}>
+          {lb.paragraph2}
         </p>
-        <p className="low-budget-note">
-          ¿Elegiste ese rango por error? Al cerrar este mensaje puedes elegir otro.
+        <p className="low-budget-note" data-tina-field={tf(copy?.lowBudget, 'note')}>
+          {lb.note}
         </p>
         <form method="dialog">
-          <button className="btn-hero-primary" autoFocus>Entendido</button>
+          <button className="btn-hero-primary" autoFocus data-tina-field={tf(copy?.lowBudget, 'button')}>{lb.button}</button>
         </form>
       </dialog>
 

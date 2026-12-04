@@ -1,10 +1,12 @@
 'use client'
 import { useRef, useEffect } from 'react'
 import { tinaField } from 'tinacms/dist/react'
+import { PAGE_DEFAULTS, tf, withDefaults } from './tina-copy'
 
 const EXTRA_SCROLL = 2500
 
-export default function ResultsSection({ cards }) {
+export default function ResultsSection({ cards, copy }) {
+  const c = withDefaults(copy, PAGE_DEFAULTS.results)
   const sectionRef = useRef(null)
   const h2Ref = useRef(null)
 
@@ -45,14 +47,13 @@ export default function ResultsSection({ cards }) {
       <div className="results-body">
         <div className="results-header reveal">
           <div>
-            <div className="section-num">Resultados</div>
-            <h2 className="results-reveal-h2">
-              No reportamos clics.<br />
-              <span>Reportamos revenue.</span>
+            <div className="section-num" data-tina-field={tf(copy, 'eyebrow')}>{c.eyebrow}</div>
+            <h2 className="results-reveal-h2" data-tina-field={tf(copy, 'titleLine1')}>
+              {c.titleLine1}<br />
+              <span data-tina-field={tf(copy, 'titleAccent')}>{c.titleAccent}</span>
             </h2>
-            <p className="section-sub" style={{ marginTop: '.5rem' }}>
-              Cada caso de éxito conecta inversión
-              publicitaria con crecimiento real del negocio.
+            <p className="section-sub" style={{ marginTop: '.5rem' }} data-tina-field={tf(copy, 'intro')}>
+              {c.intro}
             </p>
           </div>
         </div>
