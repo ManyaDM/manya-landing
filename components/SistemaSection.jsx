@@ -1,7 +1,7 @@
 'use client'
 import { useRef, useEffect } from 'react'
 import { tinaField } from 'tinacms/dist/react'
-import { PAGE_DEFAULTS, tf, withDefaults } from './tina-copy'
+import { tf } from './tina-copy'
 
 const SCROLL_PER_CARD = 360
 const EXTRA_SCROLL = SCROLL_PER_CARD * 5
@@ -43,8 +43,8 @@ const ICONS = {
   ),
 }
 
-export default function SistemaSection({ cards, copy }) {
-  const c = withDefaults(copy, PAGE_DEFAULTS.sistema)
+export default function SistemaSection({ cards = [], copy }) {
+  const c = copy ?? {}
   const sectionRef = useRef(null)
   const trackRef = useRef(null)
   const wrapRef = useRef(null)
@@ -87,6 +87,7 @@ export default function SistemaSection({ cards, copy }) {
       className="sistema-section"
       id="sistema"
       ref={sectionRef}
+      data-tina-field={tf(copy)}
       style={{ height: `calc(100vh + ${EXTRA_SCROLL}px)` }}
     >
       <div className="sistema-sticky">

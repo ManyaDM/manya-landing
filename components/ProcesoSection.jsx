@@ -1,9 +1,9 @@
-import { PAGE_DEFAULTS, tf, withDefaults } from './tina-copy'
+import { tf } from './tina-copy'
 
-export default function ProcesoSection({ steps, copy }) {
-  const c = withDefaults(copy, PAGE_DEFAULTS.proceso)
+export default function ProcesoSection({ steps = [], copy }) {
+  const c = copy ?? {}
   return (
-    <section className="proceso-section" id="proceso">
+    <section className="proceso-section" id="proceso" data-tina-field={tf(copy)}>
       <div className="proceso-header reveal">
         <div className="section-num" data-tina-field={tf(copy, 'eyebrow')}>{c.eyebrow}</div>
         <h2 className="section-title" data-tina-field={tf(copy, 'title')}>{c.title}</h2>

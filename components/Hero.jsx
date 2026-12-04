@@ -1,14 +1,14 @@
 'use client'
 import { useRef, useEffect } from 'react'
 import { tinaField } from 'tinacms/dist/react'
-import { PAGE_DEFAULTS, tf } from './tina-copy'
+import { tf } from './tina-copy'
 
 const MAX_OFFSET_X = 55
 const MAX_OFFSET_Y = 40
 const LERP_FACTOR = 0.07
 
 export default function Hero({ data, tinaRef, badges }) {
-  const logos = badges ?? PAGE_DEFAULTS.heroBadges
+  const logos = badges ?? []
   const heroRef = useRef(null)
   const svgRef = useRef(null)
 
@@ -53,7 +53,7 @@ export default function Hero({ data, tinaRef, badges }) {
   }, [])
 
   return (
-    <section className="hero" ref={heroRef}>
+    <section className="hero" ref={heroRef} data-tina-field={tf(tinaRef)}>
       <svg ref={svgRef} className="hero-bg-shape" viewBox="0 0 600 600" fill="none">
         <circle cx="300" cy="300" r="280" stroke="white" strokeWidth="3" />
         <circle cx="300" cy="300" r="220" stroke="white" strokeWidth="3" />

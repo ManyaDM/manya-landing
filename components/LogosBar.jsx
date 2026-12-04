@@ -1,11 +1,11 @@
-import { PAGE_DEFAULTS, tf } from './tina-copy'
+import { tf } from './tina-copy'
 
 export default function LogosBar({ copy }) {
-  const logos = copy?.items ?? PAGE_DEFAULTS.logos.items
+  const logos = copy?.items ?? []
   const track = [...logos, ...logos]
   return (
-    <div className="logos-bar">
-      <div className="logos-label" data-tina-field={tf(copy, 'label')}>{copy?.label ?? PAGE_DEFAULTS.logos.label}</div>
+    <div className="logos-bar" data-tina-field={tf(copy)}>
+      <div className="logos-label" data-tina-field={tf(copy, 'label')}>{copy?.label ?? ''}</div>
       <div className="logos-carousel">
         <div className="logos-track">
           {track.map((logo, i) => (

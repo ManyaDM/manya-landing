@@ -1,7 +1,7 @@
 'use client'
 import { useState, useEffect, useRef } from 'react'
 import { captureUtms, EMPTY_UTMS } from '@/lib/utm'
-import { PAGE_DEFAULTS, tf, withDefaults } from './tina-copy'
+import { tf } from './tina-copy'
 
 const BUDGET_OPTIONS = [
   'Menos de US$500',
@@ -81,9 +81,9 @@ function buildWAUrl(fields) {
 }
 
 export default function ContactSection({ data, copy }) {
-  const { sectionTitle, sectionDesc, tagline, trustItems, objectives } = data
-  const c = withDefaults(copy, PAGE_DEFAULTS.contact)
-  const lb = withDefaults(copy?.lowBudget, PAGE_DEFAULTS.contact.lowBudget)
+  const { sectionTitle, sectionDesc, tagline, trustItems = [], objectives = [] } = data ?? {}
+  const c = copy ?? {}
+  const lb = copy?.lowBudget ?? {}
   const stepTitles = [c.step1Title, c.step2Title]
   const stepTitleFields = ['step1Title', 'step2Title']
 
@@ -232,7 +232,7 @@ export default function ContactSection({ data, copy }) {
 
 
   return (
-    <section className="results-section">
+    <section className="results-section" data-tina-field={tf(copy)}>
       <div className="contact-wrap">
         <div className="contact-info reveal">
           <div className="section-num" data-tina-field={tf(copy, 'eyebrow')}>{c.eyebrow}</div>
