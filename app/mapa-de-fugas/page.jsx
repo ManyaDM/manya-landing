@@ -1,4 +1,5 @@
-import MapaDeFugas from './MapaDeFugas'
+import client from '@/tina/__generated__/client'
+import MapaDeFugasPageClient from './page-client'
 
 export const metadata = {
   title: 'Mapa de Fugas | Manya',
@@ -19,6 +20,13 @@ export const viewport = {
   colorScheme: 'light',
 }
 
-export default function MapaDeFugasPage() {
-  return <MapaDeFugas />
+async function tryQuery(fn) {
+  try { return await fn() } catch { return null }
+}
+
+export default async function MapaDeFugasPage() {
+  const result = await tryQuery(
+    () => client.queries.mapaDeFugasPage({ relativePath: 'mapa-de-fugas.json' })
+  )
+  return <MapaDeFugasPageClient result={result} />
 }

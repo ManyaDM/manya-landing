@@ -1,6 +1,7 @@
 'use client'
 import { useRef, useEffect } from 'react'
 import { tinaField } from 'tinacms/dist/react'
+import { PAGE_DEFAULTS, tf, withDefaults } from './tina-copy'
 
 const SCROLL_PER_CARD = 360
 const EXTRA_SCROLL = SCROLL_PER_CARD * 5
@@ -44,7 +45,8 @@ const ICONS = {
   ),
 }
 
-export default function PainSection({ cards }) {
+export default function PainSection({ cards, copy }) {
+  const c = withDefaults(copy, PAGE_DEFAULTS.pain)
   const sectionRef = useRef(null)
   const trackRef = useRef(null)
   const wrapRef = useRef(null)
@@ -92,11 +94,10 @@ export default function PainSection({ cards }) {
       <div className="pain-sticky">
         <div className="pain-sticky-header reveal">
           <div>
-            <div className="section-num">El problema</div>
-            <h2 className="section-title">¿Por qué tu inversión<br />en ads no genera resultados?</h2>
-            <div className="section-sub">
-              El crecimiento digital no debería ser un proceso complejo, lento o frustrante.
-              Si lo es, algo en el sistema está roto.
+            <div className="section-num" data-tina-field={tf(copy, 'eyebrow')}>{c.eyebrow}</div>
+            <h2 className="section-title" data-tina-field={tf(copy, 'titleLine1')}>{c.titleLine1}<br />{c.titleLine2}</h2>
+            <div className="section-sub" data-tina-field={tf(copy, 'intro')}>
+              {c.intro}
             </div>
           </div>
         </div>

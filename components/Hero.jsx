@@ -1,27 +1,14 @@
 'use client'
 import { useRef, useEffect } from 'react'
 import { tinaField } from 'tinacms/dist/react'
+import { PAGE_DEFAULTS, tf } from './tina-copy'
 
 const MAX_OFFSET_X = 55
 const MAX_OFFSET_Y = 40
 const LERP_FACTOR = 0.07
 
-const logos = [
-  {
-    src: 'https://manya.pe/wp-content/uploads/2025/03/Facebook-Marketing-Partner-badge.webp',
-    alt: 'Facebook Marketing Partner',
-  },
-  {
-    src: 'https://manya.pe/wp-content/uploads/2025/03/premier-partner25.svg',
-    alt: 'Google Premier Partner 2025',
-  },
-  {
-    src: 'https://manya.pe/wp-content/uploads/2025/03/kommo_badge_light.svg',
-    alt: 'Kommo Partner',
-  },
-]
-
-export default function Hero({ data, tinaRef }) {
+export default function Hero({ data, tinaRef, badges }) {
+  const logos = badges ?? PAGE_DEFAULTS.heroBadges
   const heroRef = useRef(null)
   const svgRef = useRef(null)
 
@@ -131,7 +118,7 @@ export default function Hero({ data, tinaRef }) {
           {logos.map((logo, i) => (
             <div key={logo.alt} className="hero-logo-item" style={{ animationDelay: `${-i * 4}s` }}>
               <div className="hero-logo-card">
-                <img src={logo.src} alt={logo.alt} className="hero-logo-img" loading="eager" />
+                <img src={logo.src} alt={logo.alt} className="hero-logo-img" loading="eager" data-tina-field={tf(logo, 'src')} />
               </div>
             </div>
           ))}

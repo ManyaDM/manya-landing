@@ -1,5 +1,6 @@
 'use client'
 import Link from 'next/link'
+import { useTina } from 'tinacms/dist/react'
 
 const SERVICE_ICONS = {
   performance: (
@@ -40,9 +41,28 @@ const SERVICE_ICONS = {
       <circle cx="12" cy="12" r="3" />
     </svg>
   ),
+  fugas: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+      <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
+    </svg>
+  ),
 }
 
-export default function HomeClient({ services }) {
+function sortByOrder(services) {
+  return [...services].sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+}
+
+function HomeTina({ tinaServices }) {
+  const { data } = useTina(tinaServices)
+  return <HomeView services={sortByOrder(data.serviceConnection.edges.map((e) => e.node))} />
+}
+
+export default function HomeClient({ tinaServices, services }) {
+  if (tinaServices) return <HomeTina tinaServices={tinaServices} />
+  return <HomeView services={sortByOrder(services)} />
+}
+
+function HomeView({ services }) {
 
   return (
     <>

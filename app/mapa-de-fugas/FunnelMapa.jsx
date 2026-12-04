@@ -4,6 +4,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { J, JOURNEY_LABELS, STAGE_ICONS } from './funnel-stages'
 import { ICONS } from './funnel-icons'
+import { tf, withDefaults } from '@/components/tina-copy'
+import mapaDefaults from '@/content/mapa-de-fugas.json'
 
 const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`
 
@@ -67,12 +69,27 @@ const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia('
 export default function FunnelMapa({
   journey = 'chat',
   marked = EMPTY,
+  copy,
   onJourneyChange,
   onMark,
   onStageView,
   onBook,
 }) {
-  const stages = J[journey]
+  const funnelCopy = copy?.funnel
+  const funnel = withDefaults(funnelCopy, mapaDefaults.funnel)
+  // Display copy (lose/win/r) is editable; the stage key and title stay in code because the
+  // title is also submitted as `fugas` to the lead and booking APIs.
+  const stageCopies = copy?.stages?.[journey]
+  const stages = J[journey].map((s, i) => {
+    const sc = stageCopies?.[i]
+    return {
+      ...s,
+      lose: Array.isArray(sc?.lose) && sc.lose.length === s.lose.length ? sc.lose : s.lose,
+      win: Array.isArray(sc?.win) && sc.win.length === s.win.length ? sc.win : s.win,
+      r: sc?.r != null ? sc.r : s.r,
+    }
+  })
+  const stageCopyAt = (i) => stageCopies?.[i]
   const last = stages.length - 1
   const [open, setOpen] = useState(null)
   const [view, setView] = useState('lose')
@@ -347,12 +364,12 @@ export default function FunnelMapa({
   return (
     <section className="fn-wrap l3-card" id="embudo" aria-labelledby="l3-title">
       <header className="l3-head">
-        <h2 id="l3-title" className="l3-title">¿Dónde se te frena la venta?</h2>
-        <p className="l3-lead">Marca dónde se te escapa la venta y arma tu mapa de fugas.</p>
+        <h2 id="l3-title" className="l3-title" data-tina-field={tf(funnelCopy, 'title')}>{funnel.title}</h2>
+        <p className="l3-lead" data-tina-field={tf(funnelCopy, 'lead')}>{funnel.lead}</p>
       </header>
 
       <div className="l3-step">
-        <p className="l3-step-lbl" id="l3-s1"><span className="l3-step-n" aria-hidden="true">1</span>¿Cómo te compran?</p>
+        <p className="l3-step-lbl" id="l3-s1" data-tina-field={tf(funnelCopy, 'stepHow')}><span className="l3-step-n" aria-hidden="true">1</span>{funnel.stepHow}</p>
         <div className="tabs" role="group" aria-labelledby="l3-s1">
           {Object.keys(JOURNEY_LABELS).map((j) => (
             <button key={j} type="button" className="tab" aria-pressed={journey === j} onClick={() => changeJourney(j)}>
@@ -365,7 +382,7 @@ export default function FunnelMapa({
 
       <div className="l3-step">
         <div className="l3-step-row">
-          <p className="l3-step-lbl" id="l3-s2"><span className="l3-step-n" aria-hidden="true">2</span>Revisa cada etapa</p>
+          <p className="l3-step-lbl" id="l3-s2" data-tina-field={tf(funnelCopy, 'stepReview')}><span className="l3-step-n" aria-hidden="true">2</span>{funnel.stepReview}</p>
           {/* The bar below is the only visible progress; the text stays for screen readers. */}
           <p className="sr-only" aria-live="polite">{progress}{leakTxt}</p>
           {/* Always mounted (hidden at 0) so the drop has somewhere to fall, even on the first leak. */}
@@ -386,6 +403,7 @@ export default function FunnelMapa({
             const isOpen = open === i
             const mine = Boolean(marked?.[journey]?.[s.k])
             const wasSeen = Boolean(seen?.[journey]?.[s.k])
+            const sc = stageCopyAt(i)
             return (
               <div
                 key={`${journey}-${s.k}`}
@@ -428,7 +446,7 @@ export default function FunnelMapa({
                           <li className="l3-node" key={j}>
                             <span className="l3-ic" aria-hidden="true" dangerouslySetInnerHTML={html(`beat|${s.k}|${view}|${j}`, () => beatIcon(s.k, view, j))} />
                             <span className="l3-txt">
-                              <span className="l3-tx">{t}</span>
+                              <span className="l3-tx" data-tina-field={tf(sc, view, j)}>{t}</span>
                             </span>
                           </li>
                         ))}
@@ -438,23 +456,23 @@ export default function FunnelMapa({
                           // Revisiting a stage already marked as a leak: move on or undo the mark. Booking
                           // lives in the fixed bottom bar (2+ leaks), not inside the stage.
                           <div className="l3-reward">
-                            <button type="button" className="l3-btn l3-btn-pri l3-btn-full" onClick={() => next(i)}>{i < last ? 'Siguiente etapa' : 'Ver mi mapa'} →</button>
-                            <button type="button" className="l3-link l3-unmark" onClick={() => setMark(s.k, false)}>Quitar marca</button>
+                            <button type="button" className="l3-btn l3-btn-pri l3-btn-full" data-tina-field={tf(funnelCopy, i < last ? 'nextStage' : 'viewMap')} onClick={() => next(i)}>{i < last ? funnel.nextStage : funnel.viewMap} →</button>
+                            <button type="button" className="l3-link l3-unmark" data-tina-field={tf(funnelCopy, 'unmark')} onClick={() => setMark(s.k, false)}>{funnel.unmark}</button>
                           </div>
                         ) : (
                           <>
                             {/* Asked about the stage, not the story on screen, so it reads the same on both tabs. */}
-                            <p className="l3-ask-q">¿Pierdes la venta en esta etapa?</p>
+                            <p className="l3-ask-q" data-tina-field={tf(funnelCopy, 'ask')}>{funnel.ask}</p>
                             <div className="l3-btns">
-                              <button type="button" className="l3-btn l3-btn-pri" onClick={() => answer(i, true)}>Sí, pierdo la venta</button>
-                              <button type="button" className="l3-btn l3-btn-sec" onClick={() => answer(i, false)}>{i < last ? 'No, siguiente etapa' : 'No, ver mi mapa'}</button>
+                              <button type="button" className="l3-btn l3-btn-pri" data-tina-field={tf(funnelCopy, 'yes')} onClick={() => answer(i, true)}>{funnel.yes}</button>
+                              <button type="button" className="l3-btn l3-btn-sec" data-tina-field={tf(funnelCopy, i < last ? 'noNext' : 'noMap')} onClick={() => answer(i, false)}>{i < last ? funnel.noNext : funnel.noMap}</button>
                             </div>
                             {/* Subtle nudge once there are 2+ leaks: the visitor may book now instead of
                                 walking the rest of the funnel. A quiet note with a text link, not a button. */}
                             {leaks.length >= 2 && (
-                              <p className="l3-note">
-                                Ya tienes {leaks.length} fugas.{' '}
-                                <button type="button" className="l3-note-link" onClick={() => onBook?.('fuga')}>¿Agendamos?</button>
+                              <p className="l3-note" data-tina-field={tf(funnelCopy, 'notePrefix')}>
+                                {funnel.notePrefix} {leaks.length} {funnel.noteSuffix}{' '}
+                                <button type="button" className="l3-note-link" data-tina-field={tf(funnelCopy, 'noteLink')} onClick={() => onBook?.('fuga')}>{funnel.noteLink}</button>
                               </p>
                             )}
                           </>
@@ -471,41 +489,44 @@ export default function FunnelMapa({
         {/* Shortcut to the map only once there is something worth seeing: 2+ leaks. On the last stage
             "No, ver mi mapa" already does the same, so it is not repeated there. */}
         {!done && leaks.length >= 2 && open !== last && (
-          <button type="button" className="l3-link l3-skip" onClick={finish}>Ver mi mapa ahora →</button>
+          <button type="button" className="l3-link l3-skip" data-tina-field={tf(funnelCopy, 'skip')} onClick={finish}>{funnel.skip}</button>
         )}
       </div>
 
       {done && (
         <section className="l3-step l3-sum" ref={summaryRef} aria-labelledby="l3-sum-title">
-          <p className="l3-step-lbl"><span className="l3-step-n" aria-hidden="true">3</span>Tu mapa de fugas</p>
+          <p className="l3-step-lbl"><span className="l3-step-n" aria-hidden="true">3</span>{funnel.stepMap}</p>
           <h3 id="l3-sum-title" tabIndex={-1}>
             {leaks.length
-              ? `Marcaste ${leaks.length} ${leaks.length === 1 ? 'etapa' : 'etapas'} donde se frena tu venta`
-              : 'No marcaste ninguna etapa'}
+              ? `${funnel.summaryTitlePrefix} ${leaks.length} ${leaks.length === 1 ? funnel.summaryTitleOne : funnel.summaryTitleMany} ${funnel.summaryTitleSuffix}`
+              : funnel.summaryEmptyTitle}
           </h3>
           {leaks.length ? (
             // The map is a funnel in miniature made of the leaks, each with what the prediagnosis reviews there.
             <ol className="l3-map">
-              {leaks.map((s, i) => (
-                <li key={s.k} className="l3-map-row" data-leak="" style={{ '--i': i }}>
-                  <span className="l3-map-bar">
-                    <span className="l3-map-n" aria-hidden="true">{stages.indexOf(s) + 1}</span>
-                    <span className="l3-map-t">{s.t}</span>
-                    <span className="l3-map-drop" aria-hidden="true" />
-                  </span>
-                  <p className="l3-map-rev">{s.r}</p>
-                </li>
-              ))}
+              {leaks.map((s, i) => {
+                const sc = stageCopyAt(stages.indexOf(s))
+                return (
+                  <li key={s.k} className="l3-map-row" data-leak="" style={{ '--i': i }}>
+                    <span className="l3-map-bar">
+                      <span className="l3-map-n" aria-hidden="true">{stages.indexOf(s) + 1}</span>
+                      <span className="l3-map-t">{s.t}</span>
+                      <span className="l3-map-drop" aria-hidden="true" />
+                    </span>
+                    <p className="l3-map-rev" data-tina-field={tf(sc, 'r')}>{s.r}</p>
+                  </li>
+                )
+              })}
             </ol>
           ) : (
-            <p className="l3-sum-txt">Igual podemos revisar tu recorrido completo y confirmar si hay una fuga que no se ve a simple vista.</p>
+            <p className="l3-sum-txt" data-tina-field={tf(funnelCopy, 'summaryEmptyBody')}>{funnel.summaryEmptyBody}</p>
           )}
-          <p className="l3-sum-txt">En la reunión revisamos {leaks.length === 1 ? 'esa etapa' : leaks.length ? 'esas etapas' : 'tu recorrido'} contigo y te decimos qué conviene comprobar primero.</p>
-          <button type="button" className="v4-btn v4-btn-pri v4-btn-full" onClick={() => onBook?.('fuga')}>
-            {leaks.length ? 'Agendar mi cita' : 'Agendar prediagnóstico'}
+          <p className="l3-sum-txt" data-tina-field={tf(funnelCopy, 'summaryIntroPrefix')}>{funnel.summaryIntroPrefix} {leaks.length === 1 ? funnel.summaryStageOne : leaks.length ? funnel.summaryStageMany : funnel.summaryStageNone} {funnel.summaryIntroOutro}</p>
+          <button type="button" className="v4-btn v4-btn-pri v4-btn-full" data-tina-field={tf(funnelCopy, leaks.length ? 'bookLeaks' : 'bookDefault')} onClick={() => onBook?.('fuga')}>
+            {leaks.length ? funnel.bookLeaks : funnel.bookDefault}
           </button>
-          <p className="l3-sum-meta">Presencial en Barranco o por Google Meet</p>
-          <button type="button" className="l3-link l3-again" onClick={() => { setDone(false); show(0, { move: true }) }}>Volver a revisar las etapas</button>
+          <p className="l3-sum-meta" data-tina-field={tf(funnelCopy, 'meta')}>{funnel.meta}</p>
+          <button type="button" className="l3-link l3-again" data-tina-field={tf(funnelCopy, 'reviewAgain')} onClick={() => { setDone(false); show(0, { move: true }) }}>{funnel.reviewAgain}</button>
         </section>
       )}
     </section>
