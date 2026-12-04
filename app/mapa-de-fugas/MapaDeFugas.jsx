@@ -8,6 +8,8 @@ import { createTracker } from '@/lib/mdf-analytics'
 import { COUNTRIES } from './countries'
 import FunnelMapa from './FunnelMapa'
 import { J, JOURNEY_LABELS } from './funnel-stages'
+import { tf, withDefaults } from '@/components/tina-copy'
+import mapaDefaults from '@/content/mapa-de-fugas.json'
 import './mapa-de-fugas.css'
 import './funnel-v3.css'
 
@@ -66,13 +68,6 @@ function rucOk(v) {
   return d === Number(r[10])
 }
 
-
-const CASES = [
-  { tag: 'Fuga en ¿Ven tu anuncio?', num: '5.4×', lbl: 'más oportunidades de venta', txt: 'Storange tocó techo con Google Ads. Movimos la demanda a Meta + WhatsApp: +62% de clientes nuevos desde el segundo mes.', per: '8 meses · 2025–2026', logo: { src: '/mapa-de-fugas/logo-storange.png', width: 1000, height: 148, alt: 'Storange' } },
-  { tag: 'Fuga en ¿Es fácil escribirte?', num: '−61.8%', lbl: 'de costo por lead', txt: 'ROVCAL venía de una agencia sin métricas. Ordenamos landings, formularios y trazabilidad: 13 propiedades vendidas.', per: '15 meses · 2025–2026', logo: { src: '/mapa-de-fugas/logo-rovcal.webp', width: 337, height: 116, alt: 'ROVCAL', navy: true } },
-  { tag: 'Fuga en ¿Llegan a la reunión?', num: '−51.5%', lbl: 'de costo por asistente', txt: 'Colegio Bertolt Brecht no sabía qué pasaba con cada lead en sus 3 sedes. Con CRM y confirmación automática, +80% de asistentes.', per: '3 meses · 2025', logo: { src: '/mapa-de-fugas/logo-bertolt-brecht.png', width: 140, height: 46, alt: 'Colegio Bertolt Brecht', large: true } },
-  { tag: 'Fuga en ¿Tu reunión convence?', num: '+139%', lbl: 'en ventas generadas', txt: 'SAM Taller venía de dos agencias. No era generar leads: era cerrarlos. El ROAS pasó de 4.98× a 9.48×.', per: 'Q1 · 2026', logo: { src: '/mapa-de-fugas/logo-sam.svg', width: 500, height: 500, alt: 'SAM Taller' } },
-]
 
 const INVERSION_TO_PAUTA = {
   'no-invierte': 'nada',
@@ -210,7 +205,16 @@ function DayRail({ children }) {
   )
 }
 
-export default function MapaDeFugas() {
+export default function MapaDeFugas({ copy }) {
+  const heroCopy = copy?.hero
+  const hero = withDefaults(heroCopy, mapaDefaults.hero)
+  const funnelCopy = copy?.funnel
+  const funnel = withDefaults(funnelCopy, mapaDefaults.funnel)
+  const casesCopy = copy?.cases
+  const casesSection = withDefaults(casesCopy, mapaDefaults.cases)
+  const caseItems = casesSection.items.map((item, i) => withDefaults(item, mapaDefaults.cases.items[i] || {}))
+  const sheetCopy = copy?.sheet
+  const sheet = withDefaults(sheetCopy, mapaDefaults.sheet)
   const [journey, setJourney] = useState('chat')
   const [marked, setMarked] = useState({ reunion: {}, chat: {}, tienda: {} })
   const [sheetOpen, setSheetOpen] = useState(false)
@@ -456,18 +460,19 @@ export default function MapaDeFugas() {
           <div className="v4-wrap">
             <div className="hero-copy">
               <h1>
-                <span className="ln">Inviertes en marketing.</span>
-                <span className="line2"><span className="hot">Esperabas más</span> <mark className="hl">ventas.</mark></span>
+                <span className="ln" data-tina-field={tf(heroCopy, 'titleLine1')}>{hero.titleLine1}</span>
+                <span className="line2"><span className="hot" data-tina-field={tf(heroCopy, 'titleLine2Before')}>{hero.titleLine2Before}</span> <mark className="hl" data-tina-field={tf(heroCopy, 'titleLine2Highlight')}>{hero.titleLine2Highlight}</mark></span>
               </h1>
-              <p className="sub">En la reunión revisamos cómo te encuentran tus clientes, dónde se frenan y qué conviene comprobar primero.</p>
+              <p className="sub" data-tina-field={tf(heroCopy, 'subtitle')}>{hero.subtitle}</p>
               <div className="hero-ctas">
-                <button className="v4-btn v4-btn-pri" data-cta="hero" data-open-book onClick={() => openBook('hero')}>Agendar prediagnóstico</button>
+                <button className="v4-btn v4-btn-pri" data-cta="hero" data-open-book data-tina-field={tf(heroCopy, 'cta')} onClick={() => openBook('hero')}>{hero.cta}</button>
               </div>
             </div>
 
             <FunnelMapa
               journey={journey}
               marked={marked}
+              copy={copy}
               onJourneyChange={setJourney}
               onMark={markStage}
               onStageView={(stage) => trackEvent('stage_tab_view', { stage })}
@@ -479,48 +484,52 @@ export default function MapaDeFugas() {
         <section className="sec">
           <div className="v4-wrap">
             <div className="sec-head">
-              <span className="kick">Casos</span>
-              <h2>Esto pasa cuando se arreglan <span className="mark">las fugas</span></h2>
+              <span className="kick" data-tina-field={tf(casesCopy, 'kicker')}>{casesSection.kicker}</span>
+              <h2 data-tina-field={tf(casesCopy, 'titleLead')}>{casesSection.titleLead} <span className="mark" data-tina-field={tf(casesCopy, 'titleAccent')}>{casesSection.titleAccent}</span></h2>
             </div>
             <div className="rail" ref={caseRailRef} onScroll={onCaseScroll}>
-              {CASES.map((c, i) => (
-                <article className="cs" key={i}>
-                  <header className="cs-top">
-                    <div className="cs-logo">
-                      {c.logo ? (
-                        <Image
-                          src={c.logo.src}
-                          alt={c.logo.alt}
-                          width={c.logo.width}
-                          height={c.logo.height}
-                          className={`cs-logo-img${c.logo.navy ? ' cs-logo-navy' : ''}${c.logo.large ? ' cs-logo-lg' : ''}`}
-                        />
-                      ) : (
-                        <span className="cs-wordmark">{c.wordmark}</span>
-                      )}
-                    </div>
-                    <p className="cs-tag">Fuga en <span className="cs-stage">{c.tag.replace("Fuga en ", "")}</span></p>
-                  </header>
-                  <div className="cs-num">{c.num}</div>
-                  <p className="cs-lbl">{c.lbl}</p>
-                  <p className="cs-txt">{c.txt}</p>
-                  <span className="cs-per">{c.per}</span>
-                </article>
-              ))}
+              {caseItems.map((c, i) => {
+                const caseCopy = casesCopy?.items?.[i]
+                return (
+                  <article className="cs" key={i}>
+                    <header className="cs-top">
+                      <div className="cs-logo">
+                        {c.logo ? (
+                          <Image
+                            src={c.logo.src}
+                            alt={c.logo.alt}
+                            width={c.logo.width}
+                            height={c.logo.height}
+                            className={`cs-logo-img${c.logo.navy ? ' cs-logo-navy' : ''}${c.logo.large ? ' cs-logo-lg' : ''}`}
+                            data-tina-field={tf(caseCopy?.logo, 'src')}
+                          />
+                        ) : (
+                          <span className="cs-wordmark">{c.wordmark}</span>
+                        )}
+                      </div>
+                      <p className="cs-tag">{casesSection.tagPrefix} <span className="cs-stage" data-tina-field={tf(caseCopy, 'tag')}>{c.tag}</span></p>
+                    </header>
+                    <div className="cs-num" data-tina-field={tf(caseCopy, 'num')}>{c.num}</div>
+                    <p className="cs-lbl" data-tina-field={tf(caseCopy, 'label')}>{c.label}</p>
+                    <p className="cs-txt" data-tina-field={tf(caseCopy, 'text')}>{c.text}</p>
+                    <span className="cs-per" data-tina-field={tf(caseCopy, 'period')}>{c.period}</span>
+                  </article>
+                )
+              })}
             </div>
             <div className="dots">
-              {CASES.map((_, i) => (
+              {caseItems.map((_, i) => (
                 <button key={i} className="dot" aria-current={caseDot === i} aria-label={`Caso ${i + 1}`} onClick={() => caseRailRef.current?.children[i]?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' })} />
               ))}
             </div>
-            <p className="foot-note">Resultados de corregir fugas. El prediagnóstico dice cuál te toca a ti. <a href="https://manya.pe/presentacion" target="_blank" rel="noopener">Ver más casos →</a></p>
+            <p className="foot-note" data-tina-field={tf(casesCopy, 'footNote')}>{casesSection.footNote} <a href="https://manya.pe/presentacion" target="_blank" rel="noopener" data-tina-field={tf(casesCopy, 'footLink')}>{casesSection.footLink}</a></p>
           </div>
         </section>
       </div>
 
       <div className="bar">
         <button className="v4-btn v4-btn-pri v4-btn-full" data-cta="sticky" data-open-book onClick={() => openBook('sticky')}>
-          {leaks.length ? 'Agendar mi cita' : 'Agendar prediagnóstico'}
+          {leaks.length ? funnel.bookLeaks : funnel.bookDefault}
         </button>
       </div>
 
@@ -533,41 +542,41 @@ export default function MapaDeFugas() {
             {step === 1 && (
               <div data-step="1">
                 <div className="prog"><i className="on" /><i /><em>1/2</em></div>
-                <h3 id="bk-t" ref={sheetTitleRef} tabIndex={-1}>Cuéntanos de tu negocio</h3>
-                <div className="f-hint"><b>{leaks.length ? 'Llegas con tu mapa:' : 'Sin costo.'}</b> {leaks.length ? leaks.map((s) => s.t).join(' · ') : 'No es una llamada de ventas: sales con tu orden de ataque, contrates o no.'}</div>
+                <h3 id="bk-t" ref={sheetTitleRef} tabIndex={-1} data-tina-field={tf(sheetCopy, 'step1Title')}>{sheet.step1Title}</h3>
+                <div className="f-hint" data-tina-field={leaks.length ? undefined : tf(sheetCopy, 'hintFreeBody')}><b data-tina-field={tf(sheetCopy, leaks.length ? 'hintMapPrefix' : 'hintFreeBold')}>{leaks.length ? sheet.hintMapPrefix : sheet.hintFreeBold}</b> {leaks.length ? leaks.map((s) => s.t).join(' · ') : sheet.hintFreeBody}</div>
                 <form id="leadForm" noValidate onSubmit={submitLead}>
                   <div className={`fld${errors.nombre ? ' bad' : ''}`} data-field="nombre">
-                    <label htmlFor="nombre">Tu nombre</label>
-                    <input id="nombre" name="nombre" autoComplete="name" placeholder="Nombre y apellido" value={form.nombre} onChange={(e) => setField('nombre', e.target.value)} />
+                    <label htmlFor="nombre" data-tina-field={tf(sheetCopy, 'nameLabel')}>{sheet.nameLabel}</label>
+                    <input id="nombre" name="nombre" autoComplete="name" placeholder={sheet.namePlaceholder} value={form.nombre} onChange={(e) => setField('nombre', e.target.value)} />
                     {errors.nombre && <p className="msg">{errors.nombre}</p>}
                   </div>
                   <div className="two">
                     <div className={`fld${errors.empresa ? ' bad' : ''}`} data-field="empresa">
-                      <label htmlFor="empresa">Empresa</label>
-                      <input id="empresa" name="empresa" autoComplete="organization" placeholder="Nombre" value={form.empresa} onChange={(e) => setField('empresa', e.target.value)} />
+                      <label htmlFor="empresa" data-tina-field={tf(sheetCopy, 'companyLabel')}>{sheet.companyLabel}</label>
+                      <input id="empresa" name="empresa" autoComplete="organization" placeholder={sheet.companyPlaceholder} value={form.empresa} onChange={(e) => setField('empresa', e.target.value)} />
                       {errors.empresa && <p className="msg">{errors.empresa}</p>}
                     </div>
                     <div className={`fld${errors.ruc ? ' bad' : ''}`} data-field="ruc">
-                      <label htmlFor="ruc">RUC</label>
-                      <input id="ruc" name="ruc" inputMode="numeric" maxLength={11} placeholder="20123456789" value={form.ruc} onChange={(e) => setField('ruc', e.target.value)} onBlur={() => { const v = form.ruc.replace(/\D/g, ''); if (v && !rucOk(v)) setErrors((prev) => ({ ...prev, ruc: 'Revisa tu RUC: debe tener 11 dígitos y ser válido' })) }} />
+                      <label htmlFor="ruc" data-tina-field={tf(sheetCopy, 'rucLabel')}>{sheet.rucLabel}</label>
+                      <input id="ruc" name="ruc" inputMode="numeric" maxLength={11} placeholder={sheet.rucPlaceholder} value={form.ruc} onChange={(e) => setField('ruc', e.target.value)} onBlur={() => { const v = form.ruc.replace(/\D/g, ''); if (v && !rucOk(v)) setErrors((prev) => ({ ...prev, ruc: 'Revisa tu RUC: debe tener 11 dígitos y ser válido' })) }} />
                       {errors.ruc && <p className="msg">{errors.ruc}</p>}
                     </div>
                   </div>
                   <div className={`fld${errors.telefono ? ' bad' : ''}`} data-field="telefono">
-                    <label htmlFor="telefono">Teléfono</label>
+                    <label htmlFor="telefono" data-tina-field={tf(sheetCopy, 'phoneLabel')}>{sheet.phoneLabel}</label>
                     <div className="tel">
                       <CountryPicker value={form.cc} countryCode={form.ccCountry} onChange={(c) => { setField('cc', c.dial); setField('ccCountry', c.code) }} />
-                      <input id="telefono" name="telefono" type="tel" inputMode="tel" autoComplete="tel-national" placeholder="999 000 000" value={form.telefono} onChange={(e) => setField('telefono', e.target.value)} />
+                      <input id="telefono" name="telefono" type="tel" inputMode="tel" autoComplete="tel-national" placeholder={sheet.phonePlaceholder} value={form.telefono} onChange={(e) => setField('telefono', e.target.value)} />
                     </div>
                     {errors.telefono && <p className="msg">{errors.telefono}</p>}
                   </div>
                   <div className={`fld${errors.correo ? ' bad' : ''}`} data-field="correo">
-                    <label htmlFor="correo">Correo</label>
-                    <input id="correo" name="correo" type="email" autoComplete="email" placeholder="nombre@empresa.com" value={form.correo} onChange={(e) => setField('correo', e.target.value)} />
+                    <label htmlFor="correo" data-tina-field={tf(sheetCopy, 'emailLabel')}>{sheet.emailLabel}</label>
+                    <input id="correo" name="correo" type="email" autoComplete="email" placeholder={sheet.emailPlaceholder} value={form.correo} onChange={(e) => setField('correo', e.target.value)} />
                     {errors.correo && <p className="msg">{errors.correo}</p>}
                   </div>
                   <div className={`fld${errors.inversion ? ' bad' : ''}`} data-field="inversion">
-                    <label htmlFor="inversion">Inversión mensual en pauta</label>
+                    <label htmlFor="inversion" data-tina-field={tf(sheetCopy, 'investmentLabel')}>{sheet.investmentLabel}</label>
                     <select id="inversion" name="inversion" className={form.inversion ? undefined : 'is-placeholder'} value={form.inversion} onChange={(e) => setField('inversion', e.target.value)}>
                       <option value="" disabled>Elige un rango</option>
                       <option value="no-invierte">Todavía no invierto</option>
@@ -582,12 +591,12 @@ export default function MapaDeFugas() {
                   <input id="sitio" name="sitio" value={form.sitio} onChange={(e) => setField('sitio', e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true" className="hp" />
                   <label className={`cons${errors.consent ? ' bad' : ''}`}>
                     <input type="checkbox" id="consent" checked={form.consent} onChange={(e) => setField('consent', e.target.checked)} />
-                    <span>Acepto que Manya me contacte por esta solicitud. <a href="https://manya.pe/terminos-y-condiciones/" target="_blank" rel="noopener">Privacidad</a></span>
+                    <span data-tina-field={tf(sheetCopy, 'consentBefore')}>{sheet.consentBefore} <a href="https://manya.pe/terminos-y-condiciones/" target="_blank" rel="noopener" data-tina-field={tf(sheetCopy, 'consentLink')}>{sheet.consentLink}</a></span>
                     {errors.consent && <span className="msg">{errors.consent}</span>}
                   </label>
                   {formError && <p className="err on" role="alert">{formError}</p>}
                   <button id="submitBtn" className="v4-btn v4-btn-rose v4-btn-full v4-btn-step1" type="submit" disabled={submitting} aria-busy={submitting}>
-                    <span>{submitting ? 'Enviando…' : 'Elige cómo y cuándo nos vemos'}</span>
+                    <span data-tina-field={tf(sheetCopy, submitting ? 'submitting' : 'submitStep1')}>{submitting ? sheet.submitting : sheet.submitStep1}</span>
                     <svg viewBox="0 0 24 24" aria-hidden="true">
                       <path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
@@ -598,42 +607,42 @@ export default function MapaDeFugas() {
 
             {step === 'x' && (
               <div data-step="x">
-                <h3 tabIndex={-1}>Todavía no es tu momento</h3>
-                <p className="sh-sub">El Mapa de Fugas mide un recorrido que ya está en marcha. Sin pauta corriendo no hay fugas que medir, y te cobraríamos por algo que no te va a servir. Cuando tengas campañas activas, vuelve y lo vemos.</p>
-                <div className="sheet-act"><a className="v4-btn v4-btn-gh" href="https://manya.pe" target="_blank" rel="noopener">Ver qué más hace Manya</a></div>
-                <button className="linkbtn" onClick={() => setStep(1)}>← Corregir mi respuesta</button>
+                <h3 tabIndex={-1} data-tina-field={tf(sheetCopy, 'noFitTitle')}>{sheet.noFitTitle}</h3>
+                <p className="sh-sub" data-tina-field={tf(sheetCopy, 'noFitBody')}>{sheet.noFitBody}</p>
+                <div className="sheet-act"><a className="v4-btn v4-btn-gh" href="https://manya.pe" target="_blank" rel="noopener" data-tina-field={tf(sheetCopy, 'noFitButton')}>{sheet.noFitButton}</a></div>
+                <button className="linkbtn" data-tina-field={tf(sheetCopy, 'noFitBack')} onClick={() => setStep(1)}>{sheet.noFitBack}</button>
               </div>
             )}
 
             {step === 2 && (
               <div data-step="2">
                 <div className="prog"><i className="on" /><i className="on" /><em>2/2</em></div>
-                <h3 tabIndex={-1} ref={sheetTitleRef}>Elige cómo y cuándo nos vemos</h3>
+                <h3 tabIndex={-1} ref={sheetTitleRef} data-tina-field={tf(sheetCopy, 'step2Title')}>{sheet.step2Title}</h3>
                 <div className="modes">
                   <button className="mode" data-m="presencial" aria-pressed={modality === 'presencial'} onClick={() => setModality('presencial')}>
-                    <em>Recomendado</em><span className="rd" /><b>Presencial</b><span className="d">En Barranco</span>
+                    <em data-tina-field={tf(sheetCopy, 'modeRecommended')}>{sheet.modeRecommended}</em><span className="rd" /><b data-tina-field={tf(sheetCopy, 'modePresencial')}>{sheet.modePresencial}</b><span className="d" data-tina-field={tf(sheetCopy, 'modePresencialPlace')}>{sheet.modePresencialPlace}</span>
                   </button>
                   <button className="mode" data-m="virtual" aria-pressed={modality === 'virtual'} onClick={() => setModality('virtual')}>
-                    <span className="rd" /><b>Virtual</b><span className="d">Por Meet</span>
+                    <span className="rd" /><b data-tina-field={tf(sheetCopy, 'modeVirtual')}>{sheet.modeVirtual}</b><span className="d" data-tina-field={tf(sheetCopy, 'modeVirtualPlace')}>{sheet.modeVirtualPlace}</span>
                   </button>
                 </div>
                 <div className="mode-extra">
                   <div className={`nudge${modality === 'virtual' ? '' : ' is-hidden'}`} aria-hidden={modality !== 'virtual'}>
-                    <b>¿Nos conocemos en Barranco?</b>
-                    <p>En persona podemos dibujar juntos el recorrido de una venta que se enfrió. Así conoces al equipo y ves cómo trabaja con un caso tuyo.</p>
+                    <b data-tina-field={tf(sheetCopy, 'nudgeTitle')}>{sheet.nudgeTitle}</b>
+                    <p data-tina-field={tf(sheetCopy, 'nudgeBody')}>{sheet.nudgeBody}</p>
                   </div>
                   <div className={`place${modality === 'presencial' ? '' : ' is-hidden'}`} aria-hidden={modality !== 'presencial'}>
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" style={{ flex: 'none' }}><path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z" stroke="#2396FE" strokeWidth="2" strokeLinejoin="round" /><circle cx="12" cy="10" r="2.6" stroke="#2396FE" strokeWidth="2" /></svg>
-                    <div><b>Av. Almirante Miguel Grau 629, Of. 406</b><br />Barranco, Lima<br /><a href={MAPS_URL} target="_blank" rel="noopener">Ver en Google Maps →</a></div>
+                    <div><b>Av. Almirante Miguel Grau 629, Of. 406</b><br />Barranco, Lima<br /><a href={MAPS_URL} target="_blank" rel="noopener" data-tina-field={tf(sheetCopy, 'mapsLink')}>{sheet.mapsLink}</a></div>
                   </div>
                 </div>
                 <div id="sched">
-                  {slotsState === 'loading' && <p className="sh-sub">Cargando horarios…</p>}
-                  {slotsState === 'error' && <p className="sh-sub">No pudimos cargar los horarios. <button className="linkbtn blue" onClick={loadSlots}>Reintentar</button></p>}
-                  {slotsState === 'empty' && <p className="sh-sub">No hay horarios disponibles por ahora. Escríbenos por WhatsApp.</p>}
+                  {slotsState === 'loading' && <p className="sh-sub" data-tina-field={tf(sheetCopy, 'slotsLoading')}>{sheet.slotsLoading}</p>}
+                  {slotsState === 'error' && <p className="sh-sub" data-tina-field={tf(sheetCopy, 'slotsErrorText')}>{sheet.slotsErrorText} <button className="linkbtn blue" data-tina-field={tf(sheetCopy, 'slotsRetry')} onClick={loadSlots}>{sheet.slotsRetry}</button></p>}
+                  {slotsState === 'empty' && <p className="sh-sub" data-tina-field={tf(sheetCopy, 'slotsEmpty')}>{sheet.slotsEmpty}</p>}
                   {slotsState === 'ready' && (
                     <>
-                      <span className="slbl">Elige un día</span>
+                      <span className="slbl" data-tina-field={tf(sheetCopy, 'pickDay')}>{sheet.pickDay}</span>
                       <DayRail>
                         {shownDays.map((d) => (
                           <button key={d.date} className="pill" data-day={d.date} aria-pressed={selectedDate === d.date} onClick={() => {
@@ -645,7 +654,7 @@ export default function MapaDeFugas() {
                           </button>
                         ))}
                       </DayRail>
-                      <span className="slbl">Elige una hora · Lima</span>
+                      <span className="slbl" data-tina-field={tf(sheetCopy, 'pickTime')}>{sheet.pickTime}</span>
                       <div className="pills">
                         {(selectedDay?.slots || []).map((s) => (
                           <button key={s.start} className="pill" data-time={s.time} aria-pressed={selectedSlot?.start === s.start} onClick={() => { setSelectedSlot(s); setSlotError(false); trackEvent('slot_selected', { date: selectedDate, time: s.time || '' }) }}>
@@ -653,15 +662,15 @@ export default function MapaDeFugas() {
                           </button>
                         ))}
                       </div>
-                      {slotError && <p className="err on">Elige un día y una hora.</p>}
+                      {slotError && <p className="err on" data-tina-field={tf(sheetCopy, 'slotRequired')}>{sheet.slotRequired}</p>}
                     </>
                   )}
                 </div>
                 {bookError && <p className="err on">{bookError}</p>}
                 <button className="v4-btn v4-btn-pri v4-btn-full" onClick={confirmBook} disabled={booking}>
-                  {booking ? 'Agendando…' : modality === 'presencial' ? 'Confirmar reunión presencial' : 'Confirmar reunión por Meet'}
+                  {booking ? sheet.bookingButton : modality === 'presencial' ? sheet.confirmPresencial : sheet.confirmVirtual}
                 </button>
-                <button className="linkbtn" onClick={() => setStep(1)}>← Volver</button>
+                <button className="linkbtn" data-tina-field={tf(sheetCopy, 'back')} onClick={() => setStep(1)}>{sheet.back}</button>
               </div>
             )}
 
@@ -678,8 +687,8 @@ export default function MapaDeFugas() {
                   </div>
                   <div className="done-when-txt">
                     <b>{doneDay.weekdayLong} · {confirmation?.time}</b>
-                    <span>Hora de Lima, Perú</span>
-                    <span>{confirmation?.modality === 'presencial' ? 'Presencial' : 'Virtual'}</span>
+                    <span data-tina-field={tf(sheetCopy, 'doneTimeZone')}>{sheet.doneTimeZone}</span>
+                    <span data-tina-field={tf(sheetCopy, confirmation?.modality === 'presencial' ? 'doneModalityPresencial' : 'doneModalityVirtual')}>{confirmation?.modality === 'presencial' ? sheet.doneModalityPresencial : sheet.doneModalityVirtual}</span>
                   </div>
                 </div>
                 {confirmation?.modality === 'presencial' && (
@@ -703,16 +712,16 @@ export default function MapaDeFugas() {
                       <div className="done-place-txt">
                         <b>Av. Almirante Miguel Grau 629</b>
                         <span>Oficina 406 · Barranco, Lima</span>
-                        <a href={MAPS_URL} target="_blank" rel="noopener">Ver en Google Maps</a>
+                        <a href={MAPS_URL} target="_blank" rel="noopener" data-tina-field={tf(sheetCopy, 'doneMapsLink')}>{sheet.doneMapsLink}</a>
                       </div>
                     </div>
                     <p className="done-attr">Mapa © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></p>
                   </>
                 )}
                 {confirmation?.modality === 'virtual' && confirmation?.meet_link && (
-                  <p className="done-meet"><a href={confirmation.meet_link} target="_blank" rel="noopener">Abrir el link de Meet</a></p>
+                  <p className="done-meet"><a href={confirmation.meet_link} target="_blank" rel="noopener" data-tina-field={tf(sheetCopy, 'doneMeetLink')}>{sheet.doneMeetLink}</a></p>
                 )}
-                <p className="done-close">En la reunión veremos dónde se frenan tus ventas y qué conviene probar primero.</p>
+                <p className="done-close" data-tina-field={tf(sheetCopy, 'doneClose')}>{sheet.doneClose}</p>
               </div>
             )}
           </div>
