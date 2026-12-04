@@ -2,6 +2,38 @@ import { defineConfig } from 'tinacms'
 
 const branch = process.env.GITHUB_BRANCH || process.env.RAILWAY_GIT_BRANCH || process.env.VERCEL_GIT_COMMIT_REF || 'main'
 
+// Slug derived from the page title. Keep in sync with app/[slug]/page.jsx.
+const slugifyTitle = (text) =>
+  String(text ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+
+// Slugs that already have a route (or are infrastructure). Keep in sync with app/[slug]/page.jsx.
+const RESERVED_SLUGS = [
+  'admin',
+  'api',
+  'mapa-de-fugas',
+  'marketing-de-performance',
+  'agenda-admin',
+  'automatizaciones',
+  'branding',
+  'desarrollo-web',
+  'posicionamiento-web',
+  'trazabilidad-comercial',
+  '_next',
+]
+
+const blockEnabled = () => ({
+  type: 'boolean',
+  name: 'enabled',
+  label: 'Mostrar sección',
+  ui: { component: 'toggle' },
+})
+
 export default defineConfig({
   branch,
   // Para TinaCloud: añadir NEXT_PUBLIC_TINA_CLIENT_ID y TINA_TOKEN en .env.local
@@ -21,41 +53,6 @@ export default defineConfig({
 
   schema: {
     collections: [
-
-      // ─── Hero (singleton) ────────────────────────────────────
-      {
-        name: 'hero',
-        label: 'Hero',
-        path: 'content',
-        format: 'json',
-        match: { include: 'hero' },
-        ui: {
-          allowedActions: { create: false, delete: false },
-          router: () => '/marketing-de-performance',
-        },
-        fields: [
-          { type: 'string', name: 'eyebrow', label: 'Texto eyebrow' },
-          { type: 'string', name: 'title', label: 'Título (línea 1)' },
-          { type: 'string', name: 'accentBlue', label: 'Acento azul' },
-          { type: 'string', name: 'accentRose', label: 'Acento rosa' },
-          { type: 'string', name: 'sub1', label: 'Párrafo 1', ui: { component: 'textarea' } },
-          { type: 'string', name: 'sub2', label: 'Párrafo 2', ui: { component: 'textarea' } },
-          { type: 'string', name: 'ctaPrimary', label: 'Botón primario' },
-          { type: 'string', name: 'ctaSecondary', label: 'Botón secundario' },
-          {
-            type: 'object',
-            name: 'stats',
-            label: 'Estadísticas',
-            list: true,
-            ui: { itemProps: (item) => ({ label: item?.label ?? 'Estadística' }) },
-            fields: [
-              { type: 'string', name: 'number', label: 'Número (ej: 800)' },
-              { type: 'string', name: 'suffix', label: 'Sufijo (ej: +, ×, $)' },
-              { type: 'string', name: 'label', label: 'Etiqueta' },
-            ],
-          },
-        ],
-      },
 
       // ─── Servicios ───────────────────────────────────────────
       {
@@ -85,338 +82,6 @@ export default defineConfig({
             ],
           },
           { type: 'number', name: 'order', label: 'Orden de aparición' },
-        ],
-      },
-
-      // ─── Testimonios ─────────────────────────────────────────
-      {
-        name: 'testimonial',
-        label: 'Testimonios',
-        path: 'content/testimonials',
-        format: 'json',
-        ui: { router: () => '/marketing-de-performance' },
-        fields: [
-          { type: 'string', name: 'name', label: 'Nombre del cliente', isTitle: true, required: true },
-          { type: 'string', name: 'role', label: 'Cargo' },
-          { type: 'string', name: 'metric', label: 'Empresa' },
-          { type: 'string', name: 'logo', label: 'URL del logo' },
-          { type: 'string', name: 'text', label: 'Testimonio (HTML permitido: <strong>)', ui: { component: 'textarea' } },
-          { type: 'number', name: 'order', label: 'Orden' },
-        ],
-      },
-
-      // ─── Pain Cards ──────────────────────────────────────────
-      {
-        name: 'painCard',
-        label: 'Problemas (Pain Section)',
-        path: 'content/pain-cards',
-        format: 'json',
-        ui: { router: () => '/marketing-de-performance' },
-        fields: [
-          { type: 'string', name: 'title', label: 'Título', isTitle: true, required: true },
-          { type: 'string', name: 'desc', label: 'Descripción', ui: { component: 'textarea' } },
-          {
-            type: 'string', name: 'iconKey', label: 'Ícono',
-            options: [
-              { value: 'alert', label: 'Alerta (círculo)' },
-              { value: 'monitor', label: 'Monitor' },
-              { value: 'activity', label: 'Actividad (onda)' },
-              { value: 'shield', label: 'Escudo' },
-              { value: 'document', label: 'Documento' },
-              { value: 'team', label: 'Equipo (personas)' },
-            ],
-          },
-          { type: 'number', name: 'order', label: 'Orden' },
-        ],
-      },
-
-      // ─── Resultados ──────────────────────────────────────────
-      {
-        name: 'result',
-        label: 'Resultados',
-        path: 'content/results',
-        format: 'json',
-        ui: { router: () => '/marketing-de-performance' },
-        fields: [
-          { type: 'string', name: 'metricNumber', label: 'Número (ej: 79, 4.5)', isTitle: true, required: true },
-          {
-            type: 'string', name: 'metricPrefix', label: 'Prefijo',
-            options: [
-              { value: '', label: 'Ninguno' },
-              { value: '+', label: '+ (positivo)' },
-              { value: '-', label: '- (reducción)' },
-            ],
-          },
-          {
-            type: 'string', name: 'metricSuffix', label: 'Sufijo',
-            options: [
-              { value: '%', label: '% (porcentaje)' },
-              { value: '×', label: '× (multiplicador)' },
-              { value: '$', label: '$ (dinero)' },
-            ],
-          },
-          { type: 'string', name: 'label', label: 'Etiqueta del resultado' },
-          { type: 'string', name: 'desc', label: 'Descripción', ui: { component: 'textarea' } },
-          { type: 'number', name: 'order', label: 'Orden' },
-        ],
-      },
-
-      // ─── Tech Stack (TechGrid) ───────────────────────────────
-      {
-        name: 'techCard',
-        label: 'Stack Tecnológico',
-        path: 'content/tech-cards',
-        format: 'json',
-        ui: { router: () => '/marketing-de-performance' },
-        fields: [
-          { type: 'string', name: 'label', label: 'Categoría', isTitle: true, required: true },
-          { type: 'string', name: 'name', label: 'Herramientas' },
-          { type: 'string', name: 'desc', label: 'Descripción', ui: { component: 'textarea' } },
-          {
-            type: 'string', name: 'iconKey', label: 'Ícono',
-            options: [
-              { value: 'shield', label: 'Escudo' },
-              { value: 'activity', label: 'Actividad (onda)' },
-              { value: 'broadcast', label: 'Señal (círculos)' },
-              { value: 'monitor', label: 'Monitor' },
-              { value: 'user', label: 'Usuario' },
-              { value: 'star', label: 'Estrella' },
-            ],
-          },
-          { type: 'number', name: 'order', label: 'Orden' },
-        ],
-      },
-
-      // ─── Sistema Cards (SistemaSection) ─────────────────────
-      {
-        name: 'sistemaCard',
-        label: 'Sistema Manya (Cards)',
-        path: 'content/sistema-cards',
-        format: 'json',
-        ui: { router: () => '/marketing-de-performance' },
-        fields: [
-          { type: 'string', name: 'label', label: 'Categoría', isTitle: true, required: true },
-          { type: 'string', name: 'name', label: 'Nombre de la capacidad' },
-          { type: 'string', name: 'desc', label: 'Descripción', ui: { component: 'textarea' } },
-          {
-            type: 'string', name: 'iconKey', label: 'Ícono',
-            options: [
-              { value: 'shield', label: 'Escudo' },
-              { value: 'activity', label: 'Actividad (onda)' },
-              { value: 'broadcast', label: 'Señal (círculos)' },
-              { value: 'monitor', label: 'Monitor' },
-              { value: 'user', label: 'Usuario' },
-              { value: 'star', label: 'Estrella' },
-            ],
-          },
-          { type: 'number', name: 'order', label: 'Orden' },
-        ],
-      },
-
-      // ─── Proceso Steps ───────────────────────────────────────
-      {
-        name: 'procesoStep',
-        label: 'Proceso / Metodología',
-        path: 'content/proceso-steps',
-        format: 'json',
-        ui: { router: () => '/marketing-de-performance' },
-        fields: [
-          { type: 'string', name: 'num', label: 'Número (ej: 01)', isTitle: true, required: true },
-          { type: 'string', name: 'title', label: 'Título del paso' },
-          { type: 'string', name: 'desc', label: 'Descripción', ui: { component: 'textarea' } },
-          { type: 'string', name: 'tag', label: 'Etiqueta de tiempo (ej: Semana 1)' },
-          { type: 'boolean', name: 'active', label: 'Paso activo (resaltado)' },
-          { type: 'number', name: 'order', label: 'Orden' },
-        ],
-      },
-
-      // ─── Contacto (singleton) ────────────────────────────────
-      {
-        name: 'contact',
-        label: 'Sección Contacto',
-        path: 'content',
-        format: 'json',
-        match: { include: 'contact' },
-        ui: {
-          allowedActions: { create: false, delete: false },
-          router: () => '/marketing-de-performance',
-        },
-        fields: [
-          { type: 'string', name: 'sectionTitle', label: 'Título de la sección' },
-          { type: 'string', name: 'sectionDesc', label: 'Descripción', ui: { component: 'textarea' } },
-          { type: 'string', name: 'tagline', label: 'Tagline inferior' },
-          {
-            type: 'string', name: 'trustItems', label: 'Lista de garantías',
-            list: true,
-          },
-          {
-            type: 'string', name: 'objectives', label: 'Objetivos del formulario',
-            list: true,
-          },
-        ],
-      },
-
-      // ─── Marketing de Performance: textos de página (singleton) ─
-      {
-        name: 'marketingPage',
-        label: 'Marketing de Performance (textos)',
-        path: 'content',
-        format: 'json',
-        match: { include: 'marketing-page' },
-        ui: {
-          allowedActions: { create: false, delete: false },
-          router: () => '/marketing-de-performance',
-        },
-        fields: [
-          {
-            type: 'object',
-            name: 'heroBadges',
-            label: 'Hero: logos de partners',
-            list: true,
-            ui: { itemProps: (item) => ({ label: item?.alt ?? 'Logo' }) },
-            fields: [
-              { type: 'string', name: 'src', label: 'URL de la imagen' },
-              { type: 'string', name: 'alt', label: 'Texto alternativo' },
-            ],
-          },
-          {
-            type: 'object',
-            name: 'logos',
-            label: 'Barra de logos de clientes',
-            fields: [
-              { type: 'string', name: 'label', label: 'Texto superior' },
-              {
-                type: 'object',
-                name: 'items',
-                label: 'Logos',
-                list: true,
-                ui: { itemProps: (item) => ({ label: item?.alt ?? 'Logo' }) },
-                fields: [
-                  { type: 'string', name: 'src', label: 'URL de la imagen' },
-                  { type: 'string', name: 'alt', label: 'Texto alternativo' },
-                ],
-              },
-            ],
-          },
-          {
-            type: 'object',
-            name: 'pain',
-            label: 'Sección El problema',
-            fields: [
-              { type: 'string', name: 'eyebrow', label: 'Eyebrow' },
-              { type: 'string', name: 'titleLine1', label: 'Título (línea 1)' },
-              { type: 'string', name: 'titleLine2', label: 'Título (línea 2)' },
-              { type: 'string', name: 'intro', label: 'Introducción', ui: { component: 'textarea' } },
-            ],
-          },
-          {
-            type: 'object',
-            name: 'sistema',
-            label: 'Sección Sistema',
-            fields: [
-              { type: 'string', name: 'eyebrow', label: 'Eyebrow' },
-              { type: 'string', name: 'titleLine1', label: 'Título (línea 1)' },
-              { type: 'string', name: 'titleLine2', label: 'Título (línea 2)' },
-              { type: 'string', name: 'intro', label: 'Introducción', ui: { component: 'textarea' } },
-              { type: 'string', name: 'cta', label: 'Botón' },
-            ],
-          },
-          {
-            type: 'object',
-            name: 'results',
-            label: 'Sección Resultados',
-            fields: [
-              { type: 'string', name: 'eyebrow', label: 'Eyebrow' },
-              { type: 'string', name: 'titleLine1', label: 'Título (línea 1)' },
-              { type: 'string', name: 'titleAccent', label: 'Título (línea 2, acento azul)' },
-              { type: 'string', name: 'intro', label: 'Introducción', ui: { component: 'textarea' } },
-            ],
-          },
-          {
-            type: 'object',
-            name: 'testimonials',
-            label: 'Sección Testimonios',
-            fields: [
-              { type: 'string', name: 'eyebrow', label: 'Eyebrow' },
-              { type: 'string', name: 'titleLine1', label: 'Título (línea 1)' },
-              { type: 'string', name: 'titleLine2', label: 'Título (línea 2)' },
-            ],
-          },
-          {
-            type: 'object',
-            name: 'cta',
-            label: 'Banda CTA',
-            fields: [
-              { type: 'string', name: 'titleLine1', label: 'Título (línea 1)' },
-              { type: 'string', name: 'titleLine2Before', label: 'Línea 2: texto antes del resaltado' },
-              { type: 'string', name: 'titleAccent', label: 'Línea 2: texto resaltado' },
-              { type: 'string', name: 'titleLine2After', label: 'Línea 2: texto después del resaltado' },
-            ],
-          },
-          {
-            type: 'object',
-            name: 'contact',
-            label: 'Formulario de contacto',
-            fields: [
-              { type: 'string', name: 'eyebrow', label: 'Eyebrow' },
-              { type: 'string', name: 'mobileIntroLine1', label: 'Intro móvil (línea 1)' },
-              { type: 'string', name: 'mobileIntroLine2', label: 'Intro móvil (línea 2)' },
-              { type: 'string', name: 'step1Title', label: 'Paso 1: título' },
-              { type: 'string', name: 'step2Title', label: 'Paso 2: título' },
-              { type: 'string', name: 'nameLabel', label: 'Nombre: etiqueta' },
-              { type: 'string', name: 'namePlaceholder', label: 'Nombre: placeholder' },
-              { type: 'string', name: 'whatsappLabel', label: 'WhatsApp: etiqueta' },
-              { type: 'string', name: 'whatsappPlaceholder', label: 'WhatsApp: placeholder' },
-              { type: 'string', name: 'emailLabel', label: 'Email: etiqueta' },
-              { type: 'string', name: 'emailPlaceholder', label: 'Email: placeholder' },
-              { type: 'string', name: 'emailHint', label: 'Email: sugerencia (email gratuito)', ui: { component: 'textarea' } },
-              { type: 'string', name: 'companyLabel', label: 'Empresa: etiqueta' },
-              { type: 'string', name: 'companyPlaceholder', label: 'Empresa: placeholder' },
-              { type: 'string', name: 'nextButton', label: 'Botón continuar' },
-              { type: 'string', name: 'budgetLabel', label: 'Presupuesto: etiqueta' },
-              { type: 'string', name: 'budgetInfoText', label: 'Presupuesto: tooltip (texto)', ui: { component: 'textarea' } },
-              { type: 'string', name: 'budgetInfoStrong', label: 'Presupuesto: tooltip (negrita)' },
-              { type: 'string', name: 'budgetInfoAfter', label: 'Presupuesto: tooltip (texto final)', ui: { component: 'textarea' } },
-              { type: 'string', name: 'budgetPlaceholder', label: 'Presupuesto: opción vacía' },
-              { type: 'string', name: 'budgetHelp', label: 'Presupuesto: texto de ayuda' },
-              { type: 'string', name: 'objectiveLabel', label: 'Objetivo: etiqueta' },
-              { type: 'string', name: 'objectivePlaceholder', label: 'Objetivo: opción vacía' },
-              { type: 'string', name: 'websiteLabel', label: 'Sitio web: etiqueta' },
-              { type: 'string', name: 'websitePlaceholder', label: 'Sitio web: placeholder' },
-              { type: 'string', name: 'termsBefore', label: 'Términos: texto' },
-              { type: 'string', name: 'termsLink', label: 'Términos: texto del enlace' },
-              { type: 'string', name: 'newsletterBefore', label: 'Newsletter: texto', ui: { component: 'textarea' } },
-              { type: 'string', name: 'newsletterLink', label: 'Newsletter: texto del enlace' },
-              { type: 'string', name: 'newsletterAfter', label: 'Newsletter: texto final' },
-              { type: 'string', name: 'submitButton', label: 'Botón enviar' },
-              { type: 'string', name: 'sendingButton', label: 'Botón enviando' },
-              { type: 'string', name: 'sentButton', label: 'Botón enviado' },
-              { type: 'string', name: 'backButton', label: 'Botón volver' },
-              { type: 'string', name: 'formNote', label: 'Nota inferior', ui: { component: 'textarea' } },
-              {
-                type: 'object',
-                name: 'lowBudget',
-                label: 'Modal presupuesto bajo',
-                fields: [
-                  { type: 'string', name: 'title', label: 'Título' },
-                  { type: 'string', name: 'paragraph1', label: 'Párrafo 1', ui: { component: 'textarea' } },
-                  { type: 'string', name: 'paragraph2', label: 'Párrafo 2', ui: { component: 'textarea' } },
-                  { type: 'string', name: 'note', label: 'Nota' },
-                  { type: 'string', name: 'button', label: 'Botón' },
-                ],
-              },
-            ],
-          },
-          {
-            type: 'object',
-            name: 'proceso',
-            label: 'Sección Metodología',
-            fields: [
-              { type: 'string', name: 'eyebrow', label: 'Eyebrow' },
-              { type: 'string', name: 'title', label: 'Título' },
-              { type: 'string', name: 'intro', label: 'Introducción', ui: { component: 'textarea' } },
-            ],
-          },
         ],
       },
 
@@ -619,6 +284,504 @@ export default defineConfig({
               { type: 'string', name: 'doneMapsLink', label: 'Confirmación: enlace a Google Maps' },
               { type: 'string', name: 'doneMeetLink', label: 'Confirmación: enlace a Meet' },
               { type: 'string', name: 'doneClose', label: 'Confirmación: cierre', ui: { component: 'textarea' } },
+            ],
+          },
+        ],
+      },
+
+      // ─── Páginas creadas desde bloques (nuevas landings) ─────
+      {
+        name: 'page',
+        label: 'Páginas',
+        path: 'content/pages',
+        format: 'json',
+        ui: {
+          filename: {
+            slugify: (values) => slugifyTitle(values?.title),
+            readonly: true,
+            showFirst: true,
+            description: 'El slug se genera desde el título, en minúsculas y con guiones (kebab-case).',
+          },
+          router: ({ document }) => '/' + document._sys.filename,
+        },
+        fields: [
+          {
+            type: 'string',
+            name: 'title',
+            label: 'Título de la página',
+            isTitle: true,
+            required: true,
+            validate: (value) => {
+              const slug = slugifyTitle(value)
+              if (!slug) return 'Escribe un título que genere un slug válido.'
+              if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return 'El título debe generar un slug en minúsculas y guiones.'
+              // The existing marketing document owns this slug; every other slug in the list is reserved.
+              if (slug === 'marketing-de-performance') return undefined
+              if (RESERVED_SLUGS.includes(slug)) return `El slug "${slug}" está reservado.`
+              return undefined
+            },
+          },
+          {
+            type: 'object',
+            name: 'seo',
+            label: 'SEO',
+            fields: [
+              { type: 'string', name: 'title', label: 'Título SEO' },
+              { type: 'string', name: 'description', label: 'Descripción SEO', ui: { component: 'textarea' } },
+            ],
+          },
+          {
+            type: 'object',
+            name: 'blocks',
+            label: 'Bloques de la página',
+            list: true,
+            templates: [
+              {
+                name: 'hero',
+                label: 'Hero',
+                ui: {
+                  defaultItem: {
+                    enabled: true,
+                    eyebrow: 'Creatividad en la era de la IA',
+                    title: 'Tu inversión digital',
+                    accentBlue: 'convertida en',
+                    accentRose: 'resultados reales.',
+                    sub1: 'Combinamos <strong>IA, estrategia y ejecución ágil</strong> en Google Ads, Meta Ads, TikTok Ads y LinkedIn Ads.',
+                    sub2: 'El crecimiento real no se intuye. Se estructura. Se valida. <strong>Se logra.</strong>',
+                    ctaPrimary: 'Quiero crecer con Manya →',
+                    ctaSecondary: 'Ver resultados ↓',
+                    stats: [{ number: '800', suffix: '+', label: 'Empresas escaladas' }],
+                    badges: [{ src: 'https://manya.pe/wp-content/uploads/2025/03/Facebook-Marketing-Partner-badge.webp', alt: 'Facebook Marketing Partner' }],
+                  },
+                },
+                fields: [
+                  blockEnabled(),
+                  { type: 'string', name: 'eyebrow', label: 'Texto eyebrow' },
+                  { type: 'string', name: 'title', label: 'Título (línea 1)' },
+                  { type: 'string', name: 'accentBlue', label: 'Acento azul' },
+                  { type: 'string', name: 'accentRose', label: 'Acento rosa' },
+                  { type: 'string', name: 'sub1', label: 'Párrafo 1 (HTML permitido)', ui: { component: 'textarea' } },
+                  { type: 'string', name: 'sub2', label: 'Párrafo 2 (HTML permitido)', ui: { component: 'textarea' } },
+                  { type: 'string', name: 'ctaPrimary', label: 'Botón primario' },
+                  { type: 'string', name: 'ctaSecondary', label: 'Botón secundario' },
+                  {
+                    type: 'object',
+                    name: 'stats',
+                    label: 'Estadísticas',
+                    list: true,
+                    ui: {
+                      itemProps: (item) => ({ label: item?.label ?? 'Estadística' }),
+                      defaultItem: { number: '800', suffix: '+', label: 'Empresas escaladas' },
+                    },
+                    fields: [
+                      { type: 'string', name: 'number', label: 'Número (ej: 800)' },
+                      { type: 'string', name: 'suffix', label: 'Sufijo (ej: +, ×, $)' },
+                      { type: 'string', name: 'label', label: 'Etiqueta' },
+                    ],
+                  },
+                  {
+                    type: 'object',
+                    name: 'badges',
+                    label: 'Logos de partners',
+                    list: true,
+                    ui: {
+                      itemProps: (item) => ({ label: item?.alt ?? 'Logo' }),
+                      defaultItem: { src: '', alt: 'Partner' },
+                    },
+                    fields: [
+                      { type: 'string', name: 'src', label: 'URL de la imagen' },
+                      { type: 'string', name: 'alt', label: 'Texto alternativo' },
+                    ],
+                  },
+                ],
+              },
+              {
+                name: 'logos',
+                label: 'Barra de logos',
+                ui: {
+                  defaultItem: {
+                    enabled: true,
+                    label: 'Marcas que confían en Manya',
+                    items: [{ src: '', alt: 'Cliente' }],
+                  },
+                },
+                fields: [
+                  blockEnabled(),
+                  { type: 'string', name: 'label', label: 'Texto superior' },
+                  {
+                    type: 'object',
+                    name: 'items',
+                    label: 'Logos',
+                    list: true,
+                    ui: {
+                      itemProps: (item) => ({ label: item?.alt ?? 'Logo' }),
+                      defaultItem: { src: '', alt: 'Cliente' },
+                    },
+                    fields: [
+                      { type: 'string', name: 'src', label: 'URL de la imagen' },
+                      { type: 'string', name: 'alt', label: 'Texto alternativo' },
+                    ],
+                  },
+                ],
+              },
+              {
+                name: 'pain',
+                label: 'El problema',
+                ui: {
+                  defaultItem: {
+                    enabled: true,
+                    eyebrow: 'El problema',
+                    titleLine1: '¿Por qué tu inversión',
+                    titleLine2: 'en ads no genera resultados?',
+                    intro: 'El crecimiento digital no debería ser un proceso complejo, lento o frustrante. Si lo es, algo en el sistema está roto.',
+                    cards: [{ title: 'Problema', desc: 'Describe el problema.', iconKey: 'alert' }],
+                  },
+                },
+                fields: [
+                  blockEnabled(),
+                  { type: 'string', name: 'eyebrow', label: 'Eyebrow' },
+                  { type: 'string', name: 'titleLine1', label: 'Título (línea 1)' },
+                  { type: 'string', name: 'titleLine2', label: 'Título (línea 2)' },
+                  { type: 'string', name: 'intro', label: 'Introducción', ui: { component: 'textarea' } },
+                  {
+                    type: 'object',
+                    name: 'cards',
+                    label: 'Tarjetas',
+                    list: true,
+                    ui: {
+                      itemProps: (item) => ({ label: item?.title ?? 'Problema' }),
+                      defaultItem: { title: 'Problema', desc: 'Describe el problema.', iconKey: 'alert' },
+                    },
+                    fields: [
+                      { type: 'string', name: 'title', label: 'Título' },
+                      { type: 'string', name: 'desc', label: 'Descripción', ui: { component: 'textarea' } },
+                      {
+                        type: 'string',
+                        name: 'iconKey',
+                        label: 'Ícono',
+                        options: [
+                          { value: 'alert', label: 'Alerta (círculo)' },
+                          { value: 'monitor', label: 'Monitor' },
+                          { value: 'activity', label: 'Actividad (onda)' },
+                          { value: 'shield', label: 'Escudo' },
+                          { value: 'document', label: 'Documento' },
+                          { value: 'team', label: 'Equipo (personas)' },
+                        ],
+                      },
+                    ],
+                  },
+                ],
+              },
+              {
+                name: 'sistema',
+                label: 'Sistema Manya',
+                ui: {
+                  defaultItem: {
+                    enabled: true,
+                    eyebrow: 'Nuestra razón',
+                    titleLine1: 'El sistema que nos',
+                    titleLine2: 'hace diferentes',
+                    intro: 'Desarrollamos sistemas integrales de crecimiento digital que transforman cómo una empresa se presenta, se comunica, vende y escala.',
+                    cta: 'Quiero crecer con Manya →',
+                    cards: [{ label: 'Categoría', name: 'Capacidad', desc: 'Describe la capacidad.', iconKey: 'star' }],
+                  },
+                },
+                fields: [
+                  blockEnabled(),
+                  { type: 'string', name: 'eyebrow', label: 'Eyebrow' },
+                  { type: 'string', name: 'titleLine1', label: 'Título (línea 1)' },
+                  { type: 'string', name: 'titleLine2', label: 'Título (línea 2)' },
+                  { type: 'string', name: 'intro', label: 'Introducción', ui: { component: 'textarea' } },
+                  { type: 'string', name: 'cta', label: 'Botón' },
+                  {
+                    type: 'object',
+                    name: 'cards',
+                    label: 'Tarjetas',
+                    list: true,
+                    ui: {
+                      itemProps: (item) => ({ label: item?.label ?? 'Capacidad' }),
+                      defaultItem: { label: 'Categoría', name: 'Capacidad', desc: 'Describe la capacidad.', iconKey: 'star' },
+                    },
+                    fields: [
+                      { type: 'string', name: 'label', label: 'Categoría' },
+                      { type: 'string', name: 'name', label: 'Nombre de la capacidad' },
+                      { type: 'string', name: 'desc', label: 'Descripción', ui: { component: 'textarea' } },
+                      {
+                        type: 'string',
+                        name: 'iconKey',
+                        label: 'Ícono',
+                        options: [
+                          { value: 'shield', label: 'Escudo' },
+                          { value: 'activity', label: 'Actividad (onda)' },
+                          { value: 'broadcast', label: 'Señal (círculos)' },
+                          { value: 'monitor', label: 'Monitor' },
+                          { value: 'user', label: 'Usuario' },
+                          { value: 'star', label: 'Estrella' },
+                        ],
+                      },
+                    ],
+                  },
+                ],
+              },
+              {
+                name: 'results',
+                label: 'Resultados',
+                ui: {
+                  defaultItem: {
+                    enabled: true,
+                    eyebrow: 'Resultados',
+                    titleLine1: 'No reportamos clics.',
+                    titleAccent: 'Reportamos revenue.',
+                    intro: 'Cada caso de éxito conecta inversión publicitaria con crecimiento real del negocio.',
+                    cards: [{ metricPrefix: '+', metricNumber: '0', metricSuffix: '%', label: 'Resultado', desc: 'Describe el resultado.' }],
+                  },
+                },
+                fields: [
+                  blockEnabled(),
+                  { type: 'string', name: 'eyebrow', label: 'Eyebrow' },
+                  { type: 'string', name: 'titleLine1', label: 'Título (línea 1)' },
+                  { type: 'string', name: 'titleAccent', label: 'Título (línea 2, acento azul)' },
+                  { type: 'string', name: 'intro', label: 'Introducción', ui: { component: 'textarea' } },
+                  {
+                    type: 'object',
+                    name: 'cards',
+                    label: 'Resultados',
+                    list: true,
+                    ui: {
+                      itemProps: (item) => ({ label: item?.label ?? 'Resultado' }),
+                      defaultItem: { metricPrefix: '+', metricNumber: '0', metricSuffix: '%', label: 'Resultado', desc: 'Describe el resultado.' },
+                    },
+                    fields: [
+                      {
+                        type: 'string',
+                        name: 'metricPrefix',
+                        label: 'Prefijo',
+                        options: [
+                          { value: '', label: 'Ninguno' },
+                          { value: '+', label: '+ (positivo)' },
+                          { value: '-', label: '- (reducción)' },
+                        ],
+                      },
+                      { type: 'string', name: 'metricNumber', label: 'Número (ej: 79, 4.5)' },
+                      {
+                        type: 'string',
+                        name: 'metricSuffix',
+                        label: 'Sufijo',
+                        options: [
+                          { value: '%', label: '% (porcentaje)' },
+                          { value: '×', label: '× (multiplicador)' },
+                          { value: '$', label: '$ (dinero)' },
+                        ],
+                      },
+                      { type: 'string', name: 'label', label: 'Etiqueta del resultado' },
+                      { type: 'string', name: 'desc', label: 'Descripción', ui: { component: 'textarea' } },
+                    ],
+                  },
+                ],
+              },
+              {
+                name: 'testimonials',
+                label: 'Testimonios',
+                ui: {
+                  defaultItem: {
+                    enabled: true,
+                    eyebrow: 'Testimonios',
+                    titleLine1: 'Lo que dicen',
+                    titleLine2: 'nuestros clientes',
+                    items: [{ name: 'Cliente', role: 'Cargo', metric: 'Empresa', logo: '', text: 'Testimonio.' }],
+                  },
+                },
+                fields: [
+                  blockEnabled(),
+                  { type: 'string', name: 'eyebrow', label: 'Eyebrow' },
+                  { type: 'string', name: 'titleLine1', label: 'Título (línea 1)' },
+                  { type: 'string', name: 'titleLine2', label: 'Título (línea 2)' },
+                  {
+                    type: 'object',
+                    name: 'items',
+                    label: 'Testimonios',
+                    list: true,
+                    ui: {
+                      itemProps: (item) => ({ label: item?.name ?? 'Testimonio' }),
+                      defaultItem: { name: 'Cliente', role: 'Cargo', metric: 'Empresa', logo: '', text: 'Testimonio.' },
+                    },
+                    fields: [
+                      { type: 'string', name: 'name', label: 'Nombre del cliente' },
+                      { type: 'string', name: 'role', label: 'Cargo' },
+                      { type: 'string', name: 'metric', label: 'Empresa' },
+                      { type: 'string', name: 'logo', label: 'URL del logo' },
+                      { type: 'string', name: 'text', label: 'Testimonio (HTML permitido: <strong>)', ui: { component: 'textarea' } },
+                    ],
+                  },
+                ],
+              },
+              {
+                name: 'ctaBand',
+                label: 'Banda CTA',
+                ui: {
+                  defaultItem: {
+                    enabled: true,
+                    titleLine1: '¿Listo para estructurar tu crecimiento digital',
+                    titleLine2Before: 'con ',
+                    titleAccent: 'resultados reales',
+                    titleLine2After: '?',
+                  },
+                },
+                fields: [
+                  blockEnabled(),
+                  { type: 'string', name: 'titleLine1', label: 'Título (línea 1)' },
+                  { type: 'string', name: 'titleLine2Before', label: 'Línea 2: texto antes del resaltado' },
+                  { type: 'string', name: 'titleAccent', label: 'Línea 2: texto resaltado' },
+                  { type: 'string', name: 'titleLine2After', label: 'Línea 2: texto después del resaltado' },
+                ],
+              },
+              {
+                name: 'contact',
+                label: 'Contacto (formulario) — solo se muestra el primer bloque; ocultarlo rompe los enlaces «Agendar evaluación»',
+                ui: {
+                  defaultItem: {
+                    enabled: true,
+                    sectionTitle: 'Revisemos juntos tus objetivos',
+                    sectionDesc: 'En 30 minutos identificamos las principales oportunidades en tus campañas actuales.',
+                    tagline: 'Agenda una reunión para un diagnóstico profesional → ',
+                    trustItems: ['Análisis gratuito de tus cuentas actuales sin compromiso'],
+                    objectives: ['Quiero mejorar la calidad de mis leads'],
+                    eyebrow: 'Diagnóstico',
+                    mobileIntroLine1: 'El crecimiento real toma tiempo. Empieza hoy.',
+                    mobileIntroLine2: 'Llena tus datos y solicita una reunión por whatsapp.',
+                    step1Title: 'Tus datos',
+                    step2Title: 'Tu proyecto',
+                    nameLabel: 'Nombre completo',
+                    namePlaceholder: 'María García',
+                    whatsappLabel: 'WhatsApp',
+                    whatsappPlaceholder: '987 654 321',
+                    emailLabel: 'Email empresarial',
+                    emailPlaceholder: 'maria@empresa.com',
+                    emailHint: 'Si tienes un email de tu empresa, úsalo: nos ayuda a preparar tu diagnóstico.',
+                    companyLabel: 'Empresa',
+                    companyPlaceholder: 'Nombre de tu empresa',
+                    nextButton: 'Continuar',
+                    budgetLabel: '¿Cuánto planeas invertir en pauta publicitaria al mes?',
+                    budgetInfoText: 'Es el dinero que planeas destinar cada mes a anuncios.',
+                    budgetInfoStrong: 'No es lo que pagarías a Manya',
+                    budgetInfoAfter: 'por gestionar tus campañas: el fee de la agencia va aparte.',
+                    budgetPlaceholder: 'Selecciona un rango',
+                    budgetHelp: 'Solo lo que inviertes en anuncios (Google, Meta, TikTok).',
+                    objectiveLabel: '¿Cuál es tu principal objetivo?',
+                    objectivePlaceholder: 'Selecciona tu objetivo',
+                    websiteLabel: 'Sitio web de tu tienda',
+                    websitePlaceholder: 'https://tutienda.com',
+                    termsBefore: 'Acepto los',
+                    termsLink: 'términos y condiciones',
+                    newsletterBefore: 'Acepto recibir la newsletter "Bitácora Manya", bajo esta',
+                    newsletterLink: 'política de consentimiento',
+                    newsletterAfter: '.',
+                    submitButton: 'Solicitar una reunión',
+                    sendingButton: 'Enviando...',
+                    sentButton: '✓ Enviado',
+                    backButton: '← Volver',
+                    formNote: 'Al enviar este formulario aceptas nuestra política de privacidad.',
+                    lowBudget: {
+                      title: 'Gracias por tu interés',
+                      paragraph1: 'Hoy trabajamos con inversiones en pauta desde US$500 al mes.',
+                      paragraph2: 'Por ahora no podríamos acompañarte, pero nos encantaría volver a conversar más adelante.',
+                      note: '¿Elegiste ese rango por error? Al cerrar este mensaje puedes elegir otro.',
+                      button: 'Entendido',
+                    },
+                  },
+                },
+                fields: [
+                  blockEnabled(),
+                  { type: 'string', name: 'sectionTitle', label: 'Título de la sección' },
+                  { type: 'string', name: 'sectionDesc', label: 'Descripción', ui: { component: 'textarea' } },
+                  { type: 'string', name: 'tagline', label: 'Tagline inferior' },
+                  { type: 'string', name: 'trustItems', label: 'Lista de garantías', list: true },
+                  { type: 'string', name: 'objectives', label: 'Objetivos del formulario', list: true },
+                  { type: 'string', name: 'eyebrow', label: 'Eyebrow' },
+                  { type: 'string', name: 'mobileIntroLine1', label: 'Intro móvil (línea 1)' },
+                  { type: 'string', name: 'mobileIntroLine2', label: 'Intro móvil (línea 2)' },
+                  { type: 'string', name: 'step1Title', label: 'Paso 1: título' },
+                  { type: 'string', name: 'step2Title', label: 'Paso 2: título' },
+                  { type: 'string', name: 'nameLabel', label: 'Nombre: etiqueta' },
+                  { type: 'string', name: 'namePlaceholder', label: 'Nombre: placeholder' },
+                  { type: 'string', name: 'whatsappLabel', label: 'WhatsApp: etiqueta' },
+                  { type: 'string', name: 'whatsappPlaceholder', label: 'WhatsApp: placeholder' },
+                  { type: 'string', name: 'emailLabel', label: 'Email: etiqueta' },
+                  { type: 'string', name: 'emailPlaceholder', label: 'Email: placeholder' },
+                  { type: 'string', name: 'emailHint', label: 'Email: sugerencia (email gratuito)', ui: { component: 'textarea' } },
+                  { type: 'string', name: 'companyLabel', label: 'Empresa: etiqueta' },
+                  { type: 'string', name: 'companyPlaceholder', label: 'Empresa: placeholder' },
+                  { type: 'string', name: 'nextButton', label: 'Botón continuar' },
+                  { type: 'string', name: 'budgetLabel', label: 'Presupuesto: etiqueta' },
+                  { type: 'string', name: 'budgetInfoText', label: 'Presupuesto: tooltip (texto)', ui: { component: 'textarea' } },
+                  { type: 'string', name: 'budgetInfoStrong', label: 'Presupuesto: tooltip (negrita)' },
+                  { type: 'string', name: 'budgetInfoAfter', label: 'Presupuesto: tooltip (texto final)', ui: { component: 'textarea' } },
+                  { type: 'string', name: 'budgetPlaceholder', label: 'Presupuesto: opción vacía' },
+                  { type: 'string', name: 'budgetHelp', label: 'Presupuesto: texto de ayuda' },
+                  { type: 'string', name: 'objectiveLabel', label: 'Objetivo: etiqueta' },
+                  { type: 'string', name: 'objectivePlaceholder', label: 'Objetivo: opción vacía' },
+                  { type: 'string', name: 'websiteLabel', label: 'Sitio web: etiqueta' },
+                  { type: 'string', name: 'websitePlaceholder', label: 'Sitio web: placeholder' },
+                  { type: 'string', name: 'termsBefore', label: 'Términos: texto' },
+                  { type: 'string', name: 'termsLink', label: 'Términos: texto del enlace' },
+                  { type: 'string', name: 'newsletterBefore', label: 'Newsletter: texto', ui: { component: 'textarea' } },
+                  { type: 'string', name: 'newsletterLink', label: 'Newsletter: texto del enlace' },
+                  { type: 'string', name: 'newsletterAfter', label: 'Newsletter: texto final' },
+                  { type: 'string', name: 'submitButton', label: 'Botón enviar' },
+                  { type: 'string', name: 'sendingButton', label: 'Botón enviando' },
+                  { type: 'string', name: 'sentButton', label: 'Botón enviado' },
+                  { type: 'string', name: 'backButton', label: 'Botón volver' },
+                  { type: 'string', name: 'formNote', label: 'Nota inferior', ui: { component: 'textarea' } },
+                  {
+                    type: 'object',
+                    name: 'lowBudget',
+                    label: 'Modal presupuesto bajo',
+                    fields: [
+                      { type: 'string', name: 'title', label: 'Título' },
+                      { type: 'string', name: 'paragraph1', label: 'Párrafo 1', ui: { component: 'textarea' } },
+                      { type: 'string', name: 'paragraph2', label: 'Párrafo 2', ui: { component: 'textarea' } },
+                      { type: 'string', name: 'note', label: 'Nota' },
+                      { type: 'string', name: 'button', label: 'Botón' },
+                    ],
+                  },
+                ],
+              },
+              {
+                name: 'proceso',
+                label: 'Metodología',
+                ui: {
+                  defaultItem: {
+                    enabled: true,
+                    eyebrow: 'Metodología',
+                    title: 'Cómo trabajamos juntos',
+                    intro: 'Convertir no es suerte. Es estrategia con dirección.',
+                    steps: [{ num: '01', title: 'Paso', desc: 'Describe el paso.', tag: 'Semana 1', active: false }],
+                  },
+                },
+                fields: [
+                  blockEnabled(),
+                  { type: 'string', name: 'eyebrow', label: 'Eyebrow' },
+                  { type: 'string', name: 'title', label: 'Título' },
+                  { type: 'string', name: 'intro', label: 'Introducción', ui: { component: 'textarea' } },
+                  {
+                    type: 'object',
+                    name: 'steps',
+                    label: 'Pasos',
+                    list: true,
+                    ui: {
+                      itemProps: (item) => ({ label: item?.title ?? 'Paso' }),
+                      defaultItem: { num: '01', title: 'Paso', desc: 'Describe el paso.', tag: 'Semana 1', active: false },
+                    },
+                    fields: [
+                      { type: 'string', name: 'num', label: 'Número (ej: 01)' },
+                      { type: 'string', name: 'title', label: 'Título del paso' },
+                      { type: 'string', name: 'desc', label: 'Descripción', ui: { component: 'textarea' } },
+                      { type: 'string', name: 'tag', label: 'Etiqueta de tiempo (ej: Semana 1)' },
+                      { type: 'boolean', name: 'active', label: 'Paso activo (resaltado)' },
+                    ],
+                  },
+                ],
+              },
             ],
           },
         ],
