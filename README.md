@@ -55,6 +55,8 @@ Component: `components/ContactSection.jsx` (used on `/marketing-de-performance`)
 | `bitacora` | boolean | Newsletter opt-in |
 | `timestamp` | ISO string | |
 | `utm_source`, `utm_medium`, `utm_campaign`, `utm_term`, `utm_content` | string | Last non-direct touch (30 days), see below |
+| `gclid`, `gbraid`, `wbraid`, `fbclid`, `ttclid` | string | Ad click IDs from the landing URL, kept 90 days (last click); `""` when none |
+| `fbc`, `fbp`, `ttp` | string | Meta / TikTok pixel cookies (`_fbc`, `_fbp`, `_ttp`); `fbc` is built from `fbclid` when the cookie is missing |
 | `page_url` | string | Page the form was sent from (without `#…`); tells the `/[slug]` landings apart |
 | `referrer` | string | Origin and path of the page that sent the visitor (no query), `android-app://<package>`, or `""` |
 

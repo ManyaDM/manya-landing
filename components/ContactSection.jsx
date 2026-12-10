@@ -1,6 +1,6 @@
 'use client'
 import { useState, useEffect, useRef } from 'react'
-import { captureUtms, cleanReferrer, EMPTY_UTMS } from '@/lib/utm'
+import { captureClickIds, captureUtms, cleanReferrer, EMPTY_UTMS } from '@/lib/utm'
 import { tf } from './tina-copy'
 
 const BUDGET_OPTIONS = [
@@ -215,6 +215,9 @@ export default function ContactSection({ data, copy }) {
       bitacora: fields.bitacora,
       timestamp: new Date().toISOString(),
       ...utms,
+      // Ad click IDs and pixel cookies (gclid, gbraid, wbraid, fbclid, fbc, fbp, ttclid, ttp), read at submit
+      // time because GTM may set _fbc / _fbp / _ttp after the page loads.
+      ...captureClickIds(),
       // Every Tina page in /[slug] posts to this same webhook: page_url tells them apart.
       page_url: window.location.href.split('#')[0],
       referrer: cleanReferrer(document.referrer),
