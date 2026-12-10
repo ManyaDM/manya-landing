@@ -54,7 +54,30 @@ Component: `components/ContactSection.jsx` (used on `/marketing-de-performance`)
 | `sitioWeb` | string? | Only for the ecommerce objective |
 | `bitacora` | boolean | Newsletter opt-in |
 | `timestamp` | ISO string | |
-| `utm_source`, `utm_medium`, `utm_campaign`, `utm_term`, `utm_content` | string | `utm_source`/`utm_medium` fall back to gclid / fbclid / ttclid |
+| `utm_source`, `utm_medium`, `utm_campaign`, `utm_term`, `utm_content` | string | Last non-direct touch (30 days), see below |
+| `page_url` | string | Page the form was sent from (without `#…`); tells the `/[slug]` landings apart |
+| `referrer` | string | Origin and path of the page that sent the visitor (no query), `android-app://<package>`, or `""` |
+
+### How `utm_source` / `utm_medium` are set (`lib/utm.js`)
+
+Also used by `/mapa-de-fugas` (A and B), inside its `utms` object. Source and medium are lowercased.
+
+| Landing | `utm_source` / `utm_medium` |
+|---|---|
+| URL with `utm_*` | As tagged; a missing source/medium is filled by the rows below |
+| `gclid`, `gbraid` or `wbraid` | `google` / `cpc` |
+| `ttclid` | `tiktok` / `paid_social` |
+| `fbclid` without UTMs | `facebook` or `instagram` / `social`: Meta adds `fbclid` to organic clicks too, so **Meta ads need UTMs in their URL parameters to count as paid** |
+| Referrer from a search engine | `google`, `bing`, `yahoo`, `duckduckgo`… / `organic` |
+| Referrer from a social network | `facebook`, `instagram`, `linkedin`, `x`, `tiktok`, `youtube`… / `social` |
+| Gmail Android app | `gmail` / `email` |
+| Any other site | its domain (e.g. `clutch.co`) / `referral` |
+| No referrer, or one from this site | the stored touch if any, else `(direct)` / `(none)` |
+
+Every non-direct landing is stored for 30 days and replaces the previous one (as in GA4): an ad visit followed
+by a Google search is attributed to `google / organic`; followed by a direct visit, it stays with the ad. The
+referrer is read only on the first page of a visit: after in-site navigation `document.referrer` still names
+the original site.
 
 ### `presupuesto` values (exact strings)
 
