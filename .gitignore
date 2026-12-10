@@ -30,3 +30,6 @@ Thumbs.db
 
 # Capturas de QA/variantes (fuera del repo)
 capturas/
+
+# Logs y capturas del navegador de pruebas (Playwright MCP)
+.playwright-mcp/
