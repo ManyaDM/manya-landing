@@ -85,13 +85,14 @@ export default function LogoRelief({ copy, tina, buttonLabel, buttonTina, onBook
       if (id !== run) { engine?.destroy(); return }
       engineRef.current = engine
       section.toggleAttribute('data-static', !engine)
+      section.removeAttribute('data-wait')
     }
     function stop() {
       run++
       engineRef.current?.destroy()
       engineRef.current = null
     }
-    const sync = () => { stop(); if (motion.matches) start() }
+    const sync = () => { stop(); if (motion.matches) start(); else section.removeAttribute('data-wait') }
 
     const idle = window.requestIdleCallback
       ? window.requestIdleCallback(sync, { timeout: 1500 })
@@ -110,7 +111,7 @@ export default function LogoRelief({ copy, tina, buttonLabel, buttonTina, onBook
   const cursors = String(copy.cursors || '').split('·').map((s) => s.trim()).filter(Boolean).slice(0, 3)
 
   return (
-    <section className="dw-relief" ref={sectionRef} aria-labelledby="dw-mock-title">
+    <section className="dw-relief" ref={sectionRef} aria-labelledby="dw-mock-title" data-wait="">
       <div className="dw-relief-pin" ref={pinRef}>
         <canvas ref={canvasRef} className="dw-relief-canvas" aria-hidden="true" />
 
