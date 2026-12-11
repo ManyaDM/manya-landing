@@ -2,7 +2,6 @@ import { bookingConfigured } from '@/lib/agenda/config'
 import { json, readJson } from '@/lib/agenda/http'
 import { clientIp, createRateLimiter } from '@/lib/agenda/ratelimit'
 import { AgendaError, bookSlot } from '@/lib/agenda/service'
-import { DEFAULT_SERVICE, normalizeService, serviceConfig } from '@/lib/agenda/service-config'
 import { DISPLAY_TZ, spokenDate, spokenTime, toZonedIso } from '@/lib/agenda/slots'
 import { OFFICE_ADDRESS, cleanClickIds, cleanPageUrl, cleanUtms, leadLabels, qualify, validateLead, validateModality } from '@/lib/agenda/validation'
 import { sendToMake } from '@/lib/agenda/webhook'
@@ -30,11 +29,9 @@ export async function POST(request) {
 
   const startMs = typeof body.start === 'string' ? Date.parse(body.start) : NaN
   if (!Number.isFinite(startMs) || startMs % 60000 !== 0) return json({ error: 'invalid_start' }, 400)
-  const service = normalizeService(body.service)
-  const config = serviceConfig(service)
-  const v = validateLead(body.lead, service)
+  const v = validateLead(body.lead)
   if (!v.ok) return json({ error: 'invalid_lead', fields: v.errors }, 400)
-  const fit = qualify(v.lead, service)
+  const fit = qualify(v.lead)
   if (fit.level === 'no_apto') return json({ error: 'not_eligible' }, 403)
   const mod = validateModality(body.modality)
   if (!mod.ok) return json({ error: 'invalid_modality' }, 400)
@@ -44,7 +41,7 @@ export async function POST(request) {
 
   let result
   try {
-    result = await bookSlot({ startMs, lead: v.lead, fit, utms, clickIds, pageUrl, modality: mod.modality, service })
+    result = await bookSlot({ startMs, lead: v.lead, fit, utms, clickIds, pageUrl, modality: mod.modality })
   } catch (e) {
     if (e instanceof AgendaError) return json({ error: e.code }, e.status)
     console.error('[agenda] booking failed', e.message)
@@ -57,10 +54,9 @@ export async function POST(request) {
   // Same shape as mapa_de_fugas_lead plus `booking`. Times sent to Make are ISO 8601 in Lima (-05:00);
   // the *_texto fields are ready for WhatsApp/email templates. The browser response keeps UTC.
   await sendToMake({
-    type: config.makeBookingType,
-    // Same event_id and hashes as the browser's booking_success push, for CAPI / Google deduplication.
-    event_id: eventIds(v.lead.lead_id, service).booking,
-    ...(service !== DEFAULT_SERVICE ? { service } : {}),
+    type: 'mapa_de_fugas_booking',
+    // Same event_id and hashes as the browser's mdf_booking_success push, for CAPI / Google deduplication.
+    event_id: eventIds(v.lead.lead_id).booking,
     lead: v.lead,
     lead_labels: leadLabels(v.lead),
     fit,
