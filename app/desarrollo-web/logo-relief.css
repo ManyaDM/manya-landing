@@ -1,0 +1,277 @@
+/* /desarrollo-web — second section: the logo builds the page. Base rules are the finished page
+   (no JS, no WebGL2 or reduced motion). The tall pinned track exists only where the scroll story can
+   run; there the engine moves the cursors, clips each [data-part] to its selection box and sets
+   --f (0 = drawn in outline, 1 = final colour) on it. */
+.dw-page .dw-relief {
+  --rule: 1; --logo-wire: 0; --logo-paint: 1; --logo-stroke: 0.144px;
+  --mock-head: 80px; --logo-w: 90px;
+  position: relative; background: var(--navy); color: #fff;
+}
+.dw-page .dw-relief-pin {
+  position: relative; overflow: clip; isolation: isolate;
+  /* Starts on the exact colour the hero ends with */
+  background: linear-gradient(180deg, var(--navy) 0%, var(--navy) 30%, var(--navy-deep) 100%);
+}
+.dw-page .dw-relief-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+/* ---------- the page ---------- */
+.dw-page .dw-mock {
+  position: relative; z-index: 1; display: flex; flex-direction: column;
+  width: min(var(--maxw), calc(100% - 2 * var(--gutter))); height: 100%; margin-inline: auto;
+  padding-bottom: clamp(20px, 4.5vh, 44px);
+}
+.dw-page .dw-mock-head { position: relative; flex: none; display: flex; align-items: center; justify-content: space-between; height: var(--mock-head); }
+.dw-page .dw-mock-slot { width: var(--logo-w); aspect-ratio: 3 / 1; }
+.dw-page .dw-mock-nav { display: flex; gap: clamp(18px, 2.4vw, 36px); }
+.dw-page .dw-menu-item { position: relative; display: inline-block; padding: 4px 2px; font-size: .9rem; font-weight: 600; line-height: 1.3; color: #fff; }
+.dw-page .dw-mock-rule {
+  position: absolute; inset: auto 0 0; height: 1px; background: rgba(143, 208, 255, .28);
+  transform: scaleX(var(--rule)); transform-origin: 0 50%;
+}
+.dw-page .dw-mock-hero {
+  flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .66fr);
+  gap: clamp(24px, 4vw, 64px); align-items: center;
+  padding-block: clamp(24px, 5vh, 56px);
+}
+.dw-page .dw-mock-copy { display: flex; flex-direction: column; align-items: flex-start; gap: clamp(16px, 2.6vh, 26px); }
+
+/* ---------- the page's image: a chart on a sheet of liquid glass ---------- */
+/* The engine bends the dots that pass behind the panel (uGlass), so the refraction is the same in every
+   browser; here go the frost, the tint, the bright rim and the chart. .dw-glass must not sit inside an
+   element with opacity: its backdrop would go blank. */
+.dw-page .dw-mock-visual { position: relative; width: 100%; aspect-ratio: 4 / 3; }
+.dw-page .dw-glass {
+  position: absolute; inset: 0; overflow: hidden; border-radius: 28px;
+  background:
+    radial-gradient(70% 80% at 100% 100%, rgba(255, 0, 110, .2), transparent 60%),
+    radial-gradient(90% 80% at 100% 110%, rgba(35, 150, 254, .28), transparent 62%),
+    linear-gradient(160deg, rgba(143, 208, 255, .1), rgba(11, 24, 48, .42));
+  -webkit-backdrop-filter: blur(2px) saturate(1.7) brightness(1.1);
+  backdrop-filter: blur(2px) saturate(1.7) brightness(1.1);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, .24), inset 0 -16px 32px -18px rgba(143, 208, 255, .4),
+    inset 14px 0 26px -22px rgba(255, 255, 255, .5), inset -14px 0 26px -22px rgba(143, 208, 255, .5),
+    0 38px 80px -24px rgba(3, 8, 20, .8), 0 12px 28px -18px rgba(3, 8, 20, .6);
+}
+/* The rim is almost white at the top-left and bottom-right corners, nearly invisible elsewhere */
+.dw-page .dw-glass::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.2px; pointer-events: none;
+  background: linear-gradient(135deg, rgba(255, 255, 255, .92), rgba(255, 255, 255, .1) 30%, rgba(255, 255, 255, .03) 64%, rgba(255, 255, 255, .72));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+/* A second, diffuse reflection follows the rim and gives the edge some thickness */
+.dw-page .dw-glass::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  box-shadow:
+    inset 5px 5px 9px -4px rgba(255, 255, 255, .5), inset -5px -5px 10px -4px rgba(255, 150, 195, .5),
+    inset 0 0 14px rgba(143, 208, 255, .22);
+}
+/* The chart is one line rising out of the glass: a soft blue glow, a white stroke and the area
+   fading down and right. The wireframe version is just the frame and the thin line. */
+.dw-page .dw-glass-wire { display: none; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.dw-page .dw-glass-wire :is(circle, path) { fill: none; stroke: var(--ice); stroke-width: 1.5px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.dw-page .dw-glass svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.dw-page .dw-glass-cross path { fill: none; stroke: rgba(207, 232, 255, .16); stroke-width: 1px; stroke-dasharray: 6 8; vector-effect: non-scaling-stroke; }
+.dw-page .dw-glass-img :is(circle, path) { fill: rgba(255, 255, 255, .05); stroke: rgba(255, 255, 255, .4); stroke-width: 2px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+
+.dw-page .dw-mock-title {
+  position: relative; margin: 0; text-wrap: balance;
+  font-size: clamp(2.4rem, 5.4vw, 5rem); font-weight: 900; line-height: 1.16; letter-spacing: -.04em; /* the accent of «Á» clears the «Q» above */
+}
+.dw-page .dw-title-wire, .dw-page .dw-title-fill { display: block; }
+.dw-page .dw-title-wire {
+  visibility: hidden; color: transparent;
+  -webkit-text-stroke: 3px var(--ice); paint-order: stroke fill; /* the fill hides the inner half */
+}
+.dw-page .dw-title-fill { position: absolute; inset: 0; color: #fff; }
+
+.dw-page .dw-mock-sub {
+  position: relative; display: inline-block; max-width: 46ch;
+  color: var(--on-navy-soft); font-size: clamp(1.05rem, 1.5vw, 1.35rem); line-height: 1.4;
+}
+
+.dw-page .dw-mock-cta { position: relative; margin-top: 6px; }
+.dw-page .dw-cta-frame { display: none; position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.dw-page .dw-mock-cta .dw-cta { position: relative; z-index: 1; }
+.dw-page .dw-cta svg { display: none; }
+
+.dw-page .dw-mock-cards {
+  position: relative; flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0;
+  list-style: none; margin: 0; padding: 0; border-radius: 22px;
+  box-shadow: 0 32px 64px -24px rgba(3, 8, 20, calc(.8 * var(--bar, 1))), 0 8px 20px -16px rgba(3, 8, 20, calc(.6 * var(--bar, 1)));
+}
+/* One continuous rim for the whole bar, above the three segments */
+.dw-page .dw-mock-cards::before {
+  content: ""; position: absolute; inset: 0; z-index: 4; border-radius: inherit; padding: 1px; pointer-events: none; opacity: var(--bar, 1);
+  background: linear-gradient(135deg, rgba(255, 255, 255, .8), rgba(255, 255, 255, .1) 30%, rgba(255, 255, 255, .03) 66%, rgba(255, 255, 255, .58));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.dw-page .dw-card-wrap { position: relative; min-width: 0; }
+/* The outline has the shape of the finished bar: only the outer corners are round and neighbours share an edge */
+.dw-page .dw-card-frame { display: none; position: absolute; inset: 0; z-index: 3; pointer-events: none; border: 1.5px solid var(--ice); }
+.dw-page .dw-card-wrap + .dw-card-wrap .dw-card-frame { border-left: 0; }
+.dw-page .dw-mock-card {
+  position: relative; z-index: 1; display: flex; flex-direction: column; gap: 12px; min-width: 0;
+  height: 100%; padding: clamp(16px, 1.8vw, 24px);
+}
+/* Deeper navy glass: the bar reads as one piece, with a continuous rim and no internal borders. */
+.dw-page .dw-card-glass {
+  position: absolute; inset: 0; z-index: 0;
+  background: color-mix(in srgb, var(--navy-deep) 74%, transparent);
+  -webkit-backdrop-filter: blur(9px) saturate(1.35);
+  backdrop-filter: blur(9px) saturate(1.35);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), inset 0 -20px 34px -26px rgba(143, 208, 255, .16);
+}
+.dw-page .dw-card-wrap:first-child :is(.dw-card-glass, .dw-card-frame) { border-radius: 22px 0 0 22px; }
+.dw-page .dw-card-wrap:last-child :is(.dw-card-glass, .dw-card-frame) { border-radius: 0 22px 22px 0; }
+.dw-page .dw-card-wrap + .dw-card-wrap::before {
+  content: ""; position: absolute; z-index: 2; left: 0; top: 12%; bottom: 12%; width: 1px;
+  background: rgba(143, 208, 255, .22); opacity: var(--f, 1); pointer-events: none;
+}
+.dw-page .dw-card-icon { position: relative; z-index: 1; display: flex; flex: none; width: 28px; height: 28px; color: var(--rose); }
+.dw-page .dw-card-icon svg { display: block; width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.dw-page .dw-card-body { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.dw-page .dw-card-title { position: relative; display: block; color: #fff; font-size: clamp(1rem, 1.35vw, 1.2rem); font-weight: 800; line-height: 1.2; letter-spacing: -.01em; }
+.dw-page .dw-card-title-wire { visibility: hidden; color: var(--ice); }
+.dw-page .dw-card-title-fill { position: absolute; inset: 0; color: #fff; }
+.dw-page .dw-card-text { position: relative; display: block; color: var(--alice); font-size: .92rem; line-height: 1.45; }
+.dw-page .dw-card-lines { display: none; }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .dw-page .dw-card-glass { background: color-mix(in srgb, var(--navy-deep) 94%, transparent); }
+}
+
+/* ---------- logo (outline + fill) ---------- */
+.dw-page .dw-mock-logo {
+  position: absolute; left: max(var(--gutter), calc((100% - var(--maxw)) / 2));
+  top: calc((var(--mock-head) - var(--logo-w) / 3) / 2);
+  width: var(--logo-w); aspect-ratio: 3 / 1; pointer-events: none;
+}
+.dw-page .dw-logo-svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.dw-page .dw-logo-outline path { fill: none; stroke: var(--ice); stroke-width: var(--logo-stroke); stroke-linejoin: round; stroke-dasharray: 1.1 2; stroke-dashoffset: 1.1; opacity: 0; }
+.dw-page .dw-logo-fill path { fill: var(--blue); opacity: 1; }
+
+/* ---------- wireframe borders ---------- */
+.dw-page .dw-wire {
+  display: none; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none;
+  fill: none; stroke: var(--ice); stroke-width: 1.5px;
+}
+
+/* ---------- Figma-style cursors and selection boxes ---------- */
+.dw-page .dw-figma { display: none; position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.dw-page .dw-figma [data-who="0"] { --who: var(--rose); --who-ink: #fff; }
+.dw-page .dw-figma [data-who="1"] { --who: var(--blue); --tag: var(--blue-ink); --who-ink: #fff; }
+.dw-page .dw-figma [data-who="2"] { --who: #a85cff; --who-ink: #fff; animation: dw-ai-hue 5s linear infinite; }
+.dw-page .dw-select { position: absolute; left: 0; top: 0; border: 1.5px solid var(--who); opacity: 0; }
+.dw-page .dw-select i { position: absolute; width: 8px; height: 8px; border: 1.5px solid var(--who); background: var(--navy); }
+.dw-page .dw-select i:nth-child(1) { left: -5px; top: -5px; }
+.dw-page .dw-select i:nth-child(2) { right: -5px; top: -5px; }
+.dw-page .dw-select i:nth-child(3) { left: -5px; bottom: -5px; }
+.dw-page .dw-select i:nth-child(4) { right: -5px; bottom: -5px; }
+.dw-page .dw-cursor { position: absolute; left: 0; top: 0; opacity: 0; transform-origin: 0 0; will-change: transform; }
+.dw-page .dw-cursor svg { position: absolute; left: -3px; top: -3px; width: 30px; height: 30px; overflow: visible; filter: drop-shadow(0 2px 5px rgba(6, 12, 30, .45)); }
+.dw-page .dw-cursor path { fill: var(--who); stroke: var(--navy-deep); stroke-width: 1.2px; stroke-linejoin: round; }
+.dw-page .dw-cursor b {
+  position: absolute; left: 20px; top: 24px; padding: 5px 10px; border-radius: 4px 12px 12px; white-space: nowrap;
+  background: var(--tag, var(--who)); color: var(--who-ink); font-size: .82rem; font-weight: 700; line-height: 1.2;
+  box-shadow: 0 0 0 1px rgba(15, 24, 48, .35), 0 4px 12px rgba(6, 12, 30, .3);
+}
+
+/* The AI cursor: colours that keep flowing. White label text. */
+@property --who { syntax: "<color>"; inherits: true; initial-value: #a85cff; }
+@keyframes dw-ai-hue {
+  0%, 100% { --who: #3d8bff; } 20% { --who: #a85cff; } 40% { --who: #ff3d8f; } 60% { --who: #ffd60a; } 80% { --who: #14e0a0; }
+}
+@keyframes dw-ai-stop {
+  0%, 100% { stop-color: #3d8bff; } 20% { stop-color: #a85cff; } 40% { stop-color: #ff3d8f; } 60% { stop-color: #ffd60a; } 80% { stop-color: #14e0a0; }
+}
+@keyframes dw-ai-flow { to { background-position: 150% 0; } }
+.dw-page .dw-cursor[data-who="2"] path { fill: url(#dwAiArrow); }
+.dw-page .dw-cursor stop { stop-color: #a85cff; animation: dw-ai-stop 5s linear infinite; }
+.dw-page .dw-cursor stop:nth-child(2) { animation-delay: -1s; }
+.dw-page .dw-cursor stop:nth-child(3) { animation-delay: -2s; }
+.dw-page .dw-cursor[data-who="2"] b {
+  background: linear-gradient(90deg, #3d8bff, #a85cff, #ff3d8f, #ffd60a, #14e0a0, #3d8bff) 0 0 / 300% 100%;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .35), 0 0 16px 1px var(--who), 0 4px 12px rgba(6, 12, 30, .3);
+  animation: dw-ai-flow 5s linear infinite;
+}
+
+/* ---------- the scroll story: outlines first, then fill ---------- */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .dw-page .dw-relief:not([data-static]) { height: 280vh; height: 280svh; }
+  .dw-page .dw-relief[data-done]:not([data-static]) { height: 100vh; height: 100svh; } /* built: no more scroll track */
+  .dw-page .dw-relief:not([data-static]) .dw-relief-pin { position: sticky; top: 0; height: 100vh; height: 100svh; }
+
+  .dw-page .dw-relief[data-live] :is(.dw-wire, .dw-cta-frame, .dw-card-frame, .dw-figma) { display: block; }
+  .dw-page .dw-relief[data-live] .dw-mock-logo { left: 0; top: 0; transform-origin: 0 0; }
+  .dw-page .dw-relief[data-live] :is(.dw-wire, .dw-card-frame) { opacity: calc(1 - var(--f)); }
+
+  .dw-page .dw-relief[data-live] .dw-logo-outline { opacity: calc(1 - var(--logo-paint)); }
+  .dw-page .dw-relief[data-live] .dw-logo-outline path {
+    /* The dash is longer than the path: browsers round its length, and an exact dash leaves a gap where the
+       letter closes and a stray tick before it starts */
+    --t: clamp(0, calc((var(--logo-wire) - var(--n) * .16) / .36), 1);
+    stroke-dashoffset: calc(1.1 * (1 - var(--t))); opacity: clamp(0, calc((var(--t) - .1) * 100), 1);
+  }
+  .dw-page .dw-relief[data-live] .dw-logo-fill path { opacity: var(--logo-paint); }
+
+  /* Text: light blue while it is a wireframe, then its final colour */
+  .dw-page .dw-relief[data-live] .dw-menu-item { color: color-mix(in srgb, #fff calc(var(--f) * 100%), var(--ice)); }
+  .dw-page .dw-relief[data-live] .dw-mock-sub { color: color-mix(in srgb, var(--on-navy-soft) calc(var(--f) * 100%), var(--ice)); }
+  .dw-page .dw-relief[data-live] .dw-cta {
+    background: rgba(35, 150, 254, var(--f)); box-shadow: none;
+    color: color-mix(in srgb, #fff calc(var(--f) * 100%), var(--ice));
+  }
+
+  /* Title: the real letters in outline; the white ones take over from left to right */
+  .dw-page .dw-relief[data-live] .dw-title-wire { visibility: visible; color: var(--navy); clip-path: inset(-.3em -.3em -.3em calc(var(--fw) - .1em)); }
+  .dw-page .dw-relief[data-live] .dw-title-fill { clip-path: inset(-.3em calc(100% - var(--fw)) -.3em -.1em); }
+
+  /* Cards: outline, icon, title and text lines; then the glass bar and the final copy */
+  .dw-page .dw-relief[data-live] .dw-card-glass { opacity: clamp(0, calc(var(--f) * 2.5), 1); }
+  .dw-page .dw-relief[data-live] .dw-card-icon { color: color-mix(in srgb, var(--rose) calc(var(--f) * 100%), var(--ice)); }
+  .dw-page .dw-relief[data-live] .dw-card-title-wire { visibility: visible; opacity: calc(1 - var(--f)); }
+  .dw-page .dw-relief[data-live] .dw-card-title-fill { opacity: var(--f); }
+  .dw-page .dw-relief[data-live] .dw-card-text-in { opacity: calc(var(--f) * 2 - 1); }
+  .dw-page .dw-relief[data-live] .dw-card-lines {
+    display: block; position: absolute; inset: 0; pointer-events: none; opacity: calc(1 - var(--f) * 2);
+    background-image: repeating-linear-gradient(to bottom,
+      transparent 0, transparent calc(.72em - 1px), var(--ice) calc(.72em - 1px), var(--ice) calc(.72em + .5px), transparent calc(.72em + .5px), transparent 1.45em);
+  }
+
+  /* The picture starts as a wireframe outline; then the glass and the filled picture come in */
+  .dw-page .dw-relief[data-live] .dw-glass-wire { display: block; opacity: calc(1 - var(--f) * 2); }
+  .dw-page .dw-relief[data-live] .dw-glass { opacity: clamp(0, calc(var(--f) * 2.5), 1); }
+  .dw-page .dw-relief[data-live] .dw-glass svg { clip-path: inset(0 calc((1 - var(--f)) * 100%) 0 0); }
+}
+
+@media (max-width: 720px) {
+  .dw-page .dw-relief { --mock-head: 66px; }
+  .dw-page .dw-mock-nav li:nth-child(n + 3) { display: none; }
+  .dw-page .dw-mock-hero { display: flex; flex-direction: column; align-items: stretch; gap: 18px; padding-block: 22px 14px; }
+  .dw-page .dw-mock-copy { max-width: 100%; }
+  .dw-page .dw-mock-visual { height: 180px; aspect-ratio: auto; }
+  .dw-page .dw-glass { -webkit-backdrop-filter: blur(.8px) saturate(1.7) brightness(1.1); backdrop-filter: blur(.8px) saturate(1.7) brightness(1.1); } /* a wider blur drops frames on phones */
+  .dw-page .dw-mock-title { font-size: clamp(2.3rem, 11vw, 3.2rem); }
+  .dw-page .dw-mock-cards { grid-template-columns: 1fr; }
+  .dw-page .dw-mock-card { flex-direction: row; align-items: flex-start; gap: 10px; padding: 12px 14px; }
+  .dw-page .dw-card-icon { width: 24px; height: 24px; margin-top: 1px; }
+  .dw-page .dw-card-icon svg { width: 24px; height: 24px; }
+  .dw-page .dw-card-body { gap: 2px; }
+  .dw-page .dw-card-title { font-size: .98rem; }
+  .dw-page .dw-card-text { font-size: .82rem; line-height: 1.3; }
+  .dw-page .dw-card-glass { box-shadow: none; } /* stacked, each segment's shading would draw a second separator */
+  .dw-page .dw-card-wrap + .dw-card-wrap .dw-card-frame { border-left: 1.5px solid var(--ice); border-top: 0; }
+  .dw-page .dw-card-wrap:first-child :is(.dw-card-glass, .dw-card-frame) { border-radius: 22px 22px 0 0; }
+  .dw-page .dw-card-wrap:last-child :is(.dw-card-glass, .dw-card-frame) { border-radius: 0 0 22px 22px; }
+  .dw-page .dw-card-wrap + .dw-card-wrap::before { left: 14px; right: 14px; top: 0; bottom: auto; width: auto; height: 1px; }
+}
+/* On short phones the rows keep the icon and title and drop the paragraph */
+@media (max-width: 720px) and (max-height: 800px) {
+  .dw-page .dw-card-text { display: none; }
+}
+/* Short phones: drop the image before squeezing the rest of the page */
+@media (max-width: 720px) and (max-height: 660px) {
+  .dw-page .dw-mock-visual { display: none; }
+}
