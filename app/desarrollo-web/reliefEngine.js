@@ -286,6 +286,7 @@ export function createRelief({ section, pin, canvas, img, logoEl, slotEl, figmaE
   let time = 4
   let target = 0
   let done = false // once the page is built it stays built until a reload
+  let armed = false // the story was seen before its end: a restored scroll past it does not count as built
   let current = null // smoothed progress; null until the first measure
   let enter = 0 // how much of the section has come into view
   const aim = { x: 0, y: 0 }
@@ -502,7 +503,8 @@ export function createRelief({ section, pin, canvas, img, logoEl, slotEl, figmaE
     const track = r.height - H
     enter = clamp01(1 - r.top / H)
     target = track > 0 ? clamp01(-r.top / track) : 1
-    if (target >= 0.9 && !done) { done = true; settle(r) }
+    if (target < 0.9) armed = true
+    else if (armed && !done) { done = true; settle(r) }
     if (done) { target = 1; enter = 1 }
     if (current === null) current = target
   }
@@ -546,7 +548,21 @@ export function createRelief({ section, pin, canvas, img, logoEl, slotEl, figmaE
     for (const { el } of Object.values(parts)) el.removeAttribute('style')
   }
 
-  const onScroll = () => { if (visible) { measure(); wake() } }
+  const onScroll = () => {
+    if (visible) { measure(); wake() }
+    if (done) { clearTimeout(snapTimer); snapTimer = setTimeout(snap, 160) }
+  }
+  // Built, the section is one screen. Stopping near it settles it exactly in view; the next scroll moves on.
+  let snapTimer = 0, touching = false
+  const snap = () => {
+    if (touching) return
+    const top = section.getBoundingClientRect().top
+    if (Math.abs(top) > 2 && Math.abs(top) < H * 0.4) window.scrollTo({ top: window.scrollY + top, behavior: 'smooth' })
+  }
+  const onTouch = (e) => {
+    touching = e.type === 'touchstart'
+    if (!touching && done) { clearTimeout(snapTimer); snapTimer = setTimeout(snap, 160) }
+  }
   const onPointer = (e) => {
     if (!visible) return
     aim.x = (0.5 - e.clientX / window.innerWidth) * 0.16
@@ -572,6 +588,8 @@ export function createRelief({ section, pin, canvas, img, logoEl, slotEl, figmaE
   })
   io.observe(section)
   window.addEventListener('scroll', onScroll, { passive: true })
+  window.addEventListener('touchstart', onTouch, { passive: true })
+  window.addEventListener('touchend', onTouch, { passive: true })
   if (finePointer) window.addEventListener('pointermove', onPointer, { passive: true })
   document.addEventListener('visibilitychange', wake)
   canvas.addEventListener('webglcontextlost', onLost)
@@ -583,6 +601,9 @@ export function createRelief({ section, pin, canvas, img, logoEl, slotEl, figmaE
       ro.disconnect()
       io.disconnect()
       window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('touchstart', onTouch)
+      window.removeEventListener('touchend', onTouch)
+      clearTimeout(snapTimer)
       window.removeEventListener('pointermove', onPointer)
       document.removeEventListener('visibilitychange', wake)
       canvas.removeEventListener('webglcontextlost', onLost)
