@@ -41,6 +41,11 @@ export default function Navbar() {
   // and the browser the other, so both must render the same header (B hides it with its own CSS).
   const isMapa = pathname === '/mapa-de-fugas' || pathname === '/mapa-de-fugas/b'
   const isVariantA = pathname === '/mapa-de-fugas'
+  const isDesarrolloWeb = pathname === '/desarrollo-web'
+  // A and Desarrollo Web use the header in normal flow; B keeps the fixed header it was built with.
+  // All three hide the header CTA (the page has its own).
+  const isDarkLanding = isMapa || isDesarrolloWeb
+  const isStaticHeader = isVariantA || isDesarrolloWeb
   const [scrolled, setScrolled] = useState(false)
   const [ready, setReady] = useState(false)
 
@@ -91,7 +96,7 @@ export default function Navbar() {
 
   return (
     <header
-      className={`site-head${isVariantA ? ' is-static' : ''}${isMapa ? '' : ' is-wide'}${scrolled ? ' is-scrolled' : ''}${ready ? ' is-ready' : ''}`}
+      className={`site-head${isStaticHeader ? ' is-static' : ''}${isDarkLanding ? '' : ' is-wide'}${scrolled ? ' is-scrolled' : ''}${ready ? ' is-ready' : ''}`}
     >
       <div className="site-head-row">
       {/* Logo scrolls to the top of the current page — no exit to the site under construction. */}
@@ -136,7 +141,7 @@ export default function Navbar() {
         </li>
       </ul>*/}
 
-      {!isMapa && (
+      {!isDarkLanding && (
       <Link
         href="/marketing-de-performance#contacto"
         className="site-head-cta"
