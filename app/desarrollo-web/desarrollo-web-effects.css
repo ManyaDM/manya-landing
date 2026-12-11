@@ -1,0 +1,30 @@
+/* /desarrollo-web — hero form card and its short settle. Everything here is decorative or layout for
+   the form; the hero must never compete with it. */
+
+/* ---------- hero form card ---------- */
+.dw-page .dw-form-card {
+  min-width: 0; background: #fff; color: var(--navy); border-radius: var(--r);
+  padding: clamp(20px, 2.4vw, 30px);
+  box-shadow: 0 24px 60px -20px rgba(8, 14, 32, .55);
+  scroll-margin-top: 24px;
+}
+.dw-page .dw-form-title {
+  margin: 0; color: var(--navy); font-size: clamp(1.5rem, 2vw, 1.85rem); line-height: 1.1;
+  letter-spacing: -.03em; font-weight: 800; text-transform: none;
+}
+.dw-page .dw-type { display: inline-block; }
+.dw-page .dw-form-lead { margin: 8px 0 22px; color: var(--ink-soft); font-size: .95rem; line-height: 1.5; }
+.dw-page .dw-form-card .fld { margin-bottom: 16px; }
+.dw-page .dw-form-card .two { gap: 14px; margin-bottom: 16px; }
+.dw-page .dw-form-card .two .fld { margin-bottom: 0; }
+.dw-page .dw-form-card .cons { margin: 6px 0 20px; }
+.dw-page .dw-form-card .fld label { margin-bottom: 6px; }
+.dw-page .dw-form-card input:not([type="checkbox"]), .dw-page .dw-form-card .cc-btn { min-height: 48px; height: 48px; }
+
+/* Hero entrance: one short settle, position only. Text and form are visible and usable from the
+   first paint, so nothing competes with the form or delays it. */
+@media (prefers-reduced-motion: no-preference) {
+  .dw-page .hero-copy { animation: dw-settle .6s cubic-bezier(.2, .8, .2, 1); }
+  .dw-page .dw-form-card { animation: dw-settle .7s cubic-bezier(.2, .8, .2, 1); }
+}
+@keyframes dw-settle { from { transform: translateY(14px); } }
