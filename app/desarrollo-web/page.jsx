@@ -1,33 +1,10 @@
-import client from '@/tina/__generated__/client'
-import DesarrolloWebPageClient from './page-client'
+import ComingSoon from '@/components/ComingSoon'
 
 export const metadata = {
-  title: 'Desarrollo Web | Manya',
-  description:
-    'Diseñamos y construimos el activo digital que tu negocio necesita: landings, webs corporativas, e-commerce y páginas de producto, con 16 años de experiencia y la velocidad de la IA. Agenda una reunión sin costo.',
-  openGraph: {
-    title: 'Desarrollo Web | Manya',
-    description: 'Hacer una web con IA es fácil. Saber qué construir es donde está el valor. Conversemos.',
-    type: 'website',
-    locale: 'es_PE',
-    url: 'https://go.manya.pe/desarrollo-web',
-  },
-  twitter: { card: 'summary_large_image' },
-  alternates: { canonical: 'https://go.manya.pe/desarrollo-web' },
+  title: 'Desarrollo Web · Manya',
+  description: 'Sitios y aplicaciones web diseñados para convertir y escalar tu negocio.',
 }
 
-export const viewport = {
-  themeColor: '#182345',
-  colorScheme: 'light',
-}
-
-async function tryQuery(fn) {
-  try { return await fn() } catch { return null }
-}
-
-export default async function DesarrolloWebPage() {
-  const result = await tryQuery(
-    () => client.queries.desarrolloWebPage({ relativePath: 'desarrollo-web.json' })
-  )
-  return <DesarrolloWebPageClient result={result} />
+export default function DesarrolloWebPage() {
+  return <ComingSoon name="Desarrollo Web" />
 }

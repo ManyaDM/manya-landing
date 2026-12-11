@@ -41,7 +41,7 @@ export default function Navbar() {
   // and the browser the other, so both must render the same header (B hides it with its own CSS).
   const isMapa = pathname === '/mapa-de-fugas' || pathname === '/mapa-de-fugas/b'
   const isVariantA = pathname === '/mapa-de-fugas'
-  const isDesarrolloWeb = pathname === '/desarrollo-web'
+  const isDesarrolloWeb = pathname === '/desarrollo-web-prueba'
   // A and Desarrollo Web use the header in normal flow; B keeps the fixed header it was built with.
   // All three hide the header CTA (the page has its own).
   const isDarkLanding = isMapa || isDesarrolloWeb
