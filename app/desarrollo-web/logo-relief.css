@@ -202,6 +202,7 @@
   .dw-page .dw-relief:not([data-static]) { height: 280vh; height: 280svh; }
   .dw-page .dw-relief[data-done]:not([data-static]) { height: 100vh; height: 100svh; } /* built: no more scroll track */
   .dw-page .dw-relief:not([data-static]) .dw-relief-pin { position: sticky; top: 0; height: 100vh; height: 100svh; }
+  .dw-page .dw-relief[data-wait] .dw-relief-pin { opacity: 0; } /* the finished page must not flash before the story starts */
 
   .dw-page .dw-relief[data-live] :is(.dw-wire, .dw-cta-frame, .dw-card-frame, .dw-figma) { display: block; }
   .dw-page .dw-relief[data-live] .dw-mock-logo { left: 0; top: 0; transform-origin: 0 0; }

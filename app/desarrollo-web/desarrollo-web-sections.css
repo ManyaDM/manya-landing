@@ -189,6 +189,12 @@
 }
 .dw-page .dw-final-canvas { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; }
 .dw-page .dw-final[data-dots]::before { display: none; } /* the living dots replace the still ones */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  /* The living dots are coming: no flat wordmark first; they fade in instead of popping */
+  .dw-page .dw-final::before { display: none; }
+  .dw-page .dw-final-canvas { opacity: 0; transition: opacity .9s ease; }
+  .dw-page .dw-final[data-dots] .dw-final-canvas { opacity: 1; }
+}
 .dw-page .dw-final-inner { position: relative; z-index: 1; }
 .dw-page .dw-final-copy { display: flex; flex-direction: column; align-items: flex-start; gap: clamp(18px, 2vw, 28px); max-width: min(600px, 56%); }
 .dw-page .dw-final .dw-h2 { font-size: clamp(2.4rem, 5vw, 4.6rem); line-height: .96; max-width: 14ch; text-wrap: balance; }
