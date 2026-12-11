@@ -94,13 +94,11 @@ export default function LogoRelief({ copy, tina, buttonLabel, buttonTina, onBook
     }
     const sync = () => { stop(); if (motion.matches) start(); else section.removeAttribute('data-wait') }
 
-    const idle = window.requestIdleCallback
-      ? window.requestIdleCallback(sync, { timeout: 1500 })
-      : window.setTimeout(sync, 400)
+    // Start right after mount: waiting for an idle moment left the section blank for seconds on slow phones
+    const idle = window.setTimeout(sync, 0)
     motion.addEventListener('change', sync)
     return () => {
-      if (window.cancelIdleCallback) window.cancelIdleCallback(idle)
-      else window.clearTimeout(idle)
+      window.clearTimeout(idle)
       motion.removeEventListener('change', sync)
       stop()
     }

@@ -192,7 +192,7 @@
 @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
   /* The living dots are coming: no flat wordmark first; they fade in instead of popping */
   .dw-page .dw-final::before { display: none; }
-  .dw-page .dw-final-canvas { opacity: 0; transition: opacity .9s ease; }
+  .dw-page .dw-final-canvas { opacity: 0; transition: opacity .5s ease; }
   .dw-page .dw-final[data-dots] .dw-final-canvas { opacity: 1; }
 }
 .dw-page .dw-final-inner { position: relative; z-index: 1; }

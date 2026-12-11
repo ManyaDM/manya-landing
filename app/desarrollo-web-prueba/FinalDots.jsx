@@ -32,7 +32,7 @@ export default function FinalDots() {
       near = true
       io.disconnect()
       sync()
-    }, { rootMargin: '600px 0px' })
+    }, { rootMargin: '1600px 0px' }) // load well before it shows, so the dots are ready on arrival
     io.observe(section)
     motion.addEventListener('change', sync)
     return () => {

@@ -64,7 +64,7 @@ function TestiCard({ t, tCopy, dup = false }) {
       <span className="dw-testi-stars" aria-hidden="true">★★★★★</span>
       <p className="dw-testi-text" data-tina-field={dup ? undefined : tf(tCopy, 'text')} dangerouslySetInnerHTML={{ __html: t.text }} />
       <div className="dw-testi-author">
-        <span className="dw-testi-logo"><img src={t.logo} alt={dup ? '' : t.metric} data-tina-field={dup ? undefined : tf(tCopy, 'logo')} /></span>
+        <span className="dw-testi-logo"><img src={t.logo} alt={dup ? '' : t.metric} loading="lazy" decoding="async" data-tina-field={dup ? undefined : tf(tCopy, 'logo')} /></span>
         <span className="dw-testi-who">
           <b data-tina-field={dup ? undefined : tf(tCopy, 'name')}>{t.name}</b>
           <em data-tina-field={dup ? undefined : tf(tCopy, 'role')}>{t.role}</em>
