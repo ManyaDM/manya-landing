@@ -129,6 +129,12 @@ function storeDone(done) {
     else window.sessionStorage.removeItem(DONE_KEY)
   } catch { /* storage blocked */ }
 }
+function isReloadNavigation() {
+  try {
+    const nav = performance.getEntriesByType('navigation')[0]
+    return !!nav && nav.type === 'reload'
+  } catch { return false }
+}
 
 export default function ProcessStory({ copy, tina, items, itemsCopy }) {
   const root = useRef(null) // the pinned stepper
@@ -154,22 +160,76 @@ export default function ProcessStory({ copy, tina, items, itemsCopy }) {
     return () => mq.removeEventListener('change', pick)
   }, [])
 
-  // Reload after the section was settled: show step 4 completed from the start, dropping the long
-  // track before paint. The stored scroll position belongs to the settled layout, so it lands on the
-  // same content below the section; no extra compensation is needed (unlike the live settle()).
+  // Reload after the section was settled: apply the stored completed state only when, once the
+  // browser has restored the scroll position, the section ends up above the viewport (the reader was
+  // below it). For a reload at the top, a reload near the section or any other navigation, drop the
+  // mark and leave the story normal. While the restored scroll travels, the completed layout is kept
+  // tentatively so the long track is already dropped and the steps are not replayed.
   useIsoLayoutEffect(() => {
-    if (!hasStoredDone() || !section.current) return
-    section.current.setAttribute('data-done', '')
+    if (!hasStoredDone() || !section.current) return undefined
+    if (!isReloadNavigation()) {
+      storeDone(false)
+      return undefined
+    }
+    const el = section.current
+    const ps = root.current
+    el.setAttribute('data-done', '')
     doneRef.current = true
     activeRef.current = last
     setDone(true)
     setActive(last)
     setChecked(-1)
-    const ps = root.current
     if (ps) {
       ps.setAttribute('data-ready', '')
       ps.setAttribute('data-instant', '')
       window.setTimeout(() => ps.removeAttribute('data-instant'), 150)
+    }
+
+    let timer = 0
+    let stopped = false
+    const stop = () => {
+      stopped = true
+      clearTimeout(timer)
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
+      window.removeEventListener('load', schedule)
+      window.removeEventListener('pageshow', schedule)
+    }
+    function decide() {
+      if (stopped) return
+      if (!section.current) { stop(); return }
+      // Measured in the settled layout already applied above: bottom <= 0 means the section sits
+      // entirely above the viewport, i.e. the restored position is below the section.
+      if (section.current.getBoundingClientRect().bottom <= 0) {
+        stop()
+        return
+      }
+      stop()
+      el.removeAttribute('data-done')
+      storeDone(false)
+      doneRef.current = false
+      activeRef.current = 0
+      setDone(false)
+      setActive(0)
+      setChecked(-1)
+    }
+    function schedule() {
+      if (stopped) return
+      clearTimeout(timer)
+      timer = window.setTimeout(decide, 220)
+    }
+    schedule()
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule, { passive: true })
+    window.addEventListener('load', schedule)
+    window.addEventListener('pageshow', schedule)
+    return () => {
+      stopped = true
+      clearTimeout(timer)
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
+      window.removeEventListener('load', schedule)
+      window.removeEventListener('pageshow', schedule)
     }
   }, [last])
 
