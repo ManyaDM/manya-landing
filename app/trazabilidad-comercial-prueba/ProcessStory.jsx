@@ -116,6 +116,20 @@ const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayout
 // The same query picks the layout in process-story.css, so the first paint is already the right one.
 const PIN_QUERY = '(prefers-reduced-motion: no-preference) and (min-height: 560px) and (scripting: enabled)'
 
+// Remembers that the section already settled in this tab. A reload while below the section (after it
+// was settled and the long track was dropped) restores it completed at step 4 instead of landing
+// inside the long track; «Ver de nuevo» clears the flag.
+const DONE_KEY = 'manya_tc_process_done'
+function hasStoredDone() {
+  try { return window.sessionStorage.getItem(DONE_KEY) === '1' } catch { return false }
+}
+function storeDone(done) {
+  try {
+    if (done) window.sessionStorage.setItem(DONE_KEY, '1')
+    else window.sessionStorage.removeItem(DONE_KEY)
+  } catch { /* storage blocked */ }
+}
+
 export default function ProcessStory({ copy, tina, items, itemsCopy }) {
   const root = useRef(null) // the pinned stepper
   const section = useRef(null)
@@ -139,6 +153,25 @@ export default function ProcessStory({ copy, tina, items, itemsCopy }) {
     mq.addEventListener('change', pick)
     return () => mq.removeEventListener('change', pick)
   }, [])
+
+  // Reload after the section was settled: show step 4 completed from the start, dropping the long
+  // track before paint. The stored scroll position belongs to the settled layout, so it lands on the
+  // same content below the section; no extra compensation is needed (unlike the live settle()).
+  useIsoLayoutEffect(() => {
+    if (!hasStoredDone() || !section.current) return
+    section.current.setAttribute('data-done', '')
+    doneRef.current = true
+    activeRef.current = last
+    setDone(true)
+    setActive(last)
+    setChecked(-1)
+    const ps = root.current
+    if (ps) {
+      ps.setAttribute('data-ready', '')
+      ps.setAttribute('data-instant', '')
+      window.setTimeout(() => ps.removeAttribute('data-instant'), 150)
+    }
+  }, [last])
 
   // Every change of step goes through commit: the just-finished step flashes a check, then its number.
   function commit(next) {
@@ -172,6 +205,7 @@ export default function ProcessStory({ copy, tina, items, itemsCopy }) {
     if (shift) window.scrollTo({ top: window.scrollY + shift, behavior: 'instant' })
     html.style.overflowAnchor = anchor
     doneRef.current = true
+    storeDone(true)
     setDone(true)
   }
 
@@ -182,6 +216,7 @@ export default function ProcessStory({ copy, tina, items, itemsCopy }) {
     html.style.overflowAnchor = 'none'
     const frameTop = pin.current.getBoundingClientRect().top
     doneRef.current = false
+    storeDone(false)
     section.current.removeAttribute('data-done')
     activeRef.current = 0
     setDone(false)
@@ -200,7 +235,7 @@ export default function ProcessStory({ copy, tina, items, itemsCopy }) {
 
   // pin: the scroll position inside the track drives the step and the fill of each line
   useEffect(() => {
-    if (mode !== 'pin' || done) return undefined
+    if (mode !== 'pin' || done || doneRef.current) return undefined
     const el = track.current
     let raf = 0, instantTimer = 0, settleTimer = 0
     // The first sync (a reload restored mid-page, or back/forward) jumps straight to the step: no travel
