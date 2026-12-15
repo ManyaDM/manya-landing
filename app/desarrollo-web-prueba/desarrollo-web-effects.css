@@ -1,5 +1,6 @@
-/* /desarrollo-web — hero form card and its short settle. Everything here is decorative or layout for
-   the form; the hero must never compete with it. */
+/* /desarrollo-web — hero form card, the hero's entrance and the hover layer (ported from the v2 motion
+   kit, scoped to .dw-page). All motion sits under prefers-reduced-motion: no-preference; under reduced
+   motion everything is visible and still. */
 
 /* ---------- hero form card ---------- */
 .dw-page .dw-form-card {
@@ -21,10 +22,107 @@
 .dw-page .dw-form-card .fld label { margin-bottom: 6px; }
 .dw-page .dw-form-card input:not([type="checkbox"]), .dw-page .dw-form-card .cc-btn { min-height: 48px; height: 48px; }
 
-/* Hero entrance: one short settle, position only. Text and form are visible and usable from the
-   first paint, so nothing competes with the form or delays it. */
-@media (prefers-reduced-motion: no-preference) {
-  .dw-page .hero-copy { animation: dw-settle .6s cubic-bezier(.2, .8, .2, 1); }
-  .dw-page .dw-form-card { animation: dw-settle .7s cubic-bezier(.2, .8, .2, 1); }
+/* ---------- motion tokens (same values as the v2 motion kit) ---------- */
+.dw-page {
+  --m-in: 150ms;                                /* hover in */
+  --m-out: 120ms;                               /* hover out */
+  --m-press: 90ms;                              /* a press */
+  --m-card-in: 180ms;                           /* a card lifting */
+  --m-image: 600ms;                             /* a drawing scaling inside its frame */
+  --m-image-out: 400ms;                         /* ...and settling back */
+  --m-ease: cubic-bezier(.2, .8, .2, 1);        /* UI ease-out: fast start, soft landing */
+  --m-ease-enter: cubic-bezier(.22, 1, .36, 1); /* an entrance settling: long soft tail, never past its mark */
 }
-@keyframes dw-settle { from { transform: translateY(14px); } }
+
+/* ---------- hero entrance: once, on load ----------
+   Pure CSS, so it needs no script and cannot leave anything hidden: each part waits in its start state
+   only during its own delay (fill-mode backwards) and holds nothing afterwards. Transform, opacity,
+   clip-path and scale only, so nothing is laid out again (no layout shift).
+   The h1 rises line by line out of a mask (80ms apart, 700ms), then the lead, the button and the
+   client strip fade up 12px, 60ms apart (520ms) from when the last line is half way up; the form card
+   is never hidden and settles from .98 (900ms). About 1.1s in all, as in v2's data-enter. */
+@media (prefers-reduced-motion: no-preference) {
+  /* The h1's lines are split and raised by heroEntrance.js. Until it takes over (data-split) the h1 is
+     held for 700ms at most; if the script never comes, it then rises whole, so it is never left hidden. */
+  .dw-page .dw-hero h1:not([data-split], [data-entered]) { animation: dw-h1-hold 420ms var(--m-ease-enter) 700ms backwards; }
+  .dw-page .hero-copy :is(.sub, .hero-ctas > *, .dw-clients > *) { animation: dw-enter-up 520ms var(--m-ease-enter) var(--enter-after, 380ms) backwards; }
+  .dw-page .hero-copy .hero-ctas > * { animation-delay: calc(var(--enter-after, 380ms) + 60ms); }
+  .dw-page .hero-copy .dw-clients > p { animation-delay: calc(var(--enter-after, 380ms) + 120ms); }
+  .dw-page .hero-copy .dw-clients > .dw-clients-rail { animation-delay: calc(var(--enter-after, 380ms) + 180ms); }
+  .dw-page .dw-form-card { animation: dw-enter-settle 900ms var(--m-ease-enter) backwards; }
+}
+/* While the entrance runs: a copy of the h1 split into words lies over it (same box, so the same line
+   breaks) and the real text waits invisible underneath, still read by assistive tech. Each word is
+   masked by a clip that moves with it: cutting off its bottom by exactly the distance it still has to
+   rise keeps a fixed window where the line will rest. */
+.dw-page .dw-hero h1[data-split] { position: relative; }
+.dw-page .dw-hero h1[data-split] > :not(.dw-h1-split) { visibility: hidden; }
+.dw-page .dw-h1-split { position: absolute; inset: 0; pointer-events: none; }
+.dw-page .dw-h1-split .dw-h1-w { display: inline-block; }
+@keyframes dw-h1-hold { from { opacity: 0; transform: translateY(.35em); } }
+@keyframes dw-enter-up { from { opacity: 0; transform: translateY(12px); } }
+@keyframes dw-enter-settle { from { scale: .98; } }
+
+/* ---------- hover layer (v2 motion kit): step, press, lift, zoom, drawn underline ----------
+   It moves the independent translate/scale properties, never transform, so it composes with the
+   entrance and with the cards' one-time rise (.in), whose fill would otherwise win over a hover.
+   Hover moves only for a fine pointer (a phone never keeps a stuck hover); in 150ms, out 120ms. */
+@media (prefers-reduced-motion: no-preference) {
+  .dw-page :is(.v4-btn, .ps-next) {
+    transition: background-color var(--m-out) var(--m-ease), color var(--m-out) var(--m-ease),
+                border-color var(--m-out) var(--m-ease), box-shadow var(--m-out) var(--m-ease),
+                translate var(--m-press) var(--m-ease), scale var(--m-press) var(--m-ease);
+  }
+  /* a press: 1px down with a 1.5% shrink (replaces the old scale(.98) transform) */
+  .dw-page :is(.v4-btn, .ps-next):not([disabled]):active { transform: none; translate: 0 1px; scale: .985; }
+
+  .dw-page :is(.dw-build-card, .dw-buyer-card, .cs) {
+    transition: translate var(--m-out) var(--m-ease), box-shadow var(--m-out) var(--m-ease), border-color var(--m-out) var(--m-ease);
+  }
+  .dw-page .dw-build-visual svg { transition: scale var(--m-image-out) var(--m-ease); }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  /* the step: 1px up (2px on the large final button) */
+  .dw-page :is(.v4-btn, .ps-next):not([disabled]):hover {
+    translate: 0 -1px;
+    transition-duration: var(--m-in), var(--m-in), var(--m-in), var(--m-in), var(--m-press), var(--m-press);
+  }
+  .dw-page .dw-final .v4-btn:hover { translate: 0 -2px; }
+  .dw-page :is(.v4-btn, .ps-next):not([disabled]):active { translate: 0 1px; }
+
+  /* cards rise 2px and their shadow deepens; never tilt or follow the pointer */
+  .dw-page :is(.dw-build-card, .dw-buyer-card):hover {
+    translate: 0 -2px; transition-duration: var(--m-card-in);
+    box-shadow: 0 1px 2px rgb(0 0 0 / .06), 0 14px 32px -18px rgb(8 14 32 / .22);
+  }
+  .dw-page .dw-buyer-card:hover { border-color: #b9cbe5; }
+  .dw-page .cs:hover {
+    translate: 0 -2px; transition-duration: var(--m-card-in);
+    box-shadow: 0 1px 2px rgb(0 0 0 / .1), 0 14px 32px -18px rgb(0 0 0 / .6);
+  }
+  /* the drawing grows 3% inside its own frame, which clips it, so the card never changes size */
+  .dw-page .dw-build-card:hover .dw-build-visual svg { scale: 1.03; transition-duration: var(--m-image); }
+}
+.dw-page .dw-build-visual { overflow: clip; }
+
+/* Links draw their underline left to right on hover and take it away to the right. A link inside a
+   sentence rests on its own colour at 45%, so it still reads as a link at rest (WCAG 1.4.1). */
+.dw-page :is(.cons a, .foot-note a, .done-place-txt a, .dw-link) {
+  text-decoration: none; padding-bottom: 2px;
+  background-image: linear-gradient(currentColor, currentColor),
+                    linear-gradient(color-mix(in oklab, currentColor 45%, transparent), color-mix(in oklab, currentColor 45%, transparent));
+  background-repeat: no-repeat; background-size: 0% 1px, 100% 1px; background-position: right 0 bottom 0, 0 100%;
+}
+.dw-page .dw-link:not(:hover, :focus-visible) { background-size: 0% 1px, 0% 1px; }
+.dw-page :is(.cons a, .foot-note a, .done-place-txt a, .dw-link):is(:hover, :focus-visible) {
+  text-decoration: none; background-size: 100% 1px, 100% 1px; background-position: left 0 bottom 0, 0 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dw-page :is(.cons a, .foot-note a, .done-place-txt a, .dw-link) { transition: background-size var(--m-out) var(--m-ease), color var(--m-out) var(--m-ease), transform .2s var(--ease); }
+  .dw-page :is(.cons a, .foot-note a, .done-place-txt a, .dw-link):is(:hover, :focus-visible) { transition-duration: var(--m-in), var(--m-in), .2s; }
+}
+
+/* Reduced motion: a press keeps its colour change only, nothing shrinks or moves */
+@media (prefers-reduced-motion: reduce) {
+  .dw-page :is(.v4-btn, .ps-next):active { transform: none; }
+}

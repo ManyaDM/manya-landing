@@ -10,6 +10,7 @@ import LogoRelief from './LogoRelief'
 import BuildVisual from './BuildVisual'
 import ProcessStory from './ProcessStory'
 import FinalDots from './FinalDots'
+import { playHeroEntrance } from './heroEntrance'
 import { tf, withDefaults } from '@/components/tina-copy'
 import defaults from '@/content/desarrollo-web.json'
 import './desarrollo-web.css'
@@ -236,6 +237,9 @@ export default function DesarrolloWeb({ copy }) {
   useEffect(() => {
     captureUtms()
   }, [])
+
+  // The hero h1 enters line by line, once (heroEntrance.js; the rest of the hero enters by CSS)
+  useEffect(() => playHeroEntrance(document.querySelector('.dw-page .dw-hero h1')), [])
 
   // Cards rise once when they enter the viewport (~18% visible). Without JS they simply stay visible.
   useEffect(() => {

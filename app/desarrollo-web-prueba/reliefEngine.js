@@ -548,16 +548,26 @@ export function createRelief({ section, pin, canvas, img, logoEl, slotEl, figmaE
     for (const { el } of Object.values(parts)) el.removeAttribute('style')
   }
 
+  // Last scroll direction (+1 down, -1 up), so the settle below never pulls against the reader.
+  let lastY = window.scrollY, dir = 0
   const onScroll = () => {
+    const y = window.scrollY
+    if (y !== lastY) { dir = y > lastY ? 1 : -1; lastY = y }
     if (visible) { measure(); wake() }
     if (done) { clearTimeout(snapTimer); snapTimer = setTimeout(snap, 160) }
   }
-  // Built, the section is one screen. Stopping near it settles it exactly in view; the next scroll moves on.
+  // Built, the section is one screen. Stopping just short of it settles it exactly in view, but only while
+  // the reader was moving towards it. 13% of the viewport (~115 px at 900 px tall) catches a scroll that
+  // stopped one notch early, yet stays under a single wheel step or swipe, so leaving is never undone.
+  const SNAP_RANGE = 0.13
   let snapTimer = 0, touching = false
   const snap = () => {
     if (touching) return
     const top = section.getBoundingClientRect().top
-    if (Math.abs(top) > 2 && Math.abs(top) < H * 0.4) window.scrollTo({ top: window.scrollY + top, behavior: 'smooth' })
+    if (Math.abs(top) <= 2 || Math.abs(top) >= H * SNAP_RANGE) return
+    // top < 0: the section has moved up past the viewport top, so scrolling down was leaving it (and vice versa)
+    const leaving = (top < 0 && dir > 0) || (top > 0 && dir < 0)
+    if (!leaving) window.scrollTo({ top: window.scrollY + top, behavior: 'smooth' })
   }
   const onTouch = (e) => {
     touching = e.type === 'touchstart'
