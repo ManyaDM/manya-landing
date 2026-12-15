@@ -89,7 +89,7 @@
   .tc-page :is(.cons a, .tc-link):is(:hover, :focus-visible) {
     transition-duration: var(--m-in), var(--m-in);
   }
-  .tc-page .msg, .tc-page .err.on, .tc-page .tc-note { animation: tc-msg-in .18s var(--ease); }
+  .tc-page .msg, .tc-page .err.on { animation: tc-msg-in .18s var(--ease); }
   @keyframes tc-msg-in { from { opacity: 0; transform: translateY(-2px); } to { opacity: 1; transform: none; } }
   .tc-page .v4-btn svg { transition: transform .2s var(--ease); }
   .tc-page .v4-btn:hover svg { transform: translateX(3px); }

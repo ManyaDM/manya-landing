@@ -1,8 +1,7 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 import { COUNTRIES } from '../mapa-de-fugas/countries'
-import { CARGO_OPTIONS } from '@/lib/agenda/validation'
-import { TC_NECESIDAD_OPTIONS } from './options'
+import { CARGO_OPTIONS, TRAZABILIDAD_NECESIDAD_OPTIONS } from '@/lib/agenda/validation'
 import { tf } from '@/components/tina-copy'
 
 // Step 1 of the traceability booking flow, shared by the hero card and (later) the agenda sheet.
@@ -83,7 +82,7 @@ function CountryPicker({ idPrefix, value, countryCode, onChange }) {
   )
 }
 
-export default function LeadForm({ idPrefix, form, errors, setField, onSubmit, submitting, formError, notice, sheet, sheetCopy, onFirstFocus }) {
+export default function LeadForm({ idPrefix, form, errors, setField, onSubmit, submitting, formError, sheet, sheetCopy, onFirstFocus }) {
   const id = (name) => `${idPrefix}-${name}`
   const select = (name, label, placeholder, options) => (
     <div className={`fld${errors[name] ? ' bad' : ''}`} data-field={name}>
@@ -126,7 +125,7 @@ export default function LeadForm({ idPrefix, form, errors, setField, onSubmit, s
       </div>
       <div className="two">
         {select('cargo', sheet.cargoLabel, sheet.selectPlaceholder, CARGO_OPTIONS)}
-        {select('necesidad', sheet.necesidadLabel, sheet.selectPlaceholder, TC_NECESIDAD_OPTIONS)}
+        {select('necesidad', sheet.necesidadLabel, sheet.selectPlaceholder, TRAZABILIDAD_NECESIDAD_OPTIONS)}
       </div>
       <input id={id('sitio')} name="sitio" value={form.sitio} onChange={(e) => setField('sitio', e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true" className="hp" />
       <label className={`cons${errors.consent ? ' bad' : ''}`}>
@@ -139,7 +138,6 @@ export default function LeadForm({ idPrefix, form, errors, setField, onSubmit, s
         <span data-tina-field={tf(sheetCopy, 'bitacoraBefore')}>{String(sheet.bitacoraBefore).trimEnd()} <a href="https://manya.pe/politica-de-consentimiento-bitacora-manya/" target="_blank" rel="noopener" data-tina-field={tf(sheetCopy, 'bitacoraLink')}>{sheet.bitacoraLink}</a></span>
       </label>
       {formError && <p className="err on" role="alert">{formError}</p>}
-      {notice && <p className="tc-note" role="status">{notice}</p>}
       <button id={id('submitBtn')} className="v4-btn v4-btn-submit v4-btn-full v4-btn-step1" type="submit" disabled={submitting} aria-busy={submitting}>
         <span data-tina-field={tf(sheetCopy, submitting ? 'submitting' : 'submitStep1')}>{submitting ? sheet.submitting : sheet.submitStep1}</span>
         <svg viewBox="0 0 24 24" aria-hidden="true">

@@ -179,10 +179,6 @@ body:has(.tc-page) main { margin-top: calc(-1 * var(--mdf-header-h, 80px)); }
 .tc-page .fld.bad input, .tc-page .fld.bad select { border-color: var(--rose); }
 .tc-page .cons.bad { color: var(--rose-text); }
 .tc-page .cons.bad input { border-color: var(--rose); }
-.tc-page .tc-note {
-  margin: 0 0 12px; padding: 10px 12px; border-radius: 10px;
-  background: #eaf4ff; color: var(--blue-ink); font-size: .82rem; font-weight: 600; line-height: 1.4;
-}
 
 /* ---------- responsive hero ---------- */
 @media (min-width: 1000px) {
