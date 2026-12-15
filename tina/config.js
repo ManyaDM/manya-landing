@@ -578,6 +578,135 @@ export default defineConfig({
         ],
       },
 
+      // ─── Trazabilidad Comercial: textos de página (singleton) ───────
+      {
+        name: 'trazabilidadComercialPage',
+        label: 'Trazabilidad Comercial (textos)',
+        path: 'content',
+        format: 'json',
+        match: { include: 'trazabilidad-comercial' },
+        ui: {
+          allowedActions: { create: false, delete: false },
+          router: () => '/trazabilidad-comercial',
+        },
+        fields: [
+          {
+            type: 'object',
+            name: 'hero',
+            label: 'Hero',
+            fields: [
+              { type: 'string', name: 'titleLine1', label: 'Título (línea 1)' },
+              { type: 'string', name: 'titleLine2Before', label: 'Título (línea 2): acento azul' },
+              { type: 'string', name: 'titleLine2Highlight', label: 'Título (línea 2): acento rosa' },
+              { type: 'string', name: 'subtitle', label: 'Bajada', ui: { component: 'textarea' } },
+              { type: 'string', name: 'cta', label: 'Botón principal' },
+            ],
+          },
+          {
+            type: 'object',
+            name: 'formCard',
+            label: 'Formulario del hero',
+            fields: [
+              { type: 'string', name: 'title', label: 'Título' },
+              { type: 'string', name: 'lead', label: 'Bajada', ui: { component: 'textarea' } },
+            ],
+          },
+          {
+            type: 'object',
+            name: 'deliverables',
+            label: 'Qué incluye (entregables)',
+            fields: [
+              { type: 'string', name: 'kicker', label: 'Kicker' },
+              { type: 'string', name: 'titleLead', label: 'Título: texto antes del acento' },
+              { type: 'string', name: 'titleAccent', label: 'Título: acento' },
+              { type: 'string', name: 'lead', label: 'Bajada', ui: { component: 'textarea' } },
+              {
+                type: 'object',
+                name: 'items',
+                label: 'Entregables',
+                list: true,
+                ui: { itemProps: (item) => ({ label: item?.title ?? 'Entregable' }) },
+                fields: [
+                  {
+                    type: 'string', name: 'icon', label: 'Ícono',
+                    options: [
+                      { value: 'map', label: 'Mapa (ruta)' },
+                      { value: 'pulse', label: 'Medición (pulso)' },
+                      { value: 'link', label: 'Conexión (enlace)' },
+                      { value: 'scale', label: 'Atribución (balanza)' },
+                      { value: 'chart', label: 'Tablero (barras)' },
+                      { value: 'book', label: 'Guía (libro)' },
+                    ],
+                  },
+                  { type: 'string', name: 'title', label: 'Título' },
+                  { type: 'string', name: 'text', label: 'Texto', ui: { component: 'textarea' } },
+                ],
+              },
+            ],
+          },
+          {
+            type: 'object',
+            name: 'process',
+            label: 'Cómo trabajamos',
+            fields: [
+              { type: 'string', name: 'kicker', label: 'Kicker' },
+              { type: 'string', name: 'titleLead', label: 'Título: texto antes del acento' },
+              { type: 'string', name: 'titleAccent', label: 'Título: acento' },
+              { type: 'string', name: 'restart', label: 'Botón del último paso (vuelve al primero)' },
+              {
+                type: 'object',
+                name: 'items',
+                label: 'Pasos',
+                list: true,
+                ui: { itemProps: (item) => ({ label: item?.title ?? 'Paso' }) },
+                fields: [
+                  { type: 'string', name: 'n', label: 'Número' },
+                  { type: 'string', name: 'short', label: 'Etiqueta corta para la barra de pasos' },
+                  { type: 'string', name: 'title', label: 'Título' },
+                  { type: 'string', name: 'text', label: 'Texto', ui: { component: 'textarea' } },
+                ],
+              },
+            ],
+          },
+          {
+            type: 'object',
+            name: 'finalCta',
+            label: 'CTA final',
+            fields: [
+              { type: 'string', name: 'titleLead', label: 'Título: texto antes del acento' },
+              { type: 'string', name: 'titleAccent', label: 'Título: acento' },
+              { type: 'string', name: 'body', label: 'Texto', ui: { component: 'textarea' } },
+              { type: 'string', name: 'button', label: 'Botón' },
+            ],
+          },
+          {
+            type: 'object',
+            name: 'sheet',
+            label: 'Formulario',
+            fields: [
+              { type: 'string', name: 'nameLabel', label: 'Nombre y apellidos: etiqueta' },
+              { type: 'string', name: 'namePlaceholder', label: 'Nombre y apellidos: placeholder' },
+              { type: 'string', name: 'emailLabel', label: 'Correo de empresa: etiqueta' },
+              { type: 'string', name: 'emailPlaceholder', label: 'Correo de empresa: placeholder' },
+              { type: 'string', name: 'phoneLabel', label: 'WhatsApp: etiqueta' },
+              { type: 'string', name: 'phonePlaceholder', label: 'WhatsApp: placeholder' },
+              { type: 'string', name: 'companyLabel', label: 'Empresa: etiqueta' },
+              { type: 'string', name: 'companyPlaceholder', label: 'Empresa: placeholder' },
+              { type: 'string', name: 'cargoLabel', label: 'Cargo: etiqueta' },
+              { type: 'string', name: 'necesidadLabel', label: 'Qué necesita ordenar: etiqueta' },
+              { type: 'string', name: 'selectPlaceholder', label: 'Select: opción inicial' },
+              { type: 'string', name: 'consentBefore', label: 'Consentimiento (Términos): texto' },
+              { type: 'string', name: 'consentLink', label: 'Consentimiento (Términos): enlace' },
+              { type: 'string', name: 'bitacoraBefore', label: 'Newsletter Bitácora: texto', ui: { component: 'textarea' } },
+              { type: 'string', name: 'bitacoraLink', label: 'Newsletter Bitácora: enlace' },
+              { type: 'string', name: 'submitStep1', label: 'Formulario: botón' },
+              { type: 'string', name: 'submitting', label: 'Formulario: botón enviando' },
+              { type: 'string', name: 'formPending', label: 'Aviso: envío pendiente de aprobación', ui: { component: 'textarea' } },
+            ],
+          },
+        ],
+      },
+
       // ─── Páginas creadas desde bloques (nuevas landings) ─────
       {
         name: 'page',

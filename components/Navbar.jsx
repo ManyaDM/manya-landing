@@ -42,10 +42,11 @@ export default function Navbar() {
   const isMapa = pathname === '/mapa-de-fugas' || pathname === '/mapa-de-fugas/b'
   const isVariantA = pathname === '/mapa-de-fugas'
   const isDesarrolloWeb = pathname === '/desarrollo-web-prueba'
-  // A and Desarrollo Web use the header in normal flow; B keeps the fixed header it was built with.
-  // All three hide the header CTA (the page has its own).
-  const isDarkLanding = isMapa || isDesarrolloWeb
-  const isStaticHeader = isVariantA || isDesarrolloWeb
+  const isTrazabilidad = pathname === '/trazabilidad-comercial-prueba'
+  // A, Desarrollo Web and Trazabilidad Comercial use the header in normal flow; B keeps the fixed
+  // header it was built with. All of them hide the header CTA (the page has its own).
+  const isDarkLanding = isMapa || isDesarrolloWeb || isTrazabilidad
+  const isStaticHeader = isVariantA || isDesarrolloWeb || isTrazabilidad
   const [scrolled, setScrolled] = useState(false)
   const [ready, setReady] = useState(false)
 

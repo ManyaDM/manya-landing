@@ -1,0 +1,109 @@
+{
+  "hero": {
+    "titleLine1": "Trazabilidad comercial",
+    "titleLine2Before": "para saber qué anuncio",
+    "titleLine2Highlight": "trae cada venta.",
+    "subtitle": "Conectamos tus campañas, tu web, WhatsApp y tu CRM para medir qué leads califican y cuánto cuesta cada venta. Decisiones con datos que puedes revisar.",
+    "cta": "Agenda tu reunión"
+  },
+  "formCard": {
+    "title": "Agenda tu reunión",
+    "lead": "Déjanos tus datos y elige cuándo conversamos. Sin costo."
+  },
+  "deliverables": {
+    "kicker": "Qué incluye",
+    "titleLead": "Entregables concretos,",
+    "titleAccent": "listos para decidir",
+    "lead": "Esto es lo que tu equipo recibe al terminar, documentado y funcionando.",
+    "items": [
+      {
+        "icon": "map",
+        "title": "Mapa de medición documentado",
+        "text": "Fuentes, eventos y datos que intervienen en tu recorrido de venta, con las brechas de medición identificadas y priorizadas."
+      },
+      {
+        "icon": "pulse",
+        "title": "Medición implementada y validada",
+        "text": "GA4, Tag Manager, píxeles y Meta CAPI, UTMs, click IDs y conversiones configurados y probados de punta a punta."
+      },
+      {
+        "icon": "link",
+        "title": "Cada lead con su origen en el CRM",
+        "text": "El origen de cada lead (UTMs, click ID y primer toque) viaja hasta la oportunidad de venta; la conversación de WhatsApp queda vinculada al mismo registro."
+      },
+      {
+        "icon": "scale",
+        "title": "Modelo de atribución acordado",
+        "text": "Reglas claras sobre qué se atribuye a cada campaña, cómo se cuenta una venta y qué ventana se usa, para que marketing y ventas lean los mismos números."
+      },
+      {
+        "icon": "chart",
+        "title": "Tablero comercial",
+        "text": "Un tablero con costo por lead calificado, tasa de cierre, costo por venta y retorno por campaña, construido con tus datos reales."
+      },
+      {
+        "icon": "book",
+        "title": "Guía de consulta y traspaso",
+        "text": "Documentación de fuentes, eventos y alertas, más una sesión de traspaso para que tu equipo consulte y mantenga la medición."
+      }
+    ]
+  },
+  "process": {
+    "kicker": "Cómo trabajamos",
+    "titleLead": "Cuatro pasos para medir",
+    "titleAccent": "de punta a punta",
+    "restart": "Ver de nuevo",
+    "items": [
+      {
+        "n": "1",
+        "short": "Diagnóstico",
+        "title": "Diagnóstico de medición",
+        "text": "Revisamos tus campañas, web, CRM y WhatsApp: qué datos se capturan, qué queda suelto y qué falta para medir hasta la venta."
+      },
+      {
+        "n": "2",
+        "short": "Medición",
+        "title": "Implementación de medición",
+        "text": "Configuramos GTM, GA4, píxeles y Meta CAPI, UTMs, click IDs y eventos de conversión; probamos que cada paso registre bien."
+      },
+      {
+        "n": "3",
+        "short": "Conexión",
+        "title": "Conexión con CRM y WhatsApp",
+        "text": "Cada lead llega a tu CRM con su origen e identificadores, y la conversación de WhatsApp queda vinculada a su oportunidad."
+      },
+      {
+        "n": "4",
+        "short": "Decisiones",
+        "title": "Tablero y decisiones",
+        "text": "Construimos el tablero con tus métricas comerciales, revisamos los números juntos y definimos qué inversión, creativos y seguimiento ajustar."
+      }
+    ]
+  },
+  "finalCta": {
+    "titleLead": "¿Tus números te dicen",
+    "titleAccent": "qué campaña vende?",
+    "body": "Conversamos sobre tu medición actual y te decimos qué conectar primero, tengas CRM o estés por ordenar tus datos. Sin costo y sin compromiso.",
+    "button": "Agenda tu reunión"
+  },
+  "sheet": {
+    "nameLabel": "Nombre y apellidos",
+    "namePlaceholder": "Ej. Juana Pérez",
+    "emailLabel": "Correo de empresa",
+    "emailPlaceholder": "Ej. correo@empresa.pe",
+    "phoneLabel": "WhatsApp",
+    "phonePlaceholder": "999888777",
+    "companyLabel": "Nombre de tu empresa",
+    "companyPlaceholder": "Ej. Empresa SAC",
+    "cargoLabel": "Cargo en tu empresa",
+    "necesidadLabel": "¿Qué necesitas ordenar?",
+    "selectPlaceholder": "Selecciona una opción",
+    "consentBefore": "He leído y acepto los",
+    "consentLink": "Términos y Condiciones.",
+    "bitacoraBefore": "Acepto recibir, por correo electrónico, la newsletter \"Bitácora Manya\" con contenido editorial sobre marketing digital y tendencias, bajo esta",
+    "bitacoraLink": "política de consentimiento.",
+    "submitStep1": "Elige cómo y cuándo conversamos",
+    "submitting": "Enviando…",
+    "formPending": "El formulario está listo. El envío se activa cuando se apruebe la integración de agenda."
+  }
+}

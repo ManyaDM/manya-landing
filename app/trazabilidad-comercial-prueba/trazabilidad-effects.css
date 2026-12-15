@@ -1,0 +1,101 @@
+/* /trazabilidad-comercial — hero entrance, motion tokens and hover layer for the traceability landing.
+   All motion lives under prefers-reduced-motion: no-preference; with reduced motion everything is
+   visible and still. Hover moves only for a fine pointer; no tilt, nothing follows the pointer. */
+
+.tc-page {
+  --m-in: 150ms;                                /* hover in */
+  --m-out: 120ms;                               /* hover out */
+  --m-press: 90ms;                              /* a press */
+  --m-card-in: 180ms;                           /* a card lifting */
+  --m-image: 600ms;                             /* an icon scaling inside its frame */
+  --m-image-out: 400ms;                         /* ...and settling back */
+  --m-ease: cubic-bezier(.2, .8, .2, 1);        /* UI ease-out: fast start, soft landing */
+  --m-ease-enter: cubic-bezier(.22, 1, .36, 1); /* an entrance settling: long soft tail, never past its mark */
+}
+
+/* ---------- hero entrance: once, on load ----------
+   Pure CSS, so it needs no script and cannot leave anything hidden: each part waits in its start state
+   only during its own delay (fill-mode backwards) and holds nothing afterwards. The h1 rises line by
+   line out of a mask (80ms apart, 700ms), then the lead and the button fade up 12px, 60ms apart (520ms)
+   from when the last line is half way up; the form card is never hidden and settles from .98 (900ms). */
+@media (prefers-reduced-motion: no-preference) {
+  /* The h1's lines are split and raised by heroEntrance.js. Until it takes over (data-split) the h1 is
+     held for 700ms at most; if the script never comes, it then rises whole, so it is never left hidden. */
+  .tc-page .tc-hero h1:not([data-split], [data-entered]) { animation: tc-h1-hold 420ms var(--m-ease-enter) 700ms backwards; }
+  .tc-page .hero-copy :is(.sub, .hero-ctas > *) { animation: tc-enter-up 520ms var(--m-ease-enter) var(--enter-after, 380ms) backwards; }
+  .tc-page .hero-copy .hero-ctas > * { animation-delay: calc(var(--enter-after, 380ms) + 60ms); }
+  .tc-page .tc-form-card { animation: tc-enter-settle 900ms var(--m-ease-enter) backwards; }
+}
+/* While the entrance runs: a copy of the h1 split into words lies over it (same box, so the same line
+   breaks) and the real text waits invisible underneath, still read by assistive tech. */
+.tc-page .tc-hero h1[data-split] { position: relative; }
+.tc-page .tc-hero h1[data-split] > :not(.tc-h1-split) { visibility: hidden; }
+.tc-page .tc-h1-split { position: absolute; inset: 0; pointer-events: none; }
+.tc-page .tc-h1-split .tc-h1-w { display: inline-block; }
+@keyframes tc-h1-hold { from { opacity: 0; transform: translateY(.35em); } }
+@keyframes tc-enter-up { from { opacity: 0; transform: translateY(12px); } }
+@keyframes tc-enter-settle { from { scale: .98; } }
+
+/* ---------- hover layer: step, press, lift, zoom, drawn underline ----------
+   It moves the independent translate/scale properties, never transform, so it composes with the
+   entrance's fill and never fights a scroll animation. */
+@media (prefers-reduced-motion: no-preference) {
+  .tc-page .v4-btn, .tc-page .ps-next {
+    transition: background-color var(--m-out) var(--m-ease), color var(--m-out) var(--m-ease),
+                border-color var(--m-out) var(--m-ease), box-shadow var(--m-out) var(--m-ease),
+                translate var(--m-press) var(--m-ease), scale var(--m-press) var(--m-ease);
+  }
+  .tc-page :is(.v4-btn, .ps-next):not([disabled]):active { transform: none; translate: 0 1px; scale: .985; }
+
+  .tc-page .tc-deliverable {
+    transition: translate var(--m-out) var(--m-ease), box-shadow var(--m-out) var(--m-ease), border-color var(--m-out) var(--m-ease);
+  }
+  .tc-page .tc-deliverable-ic svg { transition: scale var(--m-image-out) var(--m-ease); }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  /* the step: 1px up (2px on the large final button) */
+  .tc-page :is(.v4-btn, .ps-next):not([disabled]):hover {
+    translate: 0 -1px;
+    transition-duration: var(--m-in), var(--m-in), var(--m-in), var(--m-in), var(--m-in), var(--m-in);
+  }
+  .tc-page .tc-final .v4-btn:hover { translate: 0 -2px; }
+  .tc-page :is(.v4-btn, .ps-next):not([disabled]):active { translate: 0 1px; }
+
+  /* deliverable cards rise 2px and their shadow deepens; never tilt or follow the pointer */
+  .tc-page .tc-deliverable:hover {
+    translate: 0 -2px; transition-duration: var(--m-card-in);
+    border-color: #b9cbe5;
+    box-shadow: 0 1px 2px rgb(0 0 0 / .06), 0 14px 32px -18px rgb(8 14 32 / .22);
+  }
+  .tc-page .tc-deliverable:hover .tc-deliverable-ic svg { scale: 1.08; transition-duration: var(--m-image); }
+}
+
+/* Links draw their underline left to right on hover and take it away to the right. A link inside a
+   sentence rests on its own colour at 45%, so it still reads as a link at rest (WCAG 1.4.1). */
+.tc-page :is(.cons a, .tc-link) {
+  text-decoration: none; padding-bottom: 2px;
+  background-image: linear-gradient(currentColor, currentColor),
+                    linear-gradient(color-mix(in oklab, currentColor 45%, transparent), color-mix(in oklab, currentColor 45%, transparent));
+  background-repeat: no-repeat; background-size: 0% 1px, 100% 1px; background-position: right 0 bottom 0, 0 100%;
+}
+.tc-page .tc-link:not(:hover, :focus-visible) { background-size: 0% 1px, 0% 1px; }
+.tc-page :is(.cons a, .tc-link):is(:hover, :focus-visible) {
+  text-decoration: none; background-size: 100% 1px, 100% 1px; background-position: left 0 bottom 0, 0 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tc-page :is(.cons a, .tc-link) {
+    transition: background-size var(--m-out) var(--m-ease), color var(--m-out) var(--m-ease);
+  }
+  .tc-page :is(.cons a, .tc-link):is(:hover, :focus-visible) {
+    transition-duration: var(--m-in), var(--m-in);
+  }
+  .tc-page .msg, .tc-page .err.on, .tc-page .tc-note { animation: tc-msg-in .18s var(--ease); }
+  @keyframes tc-msg-in { from { opacity: 0; transform: translateY(-2px); } to { opacity: 1; transform: none; } }
+  .tc-page .v4-btn svg { transition: transform .2s var(--ease); }
+  .tc-page .v4-btn:hover svg { transform: translateX(3px); }
+}
+
+/* Reduced motion: a press keeps its colour change only, nothing shrinks or moves */
+@media (prefers-reduced-motion: reduce) {
+  .tc-page :is(.v4-btn, .ps-next):active { transform: none; }
+}
