@@ -84,12 +84,12 @@
     ],
     "states": [
       {
-        "label": "Hoy",
+        "label": "Sin trazabilidad",
         "title": "Vendes, pero no sabes qué anuncio vendió",
         "text": "Tus anuncios traen clientes, pero en tu CRM la columna de campaña está vacía. Sigues pagando todas las campañas sin saber cuál funciona."
       },
       {
-        "label": "Manya conecta",
+        "label": "La conexión",
         "title": "Cada venta recupera su campaña",
         "text": "Conectamos tus anuncios, tu web, WhatsApp y tu CRM. El origen viaja con el lead hasta que se convierte en venta."
       },

@@ -410,6 +410,7 @@ export default function ReportStory({ copy, tina, states }) {
                   {states.map((state, i) => (
                     <li key={i}>
                       <button type="button" disabled={done} aria-current={i === active ? 'step' : undefined} onClick={() => go(i)}>
+                        <b className="rpt-step-n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</b>
                         <span data-tina-field={tf(tina?.states?.[i], 'label')}>{state.label}</span>
                       </button>
                     </li>

@@ -216,14 +216,21 @@
     /* the stepper sits on its own row above the sentence, not beside it */
     display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px;
   }
-  .tc-page .tc-report .rpt-steps { justify-self: start; width: min(100%, 420px); margin-top: 10px; }
+  .tc-page .tc-report .rpt-steps { justify-self: start; width: min(100%, 440px); margin-top: 14px; }
   .tc-page .tc-report .rpt-row { transition: transform .65s var(--ease), background-color .2s ease; }
 
   /* progress: three labels, the current one white with a pink line that fills with the scroll */
   .tc-page .tc-report .rpt-steps { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
   /* labels stay on one line so the three bars share a baseline; each step is as wide as its label */
-  .tc-page .tc-report .rpt-steps li { flex: 1 1 auto; min-width: 0; }
-  .tc-page .tc-report .rpt-steps li:first-child { flex-basis: 4.5rem; }
+  .tc-page .tc-report .rpt-steps { gap: 14px; }
+  .tc-page .tc-report .rpt-steps li { flex: 1 1 auto; }
+  @media (max-width: 560px) {
+    /* phones: equal steps, labels may wrap; bars stay level because every button fills its row */
+    .tc-page .tc-report .rpt-steps { gap: 10px; }
+    .tc-page .tc-report .rpt-steps li { flex: 1 1 0; min-width: 0; }
+    .tc-page .tc-report .rpt-steps li button { white-space: normal; padding-right: 0; font-size: .68rem; }
+    .tc-page .tc-report .rpt-steps li .rpt-step-n { display: inline; margin: 0 4px 0 0; font-size: .64rem; }
+  }
   .tc-page .tc-report .rpt-steps button {
     position: relative; display: block; width: 100%; height: 100%; padding: 0 14px 10px 0; white-space: nowrap; border: 0; background: none; cursor: pointer;
     color: var(--on-navy-mute); font: inherit; font-size: .74rem; font-weight: 700; letter-spacing: .04em; text-align: left; text-transform: uppercase;
@@ -239,6 +246,10 @@
   .tc-page .tc-report .rpt-steps button[aria-current="step"],
   .tc-page .tc-report[data-done] .rpt-steps button { color: #fff; }
   .tc-page .tc-report .rpt-steps button:disabled { cursor: default; }
+  /* numbered steps: three separate stages, not one sentence */
+  .tc-page .tc-report .rpt-step-n { display: block; margin-bottom: 3px; color: var(--rose); font-size: .68rem; letter-spacing: .08em; opacity: .55; transition: opacity .3s ease; }
+  .tc-page .tc-report .rpt-steps button[aria-current="step"] .rpt-step-n,
+  .tc-page .tc-report[data-done] .rpt-step-n { opacity: 1; }
   .tc-page .tc-report .rpt-steps button:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; border-radius: 4px; }
 
   .tc-page .tc-report .rpt-texts { display: grid; }
