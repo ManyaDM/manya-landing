@@ -15,7 +15,7 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v))
 const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
 const PIN_QUERY = '(prefers-reduced-motion: no-preference) and (min-height: 560px) and (scripting: enabled)'
 
-const THRESH1 = 0.28 // «Manya conecta»: the first row gets its campaign
+const THRESH1 = 0.32 // «Manya conecta»: the first row gets its campaign
 const FILL_END = 0.64 // the last row gets its campaign
 const THRESH2 = 0.72 // «Con trazabilidad»: rows sort by campaign, totals fill
 const SETTLE_AT = 1
@@ -66,6 +66,10 @@ function Report({ copy, tina, state, filled, count, logos }) {
     .sort((a, b) => a.g - b.g || b.amount - a.amount)
     .map((x) => x.i)
   const tools = copy.tools || []
+  // «Hoy» and «Manya conecta»: money sold without a campaign, going down as the cells fill
+  const blindRows = state === 2 ? [] : rows.slice(filled)
+  const blind = blindRows.reduce((v, row) => v + (Number(row.amount) || 0), 0)
+  const blindCount = (copy.blindCount || '').replace('{n}', blindRows.length).replace('{total}', rows.length)
 
   return (
     <div className="rpt-window" data-state={state} style={{ '--rows': rows.length }}>
@@ -73,9 +77,7 @@ function Report({ copy, tina, state, filled, count, logos }) {
         <span className="rpt-dots" aria-hidden="true"><i /><i /><i /></span>
         <b data-tina-field={tf(tina, 'reportTitle')}>{copy.reportTitle}</b>
         <span className="rpt-tag" data-tina-field={tf(tina, 'reportTag')}>{copy.reportTag}</span>
-      </div>
-
-      <div className="rpt-tools">
+        <div className="rpt-tools">
         <span className="rpt-tools-label">
           <span className="is-off" data-tina-field={tf(tina, 'reportOff')}>{copy.reportOff}</span>
           <span className="is-on" data-tina-field={tf(tina, 'reportOn')}>{copy.reportOn}</span>
@@ -87,12 +89,15 @@ function Report({ copy, tina, state, filled, count, logos }) {
             </li>
           ))}
         </ul>
+        </div>
       </div>
 
+      {/* the table takes the window; the totals sit beside it on wide screens and under it on phones */}
+      <div className="rpt-main">
       <div className="rpt-table" role="table" aria-label={copy.reportTitle}>
         <div className="rpt-thead" role="row">
           {cols.map((col, i) => (
-            <span key={i} role="columnheader" className={i === 2 ? 'is-camp' : undefined} data-tina-field={tf(tina, 'cols', i)}>{col}</span>
+            <span key={i} role="columnheader" className={i === cols.length - 1 ? 'is-camp' : i === 1 ? 'is-date' : undefined} data-tina-field={tf(tina, 'cols', i)}>{col}</span>
           ))}
         </div>
         <div className="rpt-body" role="rowgroup">
@@ -112,6 +117,7 @@ function Report({ copy, tina, state, filled, count, logos }) {
                   <i aria-hidden="true">{(row.name || '?').slice(0, 1)}</i>
                   <span data-tina-field={tf(tina?.rows?.[i], 'name')}>{row.name}</span>
                 </span>
+                <span role="cell" className="rpt-date" data-tina-field={tf(tina?.rows?.[i], 'date')}>{row.date}</span>
                 <span role="cell" className="rpt-amount" data-tina-field={tf(tina?.rows?.[i], 'amount')}>{money(row.amount)}</span>
                 <span role="cell" className="rpt-camp">
                   <span className="rpt-empty" aria-hidden={isFilled ? 'true' : undefined}>
@@ -130,7 +136,13 @@ function Report({ copy, tina, state, filled, count, logos }) {
         </div>
       </div>
 
-      <div className="rpt-sum">
+      <div className="rpt-sum" data-blind={blindRows.length ? '' : undefined}>
+        <div className="rpt-blind" aria-live="off">
+          <span className="rpt-sum-title" data-tina-field={tf(tina, 'blindLabel')}>{copy.blindLabel}</span>
+          <strong>{money(blind)}</strong>
+          <span className="rpt-blind-count" data-tina-field={tf(tina, 'blindCount')}>{blindCount}</span>
+        </div>
+        <div className="rpt-totals">
         <span className="rpt-sum-title" data-tina-field={tf(tina, 'totalsTitle')}>{copy.totalsTitle}</span>
         <ul>
           {groups.map((g) => (
@@ -142,6 +154,8 @@ function Report({ copy, tina, state, filled, count, logos }) {
           ))}
         </ul>
         <p className="rpt-verdict" data-tina-field={tf(tina, 'verdict')}>{copy.verdict}</p>
+        </div>
+      </div>
       </div>
     </div>
   )
