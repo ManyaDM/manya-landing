@@ -620,6 +620,28 @@ export default defineConfig({
                   },
                 ],
               },
+            ],
+          },
+          {
+            type: 'object',
+            name: 'journey',
+            label: 'El camino de una venta',
+            fields: [
+              { type: 'string', name: 'kicker', label: 'Kicker' },
+              { type: 'string', name: 'titleLead', label: 'Título: texto antes del acento' },
+              { type: 'string', name: 'titleAccent', label: 'Título: acento' },
+              {
+                type: 'object',
+                name: 'states',
+                label: 'Estados del recorrido',
+                list: true,
+                ui: { itemProps: (item) => ({ label: item?.label ?? 'Estado' }) },
+                fields: [
+                  { type: 'string', name: 'label', label: 'Etiqueta' },
+                  { type: 'string', name: 'title', label: 'Título' },
+                  { type: 'string', name: 'text', label: 'Texto', ui: { component: 'textarea' } },
+                ],
+              },
               { type: 'string', name: 'toolsLabel', label: 'Herramientas: texto' },
               {
                 type: 'object',
@@ -632,6 +654,10 @@ export default defineConfig({
                   { type: 'string', name: 'name', label: 'Nombre' },
                 ],
               },
+              { type: 'string', name: 'nodes', label: 'Nodos del recorrido (Web, WhatsApp, CRM, Venta)', list: true },
+              { type: 'string', name: 'sources', label: 'Fuentes de anuncios (Meta, Google)', list: true },
+              { type: 'string', name: 'lostQuestion', label: 'Pregunta cuando se pierde el origen' },
+              { type: 'string', name: 'campaigns', label: 'Campañas de las ventas apiladas', list: true },
             ],
           },
           {
@@ -717,6 +743,16 @@ export default defineConfig({
               { type: 'string', name: 'titleLead', label: 'Título: texto antes del acento' },
               { type: 'string', name: 'titleAccent', label: 'Título: acento' },
               { type: 'string', name: 'restart', label: 'Botón del último paso (vuelve al primero)' },
+              {
+                type: 'object',
+                name: 'scene',
+                label: 'Escena de la píldora',
+                fields: [
+                  { type: 'string', name: 'campaign', label: 'Píldora: campaña' },
+                  { type: 'string', name: 'detail', label: 'Píldora: detalle (origen)' },
+                  { type: 'string', name: 'missing', label: 'Signo cuando se corta el dato' },
+                ],
+              },
               {
                 type: 'object',
                 name: 'items',

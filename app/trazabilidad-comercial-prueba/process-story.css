@@ -1,4 +1,4 @@
-/* /trazabilidad-comercial — process stepper (.ps-*) and its scene (.sc-*). The scene is one drawing:
+/* /trazabilidad-comercial â€” process stepper (.ps-*) and its scene (.sc-*). The scene is one drawing:
    the ad, the central lead/opportunity frame, the WhatsApp conversation, the sale and the dashboard
    are the same pieces; each state (.at-0 diagnostic, .at-1 measurement, .at-2 CRM + WhatsApp,
    .at-3 sale and dashboard) only says where things are and how they are painted, and transitions do
@@ -171,7 +171,7 @@
     .tc-page .tc-process .ps-text { transform: translateX(28px); transition: opacity .2s ease, visibility 0s linear .2s, transform 0s linear .2s; }
     .tc-page .tc-process .ps-panel[data-side="1"] .ps-text:not([data-on]) { transform: translateX(-28px); }
     .tc-page .tc-process .ps-text[data-on] { transform: none; transition: opacity .5s var(--m-ease-enter, ease) .45s, transform .7s var(--m-ease-enter, ease) .45s, visibility 0s; }
-    /* «Ver de nuevo» arrives with the step-4 text, not before it (it would sit over the scene mid-crossing);
+    /* Â«Ver de nuevoÂ» arrives with the step-4 text, not before it (it would sit over the scene mid-crossing);
        the hover/press transitions of the button are kept in the same list */
     .tc-page .tc-process .ps-next {
       transition: opacity .5s var(--m-ease-enter, ease) .45s, visibility 0s linear .45s,
@@ -205,12 +205,10 @@
     .tc-page .tc-process .ps-panel[data-side="1"] .ps-text:not([data-on]) { transform: translateX(28px); }
     .tc-page .tc-process .ps-panel[data-side="0"] .ps-text:not([data-on]) { transform: translateX(-28px); }
     .tc-page .tc-process .ps-text[data-on] { transition-delay: .15s, .15s, 0s; }
-    /* The central frame stays centred and morphs in place through the four steps. Only the pieces around it
-       come in from outside the card and leave the same way, each by its own edge (the panel clips them):
-       the WhatsApp bubble and the sale by the right, the dashboard by the left. The frame never leaves, so
-       the scene is never empty between steps. */
-    .tc-page .tc-process .sc.at-0 .sc-chat,
-    .tc-page .tc-process .sc.at-1 .sc-chat { transform: translateX(320px); }
+    /* The central frame stays centred and morphs in place through the four steps. The pieces that appear
+       later come in from outside the card each by its own edge (the panel clips them): the sale by the
+       right, the dashboard by the left. The ad, WhatsApp and the frame are already in the diagnostic
+       route, so the scene is never empty between steps. */
     .tc-page .tc-process .sc:not(.at-3) .sc-sale { transform: translateX(320px); }
     .tc-page .tc-process .sc:not(.at-3) .sc-chart { transform: translateX(-320px); }
   }
@@ -238,12 +236,13 @@
   .tc-page .ps-card[data-side="1"] .ps-copy { padding: 28px 8px 28px clamp(28px, 4vw, 60px); }
 }
 
-/* ---------- scene ---------- */
+/* ---------- scene: one origin pill travelling with the lead ---------- */
 .tc-page .sc { --t: .75s; --e: cubic-bezier(.3, 1.2, .4, 1); display: block; width: 100%; height: auto; overflow: visible; }
 .tc-page .sc * { vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
 /* Dashes of a non-scaling stroke are measured on screen, so the lines that draw themselves opt out */
-.tc-page .sc :is(.sc-flow, .sc-chart-line) { vector-effect: none; }
+.tc-page .sc :is(.sc-flow) { vector-effect: none; }
 .tc-page .sc g { transform-box: fill-box; }
+.tc-page .sc text { font-family: inherit; }
 .tc-page .sc rect, .tc-page .sc path, .tc-page .sc circle { transition: fill var(--t) ease, stroke var(--t) ease, opacity .4s ease; }
 
 /* cards and central frame */
@@ -255,23 +254,14 @@
 .tc-page .sc .sc-field { fill: var(--alice); stroke: none; }
 .tc-page .sc .sc-field-2 { fill: #ebf3fe; }
 .tc-page .sc .sc-status { fill: var(--rose); stroke: none; }
-.tc-page .sc .sc-chips { opacity: 0; transform: translateY(6px); transition: opacity .4s ease, transform var(--t) var(--e); }
-.tc-page .sc .sc-chips rect { fill: var(--alice); stroke: none; }
-.tc-page .sc .sc-chips rect:nth-child(2) { fill: #d2e6ff; }
-.tc-page .sc .sc-chips rect:nth-child(3) { fill: #e6f1ff; }
 
 .tc-page .sc .sc-thumb { fill: var(--alice); stroke: none; }
 .tc-page .sc .sc-play { fill: var(--navy); stroke: none; }
-.tc-page .sc .sc-pill-rose { fill: var(--rose); stroke: none; }
+.tc-page .sc .sc-ad-chip { fill: var(--alice); stroke: none; }
 .tc-page .sc .sc-ad .sc-card { transition: stroke var(--t) ease; }
 
-/* measurement tag attached to the ad */
-.tc-page .sc .sc-tag { opacity: 0; transform: scale(.85); transform-origin: 50% 50%; transition: opacity .35s ease, transform var(--t) var(--e); }
-.tc-page .sc .sc-tag rect { fill: var(--blue); stroke: none; }
-.tc-page .sc .sc-tag-ck { fill: none; stroke: #fff; stroke-width: 2.4px; }
-
 /* WhatsApp bubble */
-.tc-page .sc .sc-chat { opacity: .55; transition: opacity .5s ease, transform var(--t) var(--e); }
+.tc-page .sc .sc-chat { opacity: .9; transition: opacity .5s ease, transform var(--t) var(--e); }
 .tc-page .sc .sc-bubble-tail { fill: #fff; stroke: #b7cbe6; stroke-width: 1.4px; }
 .tc-page .sc .sc-chat-dot { fill: var(--blue); stroke: none; }
 .tc-page .sc .sc-chat-ok { fill: var(--go); stroke: none; opacity: 0; transition: opacity .3s ease; }
@@ -282,58 +272,91 @@
 .tc-page .sc .sc-chart { transform: translate(-26px, 12px); }
 .tc-page .sc .sc-sale-ring { fill: var(--go); stroke: none; }
 .tc-page .sc .sc-sale-ck { fill: none; stroke: #fff; stroke-width: 2.4px; }
-.tc-page .sc .sc-grid { fill: none; stroke: #d3dfef; stroke-width: 1px; }
-.tc-page .sc .sc-chart-line { fill: none; stroke: var(--blue); stroke-width: 2.6px; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .9s ease .35s; }
-.tc-page .sc .sc-chart-dot { fill: var(--blue); stroke: none; opacity: 0; transition: opacity .3s ease 1s; }
+.tc-page .sc .sc-bar-track { fill: #e3ebf7; stroke: none; }
+.tc-page .sc .sc-bar-b { fill: var(--blue); stroke: none; opacity: 0; transition: opacity .3s ease .3s; }
+.tc-page .sc .sc-bar-fill { fill: var(--rose); stroke: none; transform-box: fill-box; transform-origin: 0 50%; transform: scaleX(0); transition: transform .8s ease .8s; }
 
 .tc-page .sc .sc-check { opacity: 0; transition: opacity .35s ease; }
 .tc-page .sc .sc-check circle { fill: var(--go); stroke: none; }
 .tc-page .sc .sc-check path { fill: none; stroke: #fff; stroke-width: 2.4px; }
 
 /* attribution wires: dashed while the link is missing, solid blue once it connects */
+.tc-page .sc .sc-att { opacity: 0; visibility: hidden; transition: opacity .35s ease, visibility 0s linear .35s; }
 .tc-page .sc .sc-wire { fill: none; stroke: #8a9cc0; stroke-width: 2px; stroke-dasharray: 4 6; }
 .tc-page .sc .sc-flow { fill: none; stroke: var(--blue); stroke-width: 2.6px; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .8s ease .2s; }
+
+/* diagnostic route: broken path ad → WhatsApp → CRM with question marks where the data cuts */
+.tc-page .sc .sc-route { opacity: 0; visibility: hidden; transition: opacity .35s ease, visibility 0s linear .35s; }
+.tc-page .sc .sc-route-line { fill: none; stroke: var(--rose); stroke-width: 2px; stroke-dasharray: 5 6; }
+.tc-page .sc .sc-q circle { fill: var(--rose); stroke: none; }
+.tc-page .sc .sc-q text { fill: #fff; font-size: 15px; font-weight: 800; }
+
+/* origin pill: one persistent group that travels and transforms across the steps */
+.tc-page .sc .sc-origin { opacity: 0; transform: translate(9px, 40px); transition: transform var(--t) var(--e), opacity .35s ease; }
+.tc-page .sc .sc-origin rect { fill: var(--rose); stroke: none; }
+.tc-page .sc .sc-origin text { fill: #fff; pointer-events: none; }
+.tc-page .sc .sc-origin-title { font-size: 13px; font-weight: 700; letter-spacing: -.01em; }
+.tc-page .sc .sc-origin-detail { font-size: 9.5px; font-weight: 500; opacity: .92; }
 
 /* magnifier: diagnostic step only */
 .tc-page .sc .sc-lens { opacity: 0; transform: scale(.85); transform-origin: 50% 50%; transition: opacity .35s ease, transform .7s var(--e); }
 .tc-page .sc .sc-lens circle, .tc-page .sc .sc-lens path { fill: none; stroke: var(--rose); stroke-width: 2.4px; }
 .tc-page .sc .sc-lens-plus { stroke-width: 2px; }
 
-/* 1 · diagnostic: the record is unknown, the chain is still disconnected */
+/* 1 · diagnostic: the route is broken, the record is unknown, the chain is still disconnected */
+.tc-page .sc.at-0 .sc-route { opacity: 1; visibility: visible; transition: opacity .35s ease, visibility 0s; }
 .tc-page .sc.at-0 .sc-lens { opacity: 1; transform: none; }
 .tc-page .sc.at-0 .sc-frame-bg { stroke: var(--rose); stroke-dasharray: 5 6; }
 .tc-page .sc.at-0 .sc-status { fill: var(--rose); }
 .tc-page .sc.at-0 .sc-ad .sc-card { stroke: var(--rose); }
 
-/* 2 · measurement: the ad gets its tag and the first line connects */
+/* 2 · measurement: the ad gets the origin pill with its detail and the first line connects */
+.tc-page .sc.at-1 .sc-att,
+.tc-page .sc.at-2 .sc-att,
+.tc-page .sc.at-3 .sc-att { opacity: 1; visibility: visible; transition: opacity .35s ease, visibility 0s; }
 .tc-page .sc.at-1 .sc-frame-bg { stroke: var(--blue); stroke-dasharray: none; }
 .tc-page .sc.at-1 .sc-status { fill: var(--blue); }
 .tc-page .sc.at-1 .sc-ad .sc-card { stroke: var(--blue); }
-.tc-page .sc.at-1 .sc-tag { opacity: 1; transform: none; }
+.tc-page :is(.sc.at-1, .sc.at-2, .sc.at-3) .sc-origin { opacity: 1; }
+.tc-page .sc.at-2 .sc-origin { transform: translate(200px, 98px); }
+.tc-page .sc.at-3 .sc-origin { transform: translate(26px, 228px); }
 .tc-page :is(.sc.at-1, .sc.at-2, .sc.at-3) .sc-flow-0 { stroke-dashoffset: 0; }
 
-/* 3 · CRM and WhatsApp: the conversation connects and the origin chips appear */
+/* 3 · CRM and WhatsApp: the same pill travels to the chat and the record, the conversation connects */
 .tc-page .sc.at-2 .sc-frame-bg { stroke: var(--blue); stroke-dasharray: none; }
 .tc-page .sc.at-2 .sc-status { fill: var(--blue); }
 .tc-page .sc.at-2 .sc-ad .sc-card { stroke: var(--blue); }
-.tc-page .sc.at-2 .sc-tag { opacity: 1; transform: none; }
 .tc-page .sc.at-2 .sc-chat { opacity: 1; }
 .tc-page :is(.sc.at-2, .sc.at-3) .sc-chat .sc-card { stroke: var(--blue); }
-.tc-page :is(.sc.at-2, .sc.at-3) .sc-chips { opacity: 1; transform: none; }
 .tc-page :is(.sc.at-2, .sc.at-3) .sc-chat-ok { opacity: 1; }
 .tc-page :is(.sc.at-2, .sc.at-3) .sc-flow-1 { stroke-dashoffset: 0; }
 
-/* 4 · sale and decisions: everything is connected, the sale and the dashboard appear */
+/* 4 · sale and decisions: the sale appears with its pill and enters the dashboard bar */
 .tc-page .sc.at-3 .sc-frame-bg { stroke: var(--go); stroke-dasharray: none; }
 .tc-page .sc.at-3 .sc-status { fill: var(--go); }
 .tc-page .sc.at-3 .sc-ad .sc-card { stroke: var(--blue); }
-.tc-page .sc.at-3 .sc-tag { opacity: 1; transform: none; }
 .tc-page .sc.at-3 .sc-chat { opacity: 1; }
 .tc-page .sc.at-3 .sc-sale { opacity: 1; transform: none; }
 .tc-page .sc.at-3 .sc-chart { opacity: 1; transform: none; }
-.tc-page .sc.at-3 .sc-chart-line { stroke-dashoffset: 0; }
-.tc-page .sc.at-3 .sc-chart-dot { opacity: 1; }
+.tc-page .sc.at-3 .sc-bar-b { opacity: .55; }
+.tc-page .sc.at-3 .sc-bar-fill { transform: scaleX(.72); }
 .tc-page .sc.at-3 .sc-check { opacity: 1; }
 .tc-page .sc.at-3 .sc-flow-2, .tc-page .sc.at-3 .sc-flow-3 { stroke-dashoffset: 0; }
 
-/* The scene uses no idle autoplay animations: every change is driven by the step state. */
+/* The pinned story moves the pill along its route as the state changes; the stack shows each state still. */
+@media (prefers-reduced-motion: no-preference) {
+  .tc-page .ps .sc.at-2 .sc-origin { animation: sc-origin-crm 1.25s cubic-bezier(.3, .8, .3, 1) both; }
+  .tc-page .ps .sc.at-3 .sc-origin { animation: sc-origin-bar 1.5s cubic-bezier(.3, .8, .3, 1) both; }
+}
+@keyframes sc-origin-crm {
+  0% { transform: translate(9px, 40px); }
+  40% { transform: translate(368px, 114px); }
+  56% { transform: translate(368px, 114px); }
+  100% { transform: translate(200px, 98px); }
+}
+@keyframes sc-origin-bar {
+  0% { transform: translate(200px, 98px); }
+  32% { transform: translate(368px, 162px); }
+  50% { transform: translate(368px, 162px); }
+  100% { transform: translate(26px, 228px); }
+}

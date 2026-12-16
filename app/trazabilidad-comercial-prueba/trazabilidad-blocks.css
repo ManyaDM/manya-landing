@@ -5,7 +5,7 @@
 .tc-page .tc-h2 { text-wrap: balance; }
 .tc-page :is(.tc-lead, .sub, .tc-deliverable p, .tc-symptom p, .tc-faq-a p) { text-wrap: pretty; }
 
-/* ---------- hero trust: client logos (static) + tools ---------- */
+/* ---------- hero trust: client logos (static) ---------- */
 .tc-page .tc-trust { display: grid; gap: clamp(18px, 2vw, 24px); margin-top: clamp(30px, 3.4vw, 48px); max-width: 620px; }
 .tc-page .tc-trust-label { color: var(--on-navy-mute); font-size: .8rem; font-weight: 500; line-height: 1.3; }
 .tc-page .tc-clients {
@@ -19,12 +19,6 @@
 }
 .tc-page .tc-clients img[data-size="tall"] { height: 34px; }
 .tc-page .tc-clients img[data-size="wide"] { height: 15px; }
-.tc-page .tc-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.tc-page .tc-tools li {
-  display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 6px 14px 6px 10px;
-  background: #fff; border-radius: 999px; color: var(--navy); font-size: .8rem; font-weight: 600; line-height: 1.2;
-}
-.tc-page .tc-tools img { display: block; width: 18px; height: 18px; flex: none; }
 
 @media (max-width: 999px) {
   /* phones/tablets: the form comes right after the hero copy, the trust block after the form */
@@ -122,6 +116,19 @@
 .tc-page .tc-dash-chart li:first-child .tc-dash-bar { background: linear-gradient(90deg, var(--navy), var(--blue)); }
 @media (min-width: 700px) {
   .tc-page .tc-dash.is-compact .tc-dash-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+/* Phones: the compact mockup stays but fits in one row of four small metrics so the collapsed
+   «Tablero comercial» card does not make the accordion section tall. */
+@media (max-width: 768px) {
+  .tc-page .tc-dash.is-compact { padding: 9px; border-radius: 12px; }
+  .tc-page .tc-dash.is-compact .tc-dash-top { gap: 6px; margin-bottom: 7px; }
+  .tc-page .tc-dash.is-compact .tc-dash-top b { font-size: .8rem; }
+  .tc-page .tc-dash.is-compact .tc-dash-top em { padding: 2px 7px; font-size: .6rem; }
+  .tc-page .tc-dash.is-compact .tc-dash-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+  .tc-page .tc-dash.is-compact .tc-dash-kpi { padding: 6px 5px 5px; border-radius: 8px; gap: 4px; }
+  .tc-page .tc-dash.is-compact .tc-dash-kpi-label { font-size: .58rem; line-height: 1.15; }
+  .tc-page .tc-dash.is-compact .tc-dash-skel { height: 5px; }
+  .tc-page .tc-dash.is-compact .tc-dash-kpi svg { height: 15px; }
 }
 
 /* ---------- FAQ ---------- */

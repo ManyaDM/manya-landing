@@ -1,10 +1,11 @@
 'use client'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { captureClickIds, captureUtms } from '@/lib/utm'
 import { eventIds, hashedUserData } from '@/lib/tracking'
 import { createTracker } from '@/lib/landing-analytics'
 import LeadForm from './LeadForm'
 import ProcessStory from './ProcessStory'
+import JourneyStory from './JourneyStory'
 import { DashboardMock, FaqSection, HeroTrust, SymptomsSection } from './Sections'
 import { playHeroEntrance } from './heroEntrance'
 import { tf, withDefaults } from '@/components/tina-copy'
@@ -139,11 +140,65 @@ function DeliverableIcon({ name }) {
   )
 }
 
+// Layout effects run before paint on the client; on the server they would only warn.
+const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
+
+function useMobileAccordion() {
+  const [mobile, setMobile] = useState(false)
+  useIsoLayoutEffect(() => {
+    const mq = window.matchMedia('(max-width: 768px)')
+    const pick = () => setMobile(mq.matches)
+    pick()
+    mq.addEventListener('change', pick)
+    return () => mq.removeEventListener('change', pick)
+  }, [])
+  return mobile
+}
+
+// Deliverables: a normal card on desktop; an accessible accordion on phones (title opens the text).
+function DeliverableCard({ item, itemCopy, finalCta, dashMetrics }) {
+  const id = useId()
+  const mobile = useMobileAccordion()
+  const [open, setOpen] = useState(false)
+  const featured = item.icon === 'chart'
+  const expanded = !mobile || open
+  const toggle = () => { if (mobile) setOpen((cur) => !cur) }
+  return (
+    <article className={`tc-deliverable${featured ? ' is-featured' : ''}`} data-open={open ? '' : undefined}>
+      <span className="tc-deliverable-ic" data-tina-field={tf(itemCopy, 'icon')}><DeliverableIcon name={item.icon} /></span>
+      <div className="tc-deliverable-body">
+        <h3>
+          <button
+            type="button"
+            className="tc-deliverable-toggle"
+            id={`${id}-t`}
+            aria-expanded={expanded}
+            aria-controls={`${id}-p`}
+            onClick={toggle}
+          >
+            <span data-tina-field={tf(itemCopy, 'title')}>{item.title}</span>
+            <svg className="tc-deliverable-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6" /></svg>
+          </button>
+        </h3>
+        <div className="tc-deliverable-desc" id={`${id}-p`} role="region" aria-labelledby={`${id}-t`} inert={expanded ? undefined : ''}>
+          <div><p data-tina-field={tf(itemCopy, 'text')}>{item.text}</p></div>
+        </div>
+      </div>
+      {featured && (
+        <DashboardMock compact title={item.title} note={finalCta.dashboardNote} metrics={dashMetrics} />
+      )}
+    </article>
+  )
+}
+
 export default function TrazabilidadComercial({ copy }) {
   const heroCopy = copy?.hero
   const hero = withDefaults(heroCopy, defaults.hero)
   const formCardCopy = copy?.formCard
   const formCard = withDefaults(formCardCopy, defaults.formCard)
+  const journeyCopy = copy?.journey
+  const journey = withDefaults(journeyCopy, defaults.journey)
+  const journeyStates = (journey.states || defaults.journey.states).map((item, i) => withDefaults(item, defaults.journey.states[i] || {}))
   const symptomsCopy = copy?.symptoms
   const symptoms = withDefaults(symptomsCopy, defaults.symptoms)
   const symptomItems = (symptoms.items || defaults.symptoms.items).map((item, i) => withDefaults(item, defaults.symptoms.items[i] || {}))
@@ -415,6 +470,8 @@ export default function TrazabilidadComercial({ copy }) {
         </section>
       </div>
 
+      <JourneyStory copy={journey} tina={journeyCopy} states={journeyStates} />
+
       <SymptomsSection data={symptoms} tina={symptomsCopy} items={symptomItems} />
 
       <section className="tc-light tc-deliverables" id="que-incluye">
@@ -425,21 +482,9 @@ export default function TrazabilidadComercial({ copy }) {
             <p className="tc-lead" data-tina-field={tf(deliverablesCopy, 'lead')}>{deliverables.lead}</p>
           </div>
           <div className="tc-deliverables-grid">
-            {deliverableItems.map((item, i) => {
-              const itemCopy = deliverablesCopy?.items?.[i]
-              return (
-                <article className={`tc-deliverable${item.icon === 'chart' ? ' is-featured' : ''}`} key={i}>
-                  <span className="tc-deliverable-ic" data-tina-field={tf(itemCopy, 'icon')}><DeliverableIcon name={item.icon} /></span>
-                  <div>
-                    <h3 data-tina-field={tf(itemCopy, 'title')}>{item.title}</h3>
-                    <p data-tina-field={tf(itemCopy, 'text')}>{item.text}</p>
-                  </div>
-                  {item.icon === 'chart' && (
-                    <DashboardMock compact title={item.title} note={finalCta.dashboardNote} metrics={dashMetrics} />
-                  )}
-                </article>
-              )
-            })}
+            {deliverableItems.map((item, i) => (
+              <DeliverableCard key={i} item={item} itemCopy={deliverablesCopy?.items?.[i]} finalCta={finalCta} dashMetrics={dashMetrics} />
+            ))}
           </div>
         </div>
       </section>

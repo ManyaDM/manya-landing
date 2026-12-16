@@ -49,6 +49,16 @@
 .tc-page .tc-deliverable-ic svg { display: block; width: 22px; height: 22px; }
 .tc-page .tc-deliverable h3 { color: var(--navy); font-size: 1rem; font-weight: 800; line-height: 1.25; }
 .tc-page .tc-deliverable p { margin-top: 8px; color: var(--ink-soft); font-size: .88rem; line-height: 1.55; }
+.tc-page .tc-deliverable-body { min-width: 0; }
+/* Desktop: the title is a plain heading; the description is always open. */
+.tc-page .tc-deliverable-toggle {
+  display: block; width: 100%; padding: 0; border: 0; background: none;
+  color: inherit; font: inherit; text-align: left; cursor: default;
+}
+.tc-page .tc-deliverable-toggle:focus-visible { outline-offset: 2px; }
+.tc-page .tc-deliverable-chev { display: none; }
+.tc-page .tc-deliverable-desc { display: grid; grid-template-rows: 1fr; }
+.tc-page .tc-deliverable-desc > div { min-height: 0; }
 
 @media (max-width: 1099px) {
   .tc-page .tc-deliverables-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -56,6 +66,33 @@
 @media (max-width: 639px) {
   .tc-page .tc-deliverables-grid { grid-template-columns: 1fr; }
   .tc-page .tc-deliverable { padding: 20px 18px; }
+}
+
+/* Phones: each card keeps its icon and title; the description opens as an accordion. The featured
+   «Tablero comercial» card keeps its mini mockup. */
+@media (max-width: 768px) {
+  .tc-page .tc-deliverables { padding: 32px 0; }
+  .tc-page .tc-deliverables .tc-head { margin-bottom: 20px; }
+  .tc-page .tc-deliverables-grid { grid-template-columns: 1fr; gap: 10px; }
+  .tc-page .tc-deliverable { padding: 11px 14px; gap: 12px; align-items: center; }
+  .tc-page .tc-deliverable.is-featured { align-items: start; }
+  .tc-page .tc-deliverable-ic { width: 36px; height: 36px; border-radius: 10px; }
+  .tc-page .tc-deliverable-ic svg { width: 19px; height: 19px; }
+  .tc-page .tc-deliverable h3 { font-size: .96rem; line-height: 1.22; }
+  .tc-page .tc-deliverable-toggle {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    min-height: 36px; cursor: pointer;
+  }
+  .tc-page .tc-deliverable-toggle > span { min-width: 0; }
+  .tc-page .tc-deliverable-chev {
+    display: block; flex: none; width: 18px; height: 18px; color: var(--ink-mute);
+    transition: rotate .3s var(--ease);
+  }
+  .tc-page .tc-deliverable[data-open] .tc-deliverable-chev { rotate: 180deg; }
+  .tc-page .tc-deliverable-desc { grid-template-rows: 0fr; transition: grid-template-rows .36s var(--ease); }
+  .tc-page .tc-deliverable[data-open] .tc-deliverable-desc { grid-template-rows: 1fr; }
+  .tc-page .tc-deliverable-desc > div { overflow: hidden; min-height: 0; }
+  .tc-page .tc-deliverable-desc p { margin-top: 8px; font-size: .88rem; line-height: 1.5; }
 }
 
 /* ---------- closing CTA ---------- */

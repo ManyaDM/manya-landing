@@ -57,7 +57,12 @@
         "alt": "Coopac San Miguel",
         "size": "normal"
       }
-    ],
+    ]
+  },
+  "journey": {
+    "kicker": "El camino de una venta",
+    "titleLead": "Del clic a la venta,",
+    "titleAccent": "sin perder el origen",
     "toolsLabel": "Herramientas que configuramos y conectamos",
     "tools": [
       {
@@ -76,6 +81,38 @@
         "src": "/trazabilidad-comercial/whatsapp.svg",
         "name": "WhatsApp"
       }
+    ],
+    "states": [
+      {
+        "label": "Hoy",
+        "title": "El origen se pierde en el camino",
+        "text": "Los leads salen con su campaña, pero al llegar a WhatsApp se vuelven grises. En la venta ya nadie sabe de qué campaña vino."
+      },
+      {
+        "label": "Manya conecta",
+        "title": "Herramientas que hablan el mismo idioma",
+        "text": "Conectamos GA4, Tag Manager, Meta y WhatsApp con tu web y tu CRM. Cada conversión, clic y conversación quedan enlazados."
+      },
+      {
+        "label": "Con trazabilidad",
+        "title": "Cada venta con su campaña",
+        "text": "El origen viaja con cada lead hasta la venta. Las ventas se ordenan por campaña para saber cuál trae resultados y cuál solo clics."
+      }
+    ],
+    "nodes": [
+      "Web",
+      "WhatsApp",
+      "CRM",
+      "Venta"
+    ],
+    "sources": [
+      "Meta",
+      "Google"
+    ],
+    "lostQuestion": "¿De qué campaña vino?",
+    "campaigns": [
+      "Campaña A",
+      "Campaña B"
     ]
   },
   "formCard": {
@@ -158,6 +195,11 @@
     "titleLead": "Cuatro pasos para medir",
     "titleAccent": "de punta a punta",
     "restart": "Ver de nuevo",
+    "scene": {
+      "campaign": "Campaña A",
+      "detail": "UTM · click ID",
+      "missing": "?"
+    },
     "items": [
       {
         "n": "1",

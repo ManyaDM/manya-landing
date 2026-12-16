@@ -2,11 +2,9 @@
 import { useId, useState } from 'react'
 import { tf } from '@/components/tina-copy'
 
-/* Static trust block for the hero: real client logos (same assets as Desarrollo Web, no marquee) and the
-   tools named in the approved copy, each in its own brand colour on a white chip. */
+/* Static trust block for the hero: real client logos (same assets as Desarrollo Web, no marquee). */
 export function HeroTrust({ hero, heroCopy }) {
   const logos = hero.logos || []
-  const tools = hero.tools || []
   return (
     <div className="tc-trust">
       {logos.length > 0 && (
@@ -16,19 +14,6 @@ export function HeroTrust({ hero, heroCopy }) {
             {logos.map((logo, i) => (
               <li key={i}>
                 <img src={logo.src} alt={logo.alt} data-size={logo.size || 'normal'} loading="lazy" decoding="async" data-tina-field={tf(heroCopy?.logos?.[i], 'src')} />
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-      {tools.length > 0 && (
-        <div className="tc-trust-group">
-          <p className="tc-trust-label" data-tina-field={tf(heroCopy, 'toolsLabel')}>{hero.toolsLabel}</p>
-          <ul className="tc-tools">
-            {tools.map((tool, i) => (
-              <li key={i} data-tina-field={tf(heroCopy?.tools?.[i], 'name')}>
-                <img src={tool.src} alt="" width="18" height="18" />
-                <span>{tool.name}</span>
               </li>
             ))}
           </ul>

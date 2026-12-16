@@ -3,10 +3,11 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { tf } from '@/components/tina-copy'
 import './process-story.css'
 
-// Process stepper with one living scene: the ad, the central lead/opportunity frame, the WhatsApp
-// conversation, the sale and the dashboard are the same pieces through the four steps. CSS moves
-// them between the states (.at-0 diagnostic, .at-1 measurement on the ad, .at-2 CRM + WhatsApp
-// connected, .at-3 sale and dashboard) and draws the attribution lines as each link connects.
+// Process stepper with one living scene: a single origin pill «Campaña A» travels with the lead
+// through the same pieces across the four steps (.at-0 diagnostic gaps with ?, .at-1 measurement on
+// the ad with «UTM · click ID», .at-2 the same pill in WhatsApp and the CRM record, .at-3 the sale
+// and the dashboard bar where it adds up). The pill is one persistent SVG group; CSS moves it and
+// draws the attribution lines as each link connects.
 //
 // Two layouts:
 // - pin (any width, with motion): the section pins and the page's own vertical scroll walks the steps.
@@ -24,86 +25,102 @@ import './process-story.css'
 
 // uid: each scene on the page would need its own gradient id if it had gradients; this scene draws
 // only flat fills and strokes, so multiple instances share the same CSS.
-function Scene({ at }) {
+function Scene({ at, scene, sceneTina }) {
+  const campaign = scene?.campaign ?? 'Campaña A'
+  const detail = scene?.detail ?? 'UTM · click ID'
+  const missing = scene?.missing ?? '?'
   return (
-    <svg className={`sc at-${at}`} viewBox="0 0 480 300" focusable="false" aria-hidden="true">
-      {/* central frame: the lead / opportunity record, centred and always present */}
+    <svg className={`sc at-${at}`} viewBox="0 0 520 320" focusable="false" aria-hidden="true">
+      {/* central frame: the CRM / opportunity record, centred and always present */}
       <g className="sc-frame">
-        <rect x="166" y="54" width="148" height="192" rx="14" className="sc-frame-bg" />
-        <path d="M166 88 H314" className="sc-frame-bar" />
-        <circle cx="186" cy="71" r="7" className="sc-avatar" />
-        <path d="M200 68 h76 M200 76 h48" className="sc-lines" />
-        <rect x="182" y="106" width="116" height="12" rx="6" className="sc-field" />
-        <rect x="182" y="126" width="86" height="12" rx="6" className="sc-field sc-field-2" />
-        {/* origin identifiers (UTM, click ID, first touch) appear once the lead is connected */}
-        <g className="sc-chips">
-          <rect x="182" y="152" width="116" height="16" rx="8" />
-          <rect x="182" y="174" width="92" height="16" rx="8" />
-          <rect x="182" y="196" width="104" height="16" rx="8" />
-        </g>
-        <rect x="182" y="220" width="62" height="14" rx="7" className="sc-status" />
+        <rect x="196" y="60" width="148" height="196" rx="14" className="sc-frame-bg" />
+        <path d="M196 94 H344" className="sc-frame-bar" />
+        <circle cx="218" cy="78" r="7" className="sc-avatar" />
+        <path d="M232 74 h68 M232 82 h42" className="sc-lines" />
+        <rect x="212" y="156" width="116" height="12" rx="6" className="sc-field" />
+        <rect x="212" y="176" width="86" height="12" rx="6" className="sc-field sc-field-2" />
+        <rect x="212" y="224" width="62" height="14" rx="7" className="sc-status" />
         <g className="sc-check">
-          <circle cx="286" cy="227" r="11" />
-          <path d="M281 227.5 l3.4 3.4 l6.4 -6.8" />
+          <circle cx="318" cy="231" r="11" />
+          <path d="M313 231.5 l3.4 3.4 l6.4 -6.8" />
         </g>
       </g>
 
       {/* ad campaign card: left, the source of the lead */}
       <g className="sc-ad">
-        <rect x="20" y="64" width="118" height="88" rx="10" className="sc-card" />
-        <rect x="30" y="74" width="98" height="36" rx="6" className="sc-thumb" />
-        <path d="M72 84 l0 16 l14 -8 z" className="sc-play" />
-        <path d="M30 120 h70 M30 130 h46" className="sc-lines" />
-        <rect x="88" y="126" width="40" height="14" rx="7" className="sc-pill-rose" />
-      </g>
-      {/* measurement tag attached to the ad from step 2 */}
-      <g className="sc-tag">
-        <rect x="86" y="34" width="52" height="22" rx="11" />
-        <path d="M101 45 l4 4 l8 -8" className="sc-tag-ck" />
+        <rect x="18" y="88" width="124" height="92" rx="10" className="sc-card" />
+        <rect x="28" y="98" width="104" height="38" rx="6" className="sc-thumb" />
+        <path d="M75 108 l0 17 l15 -8.5 z" className="sc-play" />
+        <path d="M28 148 h76 M28 159 h52" className="sc-lines" />
+        <rect x="100" y="152" width="32" height="14" rx="7" className="sc-ad-chip" />
       </g>
 
-      {/* WhatsApp conversation: right top, enters from its own edge on phones */}
+      {/* WhatsApp conversation: right top */}
       <g className="sc-chat">
-        <rect x="344" y="60" width="116" height="84" rx="16" className="sc-card" />
-        <path d="M358 144 l-6 12 l16 -12 z" className="sc-bubble-tail" />
-        <circle cx="364" cy="78" r="7" className="sc-chat-dot" />
-        <path d="M378 76 h58 M360 96 h84 M360 110 h60" className="sc-lines" />
-        <circle cx="440" cy="126" r="4" className="sc-chat-ok" />
+        <rect x="378" y="82" width="122" height="88" rx="16" className="sc-card" />
+        <path d="M392 168 l-6 12 l16 -12 z" className="sc-bubble-tail" />
+        <circle cx="398" cy="100" r="7" className="sc-chat-dot" />
+        <path d="M412 98 h68 M394 118 h88 M394 132 h62" className="sc-lines" />
+        <circle cx="478" cy="148" r="4" className="sc-chat-ok" />
       </g>
 
       {/* sale: right bottom, appears at step 4 */}
       <g className="sc-sale">
-        <rect x="344" y="190" width="116" height="70" rx="12" className="sc-card" />
-        <circle cx="368" cy="225" r="13" className="sc-sale-ring" />
-        <path d="M362 225.5 l4 4 l7.5 -8" className="sc-sale-ck" />
-        <path d="M390 216 h52 M390 230 h38" className="sc-lines" />
+        <rect x="378" y="216" width="122" height="74" rx="12" className="sc-card" />
+        <circle cx="404" cy="252" r="13" className="sc-sale-ring" />
+        <path d="M398 252.5 l4 4 l7.5 -8" className="sc-sale-ck" />
+        <path d="M426 242 h56 M426 256 h40" className="sc-lines" />
       </g>
 
-      {/* commercial dashboard: left bottom, appears at step 4 */}
+      {/* commercial dashboard: left bottom, appears at step 4; its campaign bar grows as the sale lands */}
       <g className="sc-chart">
-        <rect x="20" y="190" width="126" height="84" rx="12" className="sc-card" />
-        <path d="M36 248 h94 M36 224 h94 M36 200 h94" className="sc-grid" />
-        <path d="M38 252 L62 236 L82 243 L112 210" pathLength="1" className="sc-chart-line" />
-        <circle cx="112" cy="210" r="5" className="sc-chart-dot" />
+        <rect x="18" y="212" width="156" height="96" rx="12" className="sc-card" />
+        <rect x="34" y="278" width="124" height="10" rx="5" className="sc-bar-track" />
+        <rect x="34" y="293" width="124" height="7" rx="3.5" className="sc-bar-track" />
+        <rect x="34" y="293" width="52" height="7" rx="3.5" className="sc-bar-b" />
+        <rect x="34" y="278" width="124" height="10" rx="5" className="sc-bar-fill" />
       </g>
 
       {/* attribution wires: dashed while the link is missing, solid blue once it connects */}
       <g className="sc-att">
-        <path d="M138 108 H166" className="sc-wire" />
-        <path d="M138 108 H166" pathLength="1" className="sc-flow sc-flow-0" />
-        <path d="M314 100 H344" className="sc-wire" />
-        <path d="M314 100 H344" pathLength="1" className="sc-flow sc-flow-1" />
-        <path d="M314 225 H344" className="sc-wire" />
-        <path d="M314 225 H344" pathLength="1" className="sc-flow sc-flow-2" />
-        <path d="M146 232 H166" className="sc-wire" />
-        <path d="M146 232 H166" pathLength="1" className="sc-flow sc-flow-3" />
+        <path d="M142 120 H196" className="sc-wire" />
+        <path d="M142 120 H196" pathLength="1" className="sc-flow sc-flow-0" />
+        <path d="M344 110 H378" className="sc-wire" />
+        <path d="M344 110 H378" pathLength="1" className="sc-flow sc-flow-1" />
+        <path d="M344 244 H378" className="sc-wire" />
+        <path d="M344 244 H378" pathLength="1" className="sc-flow sc-flow-2" />
+        <path d="M174 244 H196" className="sc-wire" />
+        <path d="M174 244 H196" pathLength="1" className="sc-flow sc-flow-3" />
+      </g>
+
+      {/* diagnostic route: ad → WhatsApp → CRM with gaps and question marks where data breaks */}
+      <g className="sc-route">
+        <path d="M132 88 C176 40 208 30 242 32" className="sc-route-line" />
+        <path d="M278 32 C316 30 350 48 390 82" className="sc-route-line" />
+        <path d="M378 130 L372 130" className="sc-route-line" />
+        <path d="M350 130 L344 130" className="sc-route-line" />
+        <g className="sc-q sc-q-0">
+          <circle cx="260" cy="32" r="11" />
+          <text x="260" y="37" textAnchor="middle">{missing}</text>
+        </g>
+        <g className="sc-q sc-q-1">
+          <circle cx="361" cy="130" r="11" />
+          <text x="361" y="135" textAnchor="middle">{missing}</text>
+        </g>
+      </g>
+
+      {/* origin label: one persistent pill that travels and transforms across the steps */}
+      <g className="sc-origin">
+        <rect width="142" height="42" rx="21" />
+        <text x="16" y="19" className="sc-origin-title" data-tina-field={tf(sceneTina, 'campaign')}>{campaign}</text>
+        <text x="16" y="33" className="sc-origin-detail" data-tina-field={tf(sceneTina, 'detail')}>{detail}</text>
       </g>
 
       {/* magnifier: diagnostic step only */}
       <g className="sc-lens">
-        <circle cx="240" cy="150" r="34" />
-        <path d="M264 174 l20 20" />
-        <path d="M232 150 h16 M240 142 v16" className="sc-lens-plus" />
+        <circle cx="270" cy="160" r="34" />
+        <path d="M294 184 l20 20" />
+        <path d="M262 160 h16 M270 152 v16" className="sc-lens-plus" />
       </g>
     </svg>
   )
@@ -385,7 +402,7 @@ export default function ProcessStory({ copy, tina, items, itemsCopy }) {
               </ol>
 
               <div className="ps-panel" id="ps-panel" data-side={active % 2}>
-                <div className="ps-stage"><Scene at={Math.min(active, 3)} /></div>
+                <div className="ps-stage"><Scene at={Math.min(active, 3)} scene={copy.scene} sceneTina={tina?.scene} /></div>
                 <div className="ps-copy" aria-live="polite">
                   {items.map((item, i) => (
                     <div key={i} className="ps-text" data-on={i === active ? '' : undefined}>
@@ -406,7 +423,7 @@ export default function ProcessStory({ copy, tina, items, itemsCopy }) {
             <ol className="ps-stack" role="list">
               {items.map((item, i) => (
                 <li key={i} className="ps-panel ps-card" data-side={i % 2}>
-                  <div className="ps-stage"><Scene at={Math.min(i, 3)} /></div>
+                  <div className="ps-stage"><Scene at={Math.min(i, 3)} scene={copy.scene} sceneTina={tina?.scene} /></div>
                   <div className="ps-copy">
                     <p className="ps-label">
                       <span className="ps-n" data-tina-field={tf(itemsCopy?.[i], 'n')}>{item.n || i + 1}</span>
