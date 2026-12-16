@@ -21,6 +21,7 @@ const NODE_KEYS = ['web', 'whatsapp', 'crm', 'sale'] // node at the end of each 
 const BAR_FULL = 16 // sales that fill a campaign bar
 const HIT_GAP = 160 // ms between two highlights of the same node
 const QUESTION_GAP = 0.9 // s between two «?» at WhatsApp
+const PLUS_GAP = 0.32 // s between two «+1» at the sale
 
 export function createJourneyEngine({ stage, canvas }) {
   let ctx = null
@@ -32,6 +33,7 @@ export function createJourneyEngine({ stage, canvas }) {
   let last = 0
   let spawnAcc = 0
   let questionAcc = QUESTION_GAP
+  let plusAcc = PLUS_GAP
   let onScreen = true
   let w = 0
   let h = 0
@@ -92,22 +94,23 @@ export function createJourneyEngine({ stage, canvas }) {
     return { pts, cum, total, marks, lostAt: marks[1] }
   }
 
+  // Layout sizes, not screen rects: the camera scales the whole graph (canvas, wires and nodes together),
+  // so the canvas keeps drawing in its own untransformed pixels. Canvas and wires both fill the graph.
   function measure() {
     measureRaf = 0
-    const r = canvas.getBoundingClientRect()
-    w = r.width
-    h = r.height
-    const dpr = Math.min(2, window.devicePixelRatio || 1)
+    w = canvas.clientWidth
+    h = canvas.clientHeight
+    // extra resolution so the leads stay sharp while the camera zooms in
+    const dpr = Math.min(3, (window.devicePixelRatio || 1) * 1.5)
     canvas.width = Math.max(1, Math.round(w * dpr))
     canvas.height = Math.max(1, Math.round(h * dpr))
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     font = getComputedStyle(stage).fontFamily || font
     // Only the layout CSS is showing (wide row or tall column) has a box
-    const svg = [...stage.querySelectorAll('svg.jny-wires')].find((s) => s.getClientRects().length > 0)
+    const svg = [...stage.querySelectorAll('svg.jny-wires')].find((el) => el.getClientRects().length > 0)
     if (!svg || !w || !h) { routes = null; return }
     const vb = svg.viewBox.baseVal
-    const s = svg.getBoundingClientRect()
-    const box = { sx: s.width / vb.width, sy: s.height / vb.height, ox: s.left - r.left, oy: s.top - r.top }
+    const box = { sx: w / vb.width, sy: h / vb.height, ox: 0, oy: 0 }
     const tail = ['web-wa', 'wa-crm', 'crm-sale'].map((k) => sample(svg, k, box))
     routes = {
       a: build([sample(svg, 'meta-web', box), ...tail]),
@@ -167,7 +170,10 @@ export function createJourneyEngine({ stage, canvas }) {
     if (key === 'sale' && state === 2 && !lead.pulse && sales.a < BAR_FULL) {
       sales[lead.src] += 1
       setBars()
-      effects.push({ kind: 'plus', src: lead.src, x: p.x, y: p.y, age: 0, life: 0.9 })
+      if (plusAcc >= PLUS_GAP) {
+        plusAcc = 0
+        effects.push({ kind: 'plus', src: lead.src, x: p.x + (Math.random() - 0.5) * 14, y: p.y, age: 0, life: 0.9 })
+      }
     }
   }
 
@@ -241,6 +247,7 @@ export function createJourneyEngine({ stage, canvas }) {
     last = now
     spawnAcc += dt
     questionAcc += dt
+    plusAcc += dt
     while (spawnAcc > SPAWN_EVERY) { spawnAcc -= SPAWN_EVERY; spawn(0) }
     for (let i = leads.length - 1; i >= 0; i--) {
       const lead = leads[i]

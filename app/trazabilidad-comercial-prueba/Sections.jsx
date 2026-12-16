@@ -2,23 +2,32 @@
 import { useId, useState } from 'react'
 import { tf } from '@/components/tina-copy'
 
-/* Static trust block for the hero: real client logos (same assets as Desarrollo Web, no marquee). */
+/* Trust block for the hero: real client logos in the same marquee as Desarrollo Web. The second copy
+   only closes the loop, so screen readers skip it; reduced motion shows a still, wrapped list. */
 export function HeroTrust({ hero, heroCopy }) {
   const logos = hero.logos || []
+  if (!logos.length) return null
   return (
     <div className="tc-trust">
-      {logos.length > 0 && (
-        <div className="tc-trust-group">
-          <p className="tc-trust-label" data-tina-field={tf(heroCopy, 'clientsLabel')}>{hero.clientsLabel}</p>
-          <ul className="tc-clients">
-            {logos.map((logo, i) => (
-              <li key={i}>
-                <img src={logo.src} alt={logo.alt} data-size={logo.size || 'normal'} loading="lazy" decoding="async" data-tina-field={tf(heroCopy?.logos?.[i], 'src')} />
-              </li>
-            ))}
-          </ul>
+      <div className="tc-trust-group">
+        <p className="tc-trust-label" data-tina-field={tf(heroCopy, 'clientsLabel')}>{hero.clientsLabel}</p>
+        <div className="tc-clients-rail">
+          <div className="tc-clients-track">
+            <ul className="tc-clients">
+              {logos.map((logo, i) => (
+                <li key={i}>
+                  <img src={logo.src} alt={logo.alt} data-size={logo.size || 'normal'} decoding="async" data-tina-field={tf(heroCopy?.logos?.[i], 'src')} />
+                </li>
+              ))}
+            </ul>
+            <ul className="tc-clients" aria-hidden="true">
+              {logos.map((logo, i) => (
+                <li key={i}><img src={logo.src} alt="" data-size={logo.size || 'normal'} decoding="async" /></li>
+              ))}
+            </ul>
+          </div>
         </div>
-      )}
+      </div>
     </div>
   )
 }

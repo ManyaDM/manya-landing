@@ -21,6 +21,68 @@ const THRESH2 = 0.68 // progress where "Con trazabilidad" starts
 const SETTLE_AT = 1 // story seen through the track: drop the long one-screen pin
 const SNAP_RANGE = 0.13 // stop within 13% of the viewport top: settle only when approaching
 
+// Camera driven by the scroll: [progress, node(s) to frame (null = whole flow), zoom]. It closes in on
+// WhatsApp → CRM in «Hoy» (where the origin gets lost), pulls back to the whole connected flow in «Manya
+// conecta», closes in on the sale in «Con trazabilidad» and ends on the whole flow, so the frame left
+// when the long track is dropped is the overview.
+const CAMERA = [
+  [0, null, 1],
+  [0.17, ['whatsapp', 'crm'], 1.35],
+  [0.3, ['whatsapp', 'crm'], 1.35],
+  [0.42, null, 1],
+  [0.6, null, 1],
+  [0.75, 'sale', 1.3],
+  [0.88, 'sale', 1.3],
+  [1, null, 1],
+]
+const ease = (t) => t * t * (3 - 2 * t)
+
+// Center, in % of the graph, of what the camera frames for a node: its card, its label and (for the
+// sale) the visible output with the campaign bars. Measured from screen rects relative to the graph,
+// so the current zoom cancels out.
+function focusOf(graph, key) {
+  if (Array.isArray(key)) {
+    const all = key.map((k) => focusOf(graph, k))
+    return [all.reduce((v, f) => v + f[0], 0) / all.length, all.reduce((v, f) => v + f[1], 0) / all.length]
+  }
+  const node = key && graph.querySelector(`.jny-node-${key}`)
+  if (!node) return [50, 50]
+  const g = graph.getBoundingClientRect()
+  if (!g.width || !g.height) return [50, 50]
+  const parts = [...node.querySelectorAll('.jny-node-box, .jny-node-label, .jny-sale-out')]
+  let l = Infinity
+  let t = Infinity
+  let r = -Infinity
+  let btm = -Infinity
+  for (const el of parts) {
+    const b = el.getBoundingClientRect()
+    if (!b.width) continue
+    l = Math.min(l, b.left); t = Math.min(t, b.top); r = Math.max(r, b.right); btm = Math.max(btm, b.bottom)
+  }
+  if (!Number.isFinite(l)) return [50, 50]
+  return [(((l + r) / 2 - g.left) / g.width) * 100, (((t + btm) / 2 - g.top) / g.height) * 100]
+}
+
+// Frames the graph for a track progress: translate so the focus lands in the middle, kept inside the
+// graph edges so the frame never shows empty space past the flow
+function placeCamera(graph, p) {
+  if (!graph) return
+  let i = 0
+  while (i < CAMERA.length - 2 && p > CAMERA[i + 1][0]) i += 1
+  const [p0, k0, s0] = CAMERA[i]
+  const [p1, k1, s1] = CAMERA[i + 1]
+  const t = ease(clamp01((p - p0) / ((p1 - p0) || 1)))
+  const f0 = focusOf(graph, k0)
+  const f1 = focusOf(graph, k1)
+  const s = s0 + (s1 - s0) * t
+  const fx = f0[0] + (f1[0] - f0[0]) * t
+  const fy = f0[1] + (f1[1] - f0[1]) * t
+  const keep = (v) => Math.min(0, Math.max(100 - 100 * s, v))
+  const tx = keep(50 - s * fx)
+  const ty = keep(50 - s * fy)
+  graph.style.transform = s === 1 ? '' : `translate(${tx.toFixed(3)}%, ${ty.toFixed(3)}%) scale(${s.toFixed(4)})`
+}
+
 // Remembers the settled state for this tab. A reload below the section restores it completed instead
 // of landing inside the long track and replaying when scrolling up.
 const DONE_KEY = 'manya_tc_journey_done'
@@ -147,6 +209,7 @@ export default function JourneyStory({ copy, tina, states }) {
     const anchor = html.style.overflowAnchor
     html.style.overflowAnchor = 'none'
     el.setAttribute('data-done', '')
+    placeCamera(stageRef.current?.querySelector('.jny-graph'), 1)
     const lost = r.height - el.getBoundingClientRect().height
     if (r.top < 0 && lost > 0) window.scrollTo({ top: window.scrollY - Math.min(lost, -r.top), behavior: 'instant' })
     html.style.overflowAnchor = anchor
@@ -181,6 +244,7 @@ export default function JourneyStory({ copy, tina, states }) {
       rootEl.style.setProperty('--f0', clamp01(p / THRESH1).toFixed(4))
       rootEl.style.setProperty('--f1', clamp01((p - THRESH1) / (THRESH2 - THRESH1)).toFixed(4))
       commit(p < THRESH1 ? 0 : p < THRESH2 ? 1 : 2)
+      placeCamera(stageRef.current?.querySelector('.jny-graph'), p)
       if (p < SETTLE_AT) armedRef.current = true
       else if (armedRef.current && !doneRef.current && section.current) settle(section.current.getBoundingClientRect())
     }
