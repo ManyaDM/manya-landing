@@ -1,5 +1,6 @@
 /* /trazabilidad-comercial — sections around the hero (deliverables, closing CTA, shared heads).
-   Contrast rule: small pink text on light uses --rose-text (#b0004b); white text is never put on
+   Brand pink: kickers and heading marks use --rose (#FF006E), as on desarrollo-web; form errors keep
+   --rose-text (#b0004b) for legibility. White text is never put on
    #2396FE. */
 
 .tc-page .tc-light { background: var(--paper); color: var(--navy); }
@@ -20,13 +21,13 @@
 .tc-page .tc-head { max-width: 780px; margin-bottom: clamp(26px, 4vw, 44px); }
 .tc-page .kick {
   display: inline-block; font-size: .72rem; font-weight: 700; letter-spacing: .18em;
-  text-transform: uppercase; color: var(--rose-text); margin-bottom: 10px;
+  text-transform: uppercase; color: var(--rose); margin-bottom: 10px;
 }
 .tc-page .tc-h2 {
   margin: 0; color: var(--navy); font-size: clamp(1.7rem, 3.2vw, 3rem); line-height: 1.04;
   letter-spacing: -.03em; font-weight: 900; text-transform: uppercase;
 }
-.tc-page .tc-h2 .mark { color: var(--rose-text); }
+.tc-page .tc-h2 .mark { color: var(--rose); }
 .tc-page .tc-lead {
   margin-top: 18px; max-width: 62ch; color: var(--ink-soft);
   font-size: clamp(1rem, 1.2vw, 1.1rem); line-height: 1.6;
