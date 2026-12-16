@@ -213,8 +213,10 @@
   /* the table is the protagonist: full width, the story text is a strip above it */
   .tc-page .tc-report .rpt { display: grid; gap: clamp(12px, 2.2svh, 22px); }
   .tc-page .tc-report .rpt-copy {
-    display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 12px clamp(28px, 4vw, 56px); align-items: center;
+    /* the stepper sits on its own row above the sentence, not beside it */
+    display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px;
   }
+  .tc-page .tc-report .rpt-steps { justify-self: start; width: min(100%, 420px); margin-top: 10px; }
   .tc-page .tc-report .rpt-row { transition: transform .65s var(--ease), background-color .2s ease; }
 
   /* progress: three labels, the current one white with a pink line that fills with the scroll */
