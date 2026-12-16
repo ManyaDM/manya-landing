@@ -1,12 +1,13 @@
 'use client'
-import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { tf } from '@/components/tina-copy'
+import { SceneOverlay } from './JourneyGraph'
 import './journey-story.css'
 
 // New section right after the hero: every dot is a lead, born in Meta or Google, that travels through
-// Web → WhatsApp → CRM → Venta. Scroll chooses one of three states (Hoy, Manya conecta, Con trazabilidad)
-// while the particle flow keeps moving on its own canvas. One WebGL context at most, canvas 2D fallback,
-// and a static state-3 scene when motion is reduced or no canvas works.
+// Web → WhatsApp → CRM → Venta, drawn as an n8n-style workflow (JourneyGraph). Scroll chooses one of three
+// states (Hoy, Manya conecta, Con trazabilidad) while the leads keep moving on a 2D canvas, with a static
+// state-3 scene when motion is reduced or no canvas works.
 // Pinned layout + settle/snap rules follow LogoRelief: the section drops its long track once the story
 // is seen and compensates the scroll; after that it snaps to the top only when approaching, within 13%
 // of the viewport and in the scroll direction, so it never pulls the reader back.
@@ -37,75 +38,6 @@ function isReloadNavigation() {
     const nav = performance.getEntriesByType('navigation')[0]
     return !!nav && nav.type === 'reload'
   } catch { return false }
-}
-
-const FLOW_KEYS = ['web', 'whatsapp', 'crm', 'sale']
-
-function SceneOverlay({ data, tina, state, staticOnly = false, canvasRef, stageRef }) {
-  const tools = data.tools || []
-  const nodes = data.nodes || []
-  const sources = data.sources || []
-  const campaigns = data.campaigns || []
-  return (
-    <div className={`jny-stage${staticOnly ? ' is-static' : ''}`} data-state={staticOnly ? 2 : state} ref={stageRef}>
-      {!staticOnly && <canvas ref={canvasRef} className="jny-canvas" aria-hidden="true" />}
-
-      <div className="jny-tools">
-        {data.toolsLabel && (
-          <span className="jny-tools-label" data-tina-field={tf(tina, 'toolsLabel')}>{data.toolsLabel}</span>
-        )}
-        <ul className="jny-tool-list">
-          {tools.map((tool, i) => (
-            <li className="jny-tool" key={i}>
-              <img src={tool.src} alt="" width="20" height="20" loading="lazy" decoding="async" data-tina-field={tf(tina?.tools?.[i], 'src')} />
-              <span className="jny-tool-name" data-tina-field={tf(tina?.tools?.[i], 'name')}>{tool.name}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      <div className="jny-flow">
-        <div className="jny-sources">
-          {sources.map((name, i) => (
-            <span key={i} className={`jny-source ${i === 0 ? 'is-meta' : 'is-google'}`} data-src={i === 0 ? 'meta' : 'google'}>
-              <i aria-hidden="true" />
-              <span data-tina-field={tf(tina, 'sources', i)}>{name}</span>
-            </span>
-          ))}
-        </div>
-        <div className="jny-connector" aria-hidden="true" />
-        {nodes.map((name, i) => (
-          <Fragment key={i}>
-            {i > 0 && <div className="jny-connector" aria-hidden="true" />}
-            <div className={`jny-node jny-node-${FLOW_KEYS[i] || i}`} data-node={FLOW_KEYS[i] || `node-${i}`}>
-              <span className="jny-node-label" data-tina-field={tf(tina, 'nodes', i)}>{name}</span>
-              {i === nodes.length - 1 && (
-                <div className="jny-sale-extra">
-                  <div className="jny-sale-lost">
-                    <span className="jny-sale-pile" aria-hidden="true"><i /><i /><i /></span>
-                    <span className="jny-lost-q" data-tina-field={tf(tina, 'lostQuestion')}>{data.lostQuestion}</span>
-                  </div>
-                  <div className="jny-sale-stack">
-                    <span className="jny-stack-bars" aria-hidden="true">
-                      {[0, 1, 2, 3].map((k) => <i key={k} className={k % 2 === 0 ? 'is-a' : 'is-b'} />)}
-                    </span>
-                    <span className="jny-stack-legend">
-                      {campaigns.slice(0, 2).map((campaign, k) => (
-                        <span key={k} className={k === 0 ? 'is-a' : 'is-b'}>
-                          <i aria-hidden="true" />
-                          <b data-tina-field={tf(tina, 'campaigns', k)}>{campaign}</b>
-                        </span>
-                      ))}
-                    </span>
-                  </div>
-                </div>
-              )}
-            </div>
-          </Fragment>
-        ))}
-      </div>
-    </div>
-  )
 }
 
 export default function JourneyStory({ copy, tina, states }) {

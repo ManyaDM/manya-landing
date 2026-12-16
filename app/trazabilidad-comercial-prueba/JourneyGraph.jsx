@@ -1,0 +1,161 @@
+import { tf } from '@/components/tina-copy'
+
+// Scene of «El camino de una venta» drawn as an n8n-style workflow: logo nodes with ports, bezier wires
+// between them, round sub-nodes (Tag Manager on the web, GA4 on WhatsApp) and a CAPI wire that returns from the CRM to Meta.
+// Nodes are HTML placed in % of the graph box and the wires are an SVG with preserveAspectRatio="none"
+// in the same coordinates, so they stay attached at any aspect ratio. journeyEngine.js walks its leads
+// along the visible SVG wires (data-wire). Two layouts: wide (row) and tall (column, phones).
+
+const LAYOUTS = {
+  wide: {
+    vb: [800, 400],
+    dir: 'h',
+    at: {
+      meta: [92, 118], google: [92, 282], web: [250, 200], whatsapp: [408, 200], crm: [566, 200], sale: [705, 200],
+      gtm: [250, 330], ga4: [408, 330],
+    },
+    capi: 'M566 200 C566 34 92 18 92 118',
+  },
+  tall: {
+    vb: [360, 500],
+    dir: 'v',
+    at: {
+      meta: [104, 40], google: [256, 40], web: [180, 136], whatsapp: [180, 226], crm: [180, 316], sale: [180, 420],
+      gtm: [300, 136], ga4: [300, 226],
+    },
+    capi: 'M180 316 C36 316 30 40 104 40',
+  },
+}
+
+const MAIN_WIRES = [
+  ['meta-web', 'meta', 'web'],
+  ['google-web', 'google', 'web'],
+  ['web-wa', 'web', 'whatsapp'],
+  ['wa-crm', 'whatsapp', 'crm'],
+  ['crm-sale', 'crm', 'sale'],
+]
+const SUB_WIRES = [['web-gtm', 'web', 'gtm'], ['wa-ga4', 'whatsapp', 'ga4']]
+// Which leads ride each wire in the fixed image: Meta → pink (a), Google → blue (b), both after the web
+const WIRE_LEADS = { 'meta-web': ['a'], 'google-web': ['b'] }
+
+function curve([x1, y1], [x2, y2], dir) {
+  if (dir === 'h') {
+    const d = (x2 - x1) / 2
+    return `M${x1} ${y1} C${x1 + d} ${y1} ${x2 - d} ${y2} ${x2} ${y2}`
+  }
+  const d = (y2 - y1) / 2
+  return `M${x1} ${y1} C${x1} ${y1 + d} ${x2} ${y2 - d} ${x2} ${y2}`
+}
+
+function Wires({ name }) {
+  const { vb, dir, at, capi } = LAYOUTS[name]
+  const subDir = dir === 'h' ? 'v' : 'h'
+  return (
+    <svg className={`jny-wires jny-wires-${name}`} viewBox={`0 0 ${vb[0]} ${vb[1]}`} preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <path className="jny-wire-capi" d={capi} />
+      {SUB_WIRES.map(([k, a, b]) => (
+        <path key={k} className="jny-wire jny-wire-sub" d={curve(at[a], at[b], subDir)} />
+      ))}
+      {MAIN_WIRES.map(([k, a, b]) => (
+        <path key={k} data-wire={k} className={`jny-wire jny-wire-${k}`} d={curve(at[a], at[b], dir)} />
+      ))}
+      {MAIN_WIRES.map(([k, a, b]) => (WIRE_LEADS[k] || ['a', 'b']).map((lead) => (
+        <path key={`${k}-${lead}`} className={`jny-dots jny-dots-${lead}`} d={curve(at[a], at[b], dir)} />
+      )))}
+    </svg>
+  )
+}
+
+function place(key) {
+  const w = LAYOUTS.wide
+  const t = LAYOUTS.tall
+  const pct = (v, max) => `${((v / max) * 100).toFixed(3)}%`
+  return {
+    '--wx': pct(w.at[key][0], w.vb[0]),
+    '--wy': pct(w.at[key][1], w.vb[1]),
+    '--tx': pct(t.at[key][0], t.vb[0]),
+    '--ty': pct(t.at[key][1], t.vb[1]),
+  }
+}
+
+// Lucide shapes (ISC): app-window, users, circle-dollar-sign
+const ICONS = {
+  web: (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <rect x="2" y="4" width="20" height="16" rx="2" /><path d="M10 4v4M2 8h20M6 4v4" />
+    </svg>
+  ),
+  crm: (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+    </svg>
+  ),
+  sale: (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <circle cx="12" cy="12" r="10" /><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8M12 18V6" />
+    </svg>
+  ),
+}
+
+function Node({ k, kind = 'main', label, labelField, icon, children }) {
+  return (
+    <div className={`jny-node jny-node-${k} is-${kind}`} style={place(k)} data-node={k}>
+      <span className="jny-node-box">
+        {icon}
+        <i className="jny-badge" aria-hidden="true" />
+      </span>
+      <span className="jny-node-label" data-tina-field={labelField}>{label}</span>
+      {children}
+    </div>
+  )
+}
+
+const logo = (src) => <img src={src} alt="" width="28" height="28" loading="lazy" decoding="async" />
+
+export function SceneOverlay({ data, tina, state, staticOnly = false, canvasRef, stageRef }) {
+  const tools = data.tools || []
+  const nodes = data.nodes || []
+  const sources = data.sources || []
+  const campaigns = data.campaigns || []
+  const tool = (i, fallback) => tools[i]?.src || fallback
+  const summary = `${sources.join(' y ')} → ${nodes.join(' → ')}`
+
+  return (
+    <div className={`jny-stage${staticOnly ? ' is-static' : ''}`} data-state={staticOnly ? 2 : state} ref={stageRef}>
+      <div className="jny-graph" role="img" aria-label={summary}>
+        <Wires name="wide" />
+        <Wires name="tall" />
+        {!staticOnly && <canvas ref={canvasRef} className="jny-canvas" aria-hidden="true" />}
+
+        {data.toolsLabel && (
+          <span className="jny-tools-label" data-tina-field={tf(tina, 'toolsLabel')}>{data.toolsLabel}</span>
+        )}
+
+        <Node k="meta" kind="source" label={sources[0]} labelField={tf(tina, 'sources', 0)} icon={logo(tool(2, '/trazabilidad-comercial/meta.svg'))} />
+        <Node k="google" kind="source" label={sources[1]} labelField={tf(tina, 'sources', 1)} icon={logo('/trazabilidad-comercial/google-ads.svg')} />
+        <Node k="web" label={nodes[0]} labelField={tf(tina, 'nodes', 0)} icon={ICONS.web} />
+        <Node k="whatsapp" label={nodes[1]} labelField={tf(tina, 'nodes', 1)} icon={logo(tool(3, '/trazabilidad-comercial/whatsapp.svg'))} />
+        <Node k="crm" label={nodes[2]} labelField={tf(tina, 'nodes', 2)} icon={ICONS.crm} />
+        <Node k="sale" label={nodes[3]} labelField={tf(tina, 'nodes', 3)} icon={ICONS.sale}>
+          <div className="jny-sale-out">
+            <div className="jny-sale-lost">
+              <b aria-hidden="true">?</b>
+              <span data-tina-field={tf(tina, 'lostQuestion')}>{data.lostQuestion}</span>
+            </div>
+            <div className="jny-sale-stack">
+              {campaigns.slice(0, 2).map((campaign, i) => (
+                <span key={i} className={`jny-camp ${i === 0 ? 'is-a' : 'is-b'}`}>
+                  <i aria-hidden="true" />
+                  <b data-tina-field={tf(tina, 'campaigns', i)}>{campaign}</b>
+                  <em aria-hidden="true"><s /></em>
+                </span>
+              ))}
+            </div>
+          </div>
+        </Node>
+        <Node k="gtm" kind="sub" label={tools[1]?.name} labelField={tf(tina?.tools?.[1], 'name')} icon={logo(tool(1, '/trazabilidad-comercial/google-tag-manager.svg'))} />
+        <Node k="ga4" kind="sub" label={tools[0]?.name} labelField={tf(tina?.tools?.[0], 'name')} icon={logo(tool(0, '/trazabilidad-comercial/google-analytics.svg'))} />
+      </div>
+    </div>
+  )
+}
