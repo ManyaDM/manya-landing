@@ -34,13 +34,19 @@
   min-height: clamp(320px, 44svh, 420px); padding: 76px 22px 24px;
 }
 .tc-page .tc-journey .jny-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
-.tc-page .tc-journey .jny-static-svg { display: none; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
-.tc-page .tc-journey[data-static] .jny .jny-static-svg,
-.tc-page .tc-journey .jny-stage.is-static .jny-static-svg { display: block; }
-.tc-page .tc-journey .jny-static-trail { fill: none; stroke: rgba(143, 208, 255, .18); stroke-width: 2; stroke-dasharray: 4 8; vector-effect: non-scaling-stroke; }
-.tc-page .tc-journey .jny-static-svg circle { opacity: .85; }
-.tc-page .tc-journey .jny-static-svg circle.is-a { fill: var(--rose); }
-.tc-page .tc-journey .jny-static-svg circle.is-b { fill: var(--blue); }
+/* Fixed state-3 image (reduced motion, short windows, no canvas): colored leads sit on the real line */
+.tc-page .tc-journey .jny-stage.is-static .jny-connector::before,
+.tc-page .tc-journey[data-static] .jny-stage[data-state="2"] .jny-connector::before {
+  content: ""; position: absolute; z-index: 1; left: 4px; right: 4px; top: 50%; height: 8px; margin-top: -4px;
+  background:
+    radial-gradient(circle, var(--rose) 0 3px, transparent 3.5px) 0 50% / 22px 8px repeat-x,
+    radial-gradient(circle, var(--blue) 0 3px, transparent 3.5px) 11px 50% / 22px 8px repeat-x;
+}
+@media (max-width: 768px) {
+  /* vertical column on phones: one lead of each campaign per link */
+  .tc-page .tc-journey .jny-stage.is-static .jny-connector::before,
+  .tc-page .tc-journey[data-static] .jny-stage[data-state="2"] .jny-connector::before { display: none; }
+}
 
 /* tools: real brand logos from the approved copy; hidden in «Hoy», lit from «Manya conecta» */
 .tc-page .tc-journey .jny-tools {

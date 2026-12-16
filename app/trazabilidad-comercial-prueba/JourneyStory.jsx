@@ -41,18 +41,6 @@ function isReloadNavigation() {
 
 const FLOW_KEYS = ['web', 'whatsapp', 'crm', 'sale']
 
-// Static dot field used as the fixed state-3 image (reduced motion, no JS, or no canvas context).
-const STATIC_DOTS = Array.from({ length: 28 }, (_, i) => {
-  const t = i / 27
-  const lane = i % 2 === 0 ? -1 : 1
-  return {
-    x: 36 + t * 568,
-    y: 166 + Math.sin(t * Math.PI * 2.2) * 54 + lane * (16 + (i % 4) * 5),
-    r: 2.6 + (i % 3) * 0.9,
-    tone: i % 2 === 0 ? 'a' : 'b',
-  }
-})
-
 function SceneOverlay({ data, tina, state, staticOnly = false, canvasRef, stageRef }) {
   const tools = data.tools || []
   const nodes = data.nodes || []
@@ -61,14 +49,6 @@ function SceneOverlay({ data, tina, state, staticOnly = false, canvasRef, stageR
   return (
     <div className={`jny-stage${staticOnly ? ' is-static' : ''}`} data-state={staticOnly ? 2 : state} ref={stageRef}>
       {!staticOnly && <canvas ref={canvasRef} className="jny-canvas" aria-hidden="true" />}
-
-      {/* Fixed state-3 image: colored dots from both sources reaching the sale stack */}
-      <svg className="jny-static-svg" viewBox="0 0 640 320" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-        <path className="jny-static-trail" d="M30 176 C170 96 270 228 396 142 S536 96 612 152" />
-        {STATIC_DOTS.map((d, i) => (
-          <circle key={i} cx={d.x} cy={d.y} r={d.r} className={d.tone === 'a' ? 'is-a' : 'is-b'} />
-        ))}
-      </svg>
 
       <div className="jny-tools">
         {data.toolsLabel && (
