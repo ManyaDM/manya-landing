@@ -1,0 +1,238 @@
+/* /trazabilidad-comercial — section 2 «El camino de una venta» told as the client's CRM sales list.
+   Base rules are the stacked, finished report (no JS, no motion, short windows, reduced motion).
+   The pinned story and its long track exist only under the same query ReportStory uses. */
+
+.tc-page .tc-report {
+  --rh: 52px;
+  position: relative; isolation: isolate; overflow: clip;
+  padding-block: clamp(56px, 7vw, 96px);
+  background:
+    radial-gradient(ellipse 85% 75% at 82% 12%, rgba(35, 150, 254, .22), transparent 65%),
+    radial-gradient(ellipse 60% 55% at 8% 88%, rgba(255, 0, 110, .08), transparent 70%),
+    var(--navy);
+  color: #fff;
+}
+.tc-page .tc-report .rpt-head { max-width: 820px; margin-bottom: clamp(22px, 3vw, 34px); }
+.tc-page .tc-report .rpt-head .kick { color: var(--rose); }
+.tc-page .tc-report .rpt-head .tc-h2 { color: #fff; font-size: clamp(1.8rem, 3.1vw, 2.8rem); }
+.tc-page .tc-report .rpt-head .tc-h2 .mark { color: var(--rose); }
+.tc-page .tc-report .rpt-track,
+.tc-page .tc-report .rpt-pin { position: relative; }
+.tc-page .tc-report .rpt { display: none; }
+.tc-page .tc-report .rpt-stack { display: grid; gap: clamp(18px, 2.8vw, 30px); }
+
+/* ---------- the CRM window ---------- */
+.tc-page .tc-report .rpt-window {
+  position: relative; min-width: 0; border-radius: 18px; overflow: hidden;
+  background: #fff; color: var(--navy);
+  box-shadow: 0 40px 80px -40px rgba(0, 0, 0, .9), 0 0 0 1px rgba(143, 208, 255, .2);
+}
+.tc-page .tc-report .rpt-bar {
+  display: flex; align-items: center; gap: 12px; padding: 12px 18px;
+  background: #f3f7fd; border-bottom: 1px solid #e2eaf6;
+  font-size: .86rem; line-height: 1.2;
+}
+.tc-page .tc-report .rpt-bar b { font-weight: 800; }
+.tc-page .tc-report .rpt-dots { display: inline-flex; gap: 6px; }
+.tc-page .tc-report .rpt-dots i { width: 10px; height: 10px; border-radius: 50%; background: #d3deee; }
+.tc-page .tc-report .rpt-tag {
+  margin-left: auto; padding: 3px 9px; border-radius: 999px; background: #e7eefa;
+  color: #5c6b8a; font-size: .66rem; font-weight: 700; letter-spacing: .03em; text-transform: uppercase;
+}
+
+/* tools strip: off in «Hoy», lit one by one once Manya connects them */
+.tc-page .tc-report .rpt-tools {
+  display: flex; align-items: center; gap: 12px; padding: 9px 18px; border-bottom: 1px solid #edf2f9;
+  font-size: .72rem; font-weight: 700;
+}
+.tc-page .tc-report .rpt-tools-label { display: grid; }
+.tc-page .tc-report .rpt-tools-label > span { grid-area: 1 / 1; transition: opacity .3s ease; }
+.tc-page .tc-report .rpt-tools-label .is-off { color: var(--rose); }
+.tc-page .tc-report .rpt-tools-label .is-on { color: #15803d; opacity: 0; }
+.tc-page .tc-report .rpt-window:not([data-state="0"]) .rpt-tools-label .is-off { opacity: 0; }
+.tc-page .tc-report .rpt-window:not([data-state="0"]) .rpt-tools-label .is-on { opacity: 1; }
+.tc-page .tc-report .rpt-tools ul { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.tc-page .tc-report .rpt-tools li {
+  display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px;
+  border: 1px dashed #c6d3e6; background: #fff;
+  transition: border-color .3s ease, box-shadow .3s ease;
+}
+.tc-page .tc-report .rpt-tools img { display: block; width: 16px; height: 16px; filter: grayscale(1); opacity: .35; transition: filter .3s ease, opacity .3s ease; }
+.tc-page .tc-report .rpt-window:not([data-state="0"]) .rpt-tools li { border: 1px solid #d6e2f3; box-shadow: 0 4px 10px -6px rgba(18, 31, 66, .4); transition-delay: calc(var(--i) * .12s); }
+.tc-page .tc-report .rpt-window:not([data-state="0"]) .rpt-tools img { filter: none; opacity: 1; transition-delay: calc(var(--i) * .12s); }
+
+/* table: rows are absolutely placed by --pos so they can slide to their sorted place */
+.tc-page .tc-report .rpt-table { padding: 4px 18px 6px; }
+.tc-page .tc-report .rpt-thead,
+.tc-page .tc-report .rpt-row {
+  display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .8fr) minmax(0, 1.25fr); gap: 12px; align-items: center;
+}
+.tc-page .tc-report .rpt-table .rpt-thead {
+  max-width: none; margin: 0; padding: 8px 0; border-bottom: 1px solid #edf2f9;
+  color: #7a88a6; font-size: .66rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
+}
+.tc-page .tc-report .rpt-thead .is-camp { transition: color .3s ease; }
+.tc-page .tc-report .rpt-window[data-state="0"] .rpt-thead .is-camp { color: var(--rose); }
+.tc-page .tc-report .rpt-body { position: relative; height: calc(var(--rows) * var(--rh)); }
+.tc-page .tc-report .rpt-row {
+  position: absolute; left: 0; right: 0; top: 0; height: var(--rh);
+  transform: translateY(calc(var(--pos) * var(--rh)));
+  border-bottom: 1px solid #f0f4fa; font-size: .84rem;
+}
+.tc-page .tc-report .rpt-name { display: flex; align-items: center; gap: 10px; min-width: 0; font-weight: 700; }
+.tc-page .tc-report .rpt-name > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tc-page .tc-report .rpt-name > i {
+  display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%;
+  background: #e7eefa; color: #4a5a7d; font-size: .74rem; font-style: normal; font-weight: 800;
+}
+.tc-page .tc-report .rpt-amount { font-weight: 800; font-variant-numeric: tabular-nums; }
+.tc-page .tc-report .rpt-camp { position: relative; display: grid; align-items: center; min-width: 0; height: 100%; }
+.tc-page .tc-report .rpt-empty,
+.tc-page .tc-report .rpt-chip { grid-area: 1 / 1; transition: opacity .25s ease, transform .35s var(--ease); }
+.tc-page .tc-report .rpt-empty { display: inline-flex; align-items: center; gap: 7px; color: #a3afc6; font-size: .78rem; font-style: italic; font-weight: 600; }
+.tc-page .tc-report .rpt-empty b {
+  display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%;
+  background: rgba(255, 0, 110, .12); color: var(--rose); font-size: .66rem; font-style: normal; font-weight: 800;
+}
+.tc-page .tc-report .rpt-chip {
+  display: inline-flex; align-items: center; gap: 6px; justify-self: start; max-width: 100%;
+  padding: 4px 10px 4px 6px; border-radius: 999px; font-size: .76rem; font-weight: 800; white-space: nowrap;
+  opacity: 0; transform: scale(.7);
+}
+.tc-page .tc-report .rpt-chip img { display: block; flex: none; width: 14px; height: 14px; }
+.tc-page .tc-report .rpt-chip > span { overflow: hidden; text-overflow: ellipsis; }
+.tc-page .tc-report .rpt-chip.is-a { background: rgba(255, 0, 110, .1); color: #d6005d; }
+.tc-page .tc-report .rpt-chip.is-b { background: rgba(35, 150, 254, .12); color: #0b6fd0; }
+.tc-page .tc-report .rpt-row[data-filled] .rpt-empty { opacity: 0; transform: scale(.85); }
+.tc-page .tc-report .rpt-row[data-filled] .rpt-chip { opacity: 1; transform: none; }
+.tc-page .tc-report .rpt-lead { position: absolute; left: 4px; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; opacity: 0; pointer-events: none; }
+.tc-page .tc-report .rpt-lead.is-a { background: var(--rose); box-shadow: 0 0 0 5px rgba(255, 0, 110, .18); }
+.tc-page .tc-report .rpt-lead.is-b { background: var(--blue); box-shadow: 0 0 0 5px rgba(35, 150, 254, .18); }
+
+/* totals per campaign: empty bars until «Con trazabilidad» */
+.tc-page .tc-report .rpt-sum { padding: 14px 18px 16px; background: #f7f9fd; border-top: 1px solid #e2eaf6; }
+.tc-page .tc-report .rpt-sum-title { display: block; margin-bottom: 8px; color: #7a88a6; font-size: .66rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.tc-page .tc-report .rpt-sum ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.tc-page .tc-report .rpt-sum li { display: grid; grid-template-columns: 92px minmax(0, 1fr) 92px; gap: 12px; align-items: center; font-size: .8rem; }
+.tc-page .tc-report .rpt-sum-name { font-weight: 800; white-space: nowrap; }
+.tc-page .tc-report .rpt-sum em { display: block; height: 10px; border-radius: 999px; background: #e7eefa; overflow: hidden; }
+.tc-page .tc-report .rpt-sum s { display: block; height: 100%; border-radius: inherit; transform: scaleX(0); transform-origin: left center; transition: transform .9s var(--ease); }
+.tc-page .tc-report .rpt-sum li.is-a s { background: var(--rose); }
+.tc-page .tc-report .rpt-sum li.is-b s { background: var(--blue); }
+.tc-page .tc-report .rpt-sum b { text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; }
+.tc-page .tc-report .rpt-window[data-state="2"] .rpt-sum s { transform: scaleX(var(--w)); }
+.tc-page .tc-report .rpt-verdict {
+  display: flex; align-items: center; gap: 8px; margin: 12px 0 0; color: #15803d; font-size: .86rem; font-weight: 800; line-height: 1.3;
+  opacity: 0; transform: translateY(6px); transition: opacity .4s ease .5s, transform .5s var(--ease) .5s;
+}
+.tc-page .tc-report .rpt-verdict::before {
+  content: "✓"; display: grid; place-items: center; flex: none; width: 20px; height: 20px; border-radius: 50%;
+  background: #16a34a; color: #fff; font-size: .7rem;
+}
+.tc-page .tc-report .rpt-window[data-state="2"] .rpt-verdict { opacity: 1; transform: none; }
+
+/* ---------- static stack ---------- */
+.tc-page .tc-report .rpt-stack-states { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.tc-page .tc-report .rpt-stack-states li { padding: 14px 16px; border-radius: 16px; background: rgba(255, 255, 255, .04); border: 1px solid rgba(143, 208, 255, .14); }
+.tc-page .tc-report .rpt-label {
+  display: inline-block; padding: 3px 10px; border-radius: 999px; background: rgba(255, 0, 110, .18); border: 1px solid rgba(255, 0, 110, .45);
+  color: #fff; font-size: .68rem; font-weight: 700; line-height: 1.25; letter-spacing: .04em; text-transform: uppercase;
+}
+.tc-page .tc-report h3 { margin: 10px 0 0; color: #fff; font-size: clamp(1.2rem, 1.8vw, 1.6rem); font-weight: 800; line-height: 1.14; letter-spacing: -.02em; text-wrap: balance; }
+.tc-page .tc-report .rpt-stack-states p,
+.tc-page .tc-report .rpt-text p { margin: 8px 0 0; color: var(--on-navy-soft); font-size: .98rem; line-height: 1.55; text-wrap: pretty; }
+@media (min-width: 920px) {
+  .tc-page .tc-report .rpt-stack-states { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* ---------- pinned story ---------- */
+@media (prefers-reduced-motion: no-preference) and (min-height: 560px) and (scripting: enabled) {
+  .tc-page .tc-report { padding-block: 0; }
+  .tc-page .tc-report .rpt-track { height: 280vh; height: 280svh; }
+  .tc-page .tc-report[data-done] .rpt-track { height: auto; }
+  .tc-page .tc-report .rpt-pin {
+    position: sticky; top: 0; height: 100vh; height: 100svh;
+    display: grid; align-content: center; padding-block: clamp(14px, 3svh, 34px);
+  }
+  .tc-page .tc-report[data-done] .rpt-pin { position: relative; }
+  .tc-page .tc-report .rpt-stack { display: none; }
+  .tc-page .tc-report .rpt-head { margin-bottom: clamp(14px, 3svh, 30px); }
+  .tc-page .tc-report .rpt-head .tc-h2 { font-size: clamp(1.55rem, 2.6vw, 2.35rem); }
+  .tc-page .tc-report .rpt {
+    display: grid; grid-template-columns: minmax(0, .78fr) minmax(0, 1.22fr); gap: clamp(28px, 5vw, 72px); align-items: center;
+  }
+  .tc-page .tc-report .rpt-row { transition: transform .65s var(--ease); }
+
+  /* progress: three labels, the current one white with a pink line that fills with the scroll */
+  .tc-page .tc-report .rpt-steps { display: flex; gap: 6px; margin: 0 0 18px; padding: 0; list-style: none; }
+  .tc-page .tc-report .rpt-steps li { flex: 1 1 0; min-width: 0; }
+  .tc-page .tc-report .rpt-steps button {
+    position: relative; display: block; width: 100%; padding: 0 0 10px; border: 0; background: none; cursor: pointer;
+    color: var(--on-navy-mute); font: inherit; font-size: .74rem; font-weight: 700; letter-spacing: .04em; text-align: left; text-transform: uppercase;
+    transition: color .3s ease;
+  }
+  .tc-page .tc-report .rpt-steps button::before,
+  .tc-page .tc-report .rpt-steps button::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; border-radius: 2px; }
+  .tc-page .tc-report .rpt-steps button::before { background: rgba(143, 208, 255, .16); }
+  .tc-page .tc-report .rpt-steps button::after { background: var(--rose); transform: scaleX(0); transform-origin: left center; transition: transform .12s linear; }
+  .tc-page .tc-report .rpt-steps li:nth-child(1) button::after { transform: scaleX(clamp(0, calc(var(--p, 0) / .28), 1)); }
+  .tc-page .tc-report .rpt-steps li:nth-child(2) button::after { transform: scaleX(clamp(0, calc((var(--p, 0) - .28) / .44), 1)); }
+  .tc-page .tc-report .rpt-steps li:nth-child(3) button::after { transform: scaleX(clamp(0, calc((var(--p, 0) - .72) / .28), 1)); }
+  .tc-page .tc-report .rpt-steps button[aria-current="step"],
+  .tc-page .tc-report[data-done] .rpt-steps button { color: #fff; }
+  .tc-page .tc-report .rpt-steps button:disabled { cursor: default; }
+  .tc-page .tc-report .rpt-steps button:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; border-radius: 4px; }
+
+  .tc-page .tc-report .rpt-texts { display: grid; }
+  .tc-page .tc-report .rpt-text { grid-area: 1 / 1; visibility: hidden; opacity: 0; transform: translateY(8px); transition: opacity .2s ease, transform .3s var(--ease), visibility 0s linear .2s; }
+  .tc-page .tc-report .rpt-text[data-on] { visibility: visible; opacity: 1; transform: none; transition: opacity .45s ease .1s, transform .5s var(--ease) .1s, visibility 0s; }
+  .tc-page .tc-report .rpt-text h3 { margin: 0; font-size: clamp(1.4rem, 2.3vw, 2.1rem); }
+  .tc-page .tc-report .rpt-text p { margin-top: 12px; }
+
+  /* a lead flies across the row into its empty cell and leaves its campaign there */
+  .tc-page .tc-report .rpt-row[data-filled] .rpt-lead { animation: rpt-fly .75s var(--ease) both; }
+  .tc-page .tc-report .rpt-row[data-filled] .rpt-chip { transition-delay: .5s; }
+  .tc-page .tc-report .rpt-row[data-filled] .rpt-empty { transition-delay: .42s; }
+  .tc-page .tc-report .rpt-row[data-filled] { animation: rpt-flash 1.2s ease .5s both; }
+  .tc-page .tc-report[data-done] .rpt-row[data-filled],
+  .tc-page .tc-report[data-done] .rpt-row[data-filled] .rpt-lead { animation: none; }
+  /* «Hoy»: the empty column calls attention */
+  .tc-page .tc-report .rpt-window[data-state="0"] .rpt-empty b { animation: rpt-ask 1.6s ease-in-out infinite; }
+
+  @media (max-width: 919px) {
+    .tc-page .tc-report .rpt { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    .tc-page .tc-report .rpt-steps { margin-bottom: 12px; }
+    .tc-page .tc-report .rpt-text h3 { font-size: 1.15rem; }
+    .tc-page .tc-report .rpt-text p { margin-top: 6px; font-size: .88rem; line-height: 1.45; }
+  }
+  .tc-page .tc-report .rpt:not([data-ready]) { animation: rpt-wait .3s ease 1.2s backwards; }
+}
+@keyframes rpt-fly {
+  0% { opacity: 0; transform: translateX(-240px) scale(.6); }
+  15% { opacity: 1; }
+  65% { opacity: 1; transform: translateX(0) scale(1); }
+  100% { opacity: 0; transform: translateX(0) scale(2.6); }
+}
+@keyframes rpt-flash { from { background: rgba(35, 150, 254, .1); } to { background: transparent; } }
+@keyframes rpt-ask { 50% { transform: scale(1.18); } }
+@keyframes rpt-wait { from { opacity: 0; } }
+.tc-page .tc-report [data-instant] *, .tc-page .tc-report [data-instant] *::before, .tc-page .tc-report [data-instant] *::after { transition: none !important; animation: none !important; }
+
+/* phones: tighter rows; the avatar goes so the three columns fit */
+@media (max-width: 560px) {
+  .tc-page .tc-report { --rh: 44px; }
+  .tc-page .tc-report .rpt-bar { padding: 10px 14px; font-size: .8rem; }
+  .tc-page .tc-report .rpt-tools { padding: 7px 14px; gap: 8px; font-size: .66rem; }
+  .tc-page .tc-report .rpt-tools li { width: 24px; height: 24px; }
+  .tc-page .tc-report .rpt-tools img { width: 14px; height: 14px; }
+  .tc-page .tc-report .rpt-table { padding: 2px 14px 4px; }
+  .tc-page .tc-report .rpt-thead,
+  .tc-page .tc-report .rpt-row { grid-template-columns: minmax(0, 1fr) minmax(0, .85fr) minmax(0, 1.2fr); gap: 8px; }
+  .tc-page .tc-report .rpt-row { font-size: .76rem; }
+  .tc-page .tc-report .rpt-name > i { display: none; }
+  .tc-page .tc-report .rpt-chip { padding: 3px 8px 3px 5px; font-size: .68rem; }
+  .tc-page .tc-report .rpt-empty { font-size: .7rem; }
+  .tc-page .tc-report .rpt-sum { padding: 10px 14px 12px; }
+  .tc-page .tc-report .rpt-sum li { grid-template-columns: 76px minmax(0, 1fr) 76px; gap: 8px; font-size: .72rem; }
+  .tc-page .tc-report .rpt-verdict { margin-top: 8px; font-size: .78rem; }
+}

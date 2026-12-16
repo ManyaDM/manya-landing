@@ -5,7 +5,7 @@ import { eventIds, hashedUserData } from '@/lib/tracking'
 import { createTracker } from '@/lib/landing-analytics'
 import LeadForm from './LeadForm'
 import ProcessStory from './ProcessStory'
-import JourneyStory from './JourneyStory'
+import ReportStory from './ReportStory'
 import { DashboardMock, FaqSection, HeroTrust, SymptomsSection } from './Sections'
 import { playHeroEntrance } from './heroEntrance'
 import { tf, withDefaults } from '@/components/tina-copy'
@@ -470,7 +470,7 @@ export default function TrazabilidadComercial({ copy }) {
         </section>
       </div>
 
-      <JourneyStory copy={journey} tina={journeyCopy} states={journeyStates} />
+      <ReportStory copy={journey} tina={journeyCopy} states={journeyStates} />
 
       <SymptomsSection data={symptoms} tina={symptomsCopy} items={symptomItems} />
 

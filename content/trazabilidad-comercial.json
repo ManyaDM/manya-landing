@@ -85,21 +85,18 @@
     "states": [
       {
         "label": "Hoy",
-        "phrase": "Hoy el origen se pierde,",
-        "title": "El lead llega a WhatsApp sin su campaña",
-        "text": "Sale de Meta o Google con su origen, pero al escribir por WhatsApp se vuelve gris. En la venta ya nadie sabe de qué campaña vino."
+        "title": "Tus ventas no dicen de dónde vinieron",
+        "text": "Cierras ventas cada semana, pero en tu CRM la columna de campaña está vacía. No sabes qué anuncio las trajo."
       },
       {
         "label": "Manya conecta",
-        "phrase": "Manya conecta tus herramientas",
-        "title": "Tus herramientas hablan el mismo idioma",
-        "text": "Conectamos GA4, Tag Manager, Meta y WhatsApp con tu web y tu CRM. Cada clic, conversación y conversión queda enlazado."
+        "title": "Cada venta recupera su campaña",
+        "text": "Conectamos tus anuncios, tu web, WhatsApp y tu CRM. El origen viaja con el lead hasta que se convierte en venta."
       },
       {
         "label": "Con trazabilidad",
-        "phrase": "y cada venta llega con su campaña.",
-        "title": "Sabes qué campaña trae ventas",
-        "text": "El origen viaja con cada lead hasta la venta. Ves qué campaña vende y cuál solo trae clics."
+        "title": "Ves qué campaña vende",
+        "text": "Tus ventas se agrupan por campaña. Inviertes más en la que vende y apagas la que solo trae clics."
       }
     ],
     "nodes": [
@@ -126,7 +123,51 @@
     "playHintTouch": "Toca un cable para cortarlo o volver a conectarlo",
     "playCut": "Cortar cable",
     "playJoin": "Reconectar cable",
-    "playReset": "Reconectar todo"
+    "playReset": "Reconectar todo",
+    "reportTitle": "Ventas del mes",
+    "reportTag": "CRM · ejemplo",
+    "reportOff": "Sin conectar",
+    "reportOn": "Conectado por Manya",
+    "cols": [
+      "Cliente",
+      "Monto",
+      "Campaña"
+    ],
+    "rows": [
+      {
+        "name": "María Torres",
+        "amount": 4200,
+        "source": "meta",
+        "campaign": "Campaña A"
+      },
+      {
+        "name": "Jorge Ríos",
+        "amount": 1800,
+        "source": "google",
+        "campaign": "Campaña B"
+      },
+      {
+        "name": "Lucía Paredes",
+        "amount": 6500,
+        "source": "meta",
+        "campaign": "Campaña A"
+      },
+      {
+        "name": "Carlos Mena",
+        "amount": 1400,
+        "source": "google",
+        "campaign": "Campaña B"
+      },
+      {
+        "name": "Ana Vargas",
+        "amount": 7700,
+        "source": "meta",
+        "campaign": "Campaña A"
+      }
+    ],
+    "emptyCell": "Sin dato",
+    "totalsTitle": "Ventas por campaña",
+    "verdict": "Ahora sabes dónde poner tu presupuesto."
   },
   "formCard": {
     "title": "Agenda tu reunión",

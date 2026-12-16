@@ -1,0 +1,402 @@
+'use client'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { tf } from '@/components/tina-copy'
+import './report-story.css'
+
+// Section 2 «El camino de una venta» told with what the client actually looks at: the sales list of
+// their CRM. In «Hoy» the Campaign column is empty; in «Manya conecta» a lead flies into each empty
+// cell and leaves its campaign there, row by row; in «Con trazabilidad» the rows sort by campaign and
+// the totals per campaign fill their bars. The scroll drives it inside a pinned frame.
+// Pin, settle and snap follow JourneyStory (and LogoRelief): the long track drops once the story is seen
+// and the scroll is compensated; after that it snaps only when approaching, within 13% of the viewport.
+// Reduced motion, short windows and no script get the finished report with the three texts.
+
+const clamp01 = (v) => Math.min(1, Math.max(0, v))
+const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
+const PIN_QUERY = '(prefers-reduced-motion: no-preference) and (min-height: 560px) and (scripting: enabled)'
+
+const THRESH1 = 0.28 // «Manya conecta»: the first row gets its campaign
+const FILL_END = 0.64 // the last row gets its campaign
+const THRESH2 = 0.72 // «Con trazabilidad»: rows sort by campaign, totals fill
+const SETTLE_AT = 1
+const SNAP_RANGE = 0.13
+const COUNT_MS = 900
+
+const money = (n) => `S/ ${Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',')}`
+
+// Remembers the settled state for this tab (same contract as JourneyStory)
+const DONE_KEY = 'manya_tc_report_done'
+function hasStoredDone() {
+  try { return window.sessionStorage.getItem(DONE_KEY) === '1' } catch { return false }
+}
+function storeDone(done) {
+  try {
+    if (done) window.sessionStorage.setItem(DONE_KEY, '1')
+    else window.sessionStorage.removeItem(DONE_KEY)
+  } catch { /* storage blocked */ }
+}
+function isReloadNavigation() {
+  try {
+    const nav = performance.getEntriesByType('navigation')[0]
+    return !!nav && nav.type === 'reload'
+  } catch { return false }
+}
+
+// Campaign totals in order of first appearance; the first campaign is pink, the next ones blue
+function groupByCampaign(rows) {
+  const out = []
+  for (const row of rows) {
+    let g = out.find((x) => x.name === row.campaign)
+    if (!g) { g = { name: row.campaign, total: 0, count: 0, tone: out.length === 0 ? 'a' : 'b' }; out.push(g) }
+    g.total += Number(row.amount) || 0
+    g.count += 1
+  }
+  return out
+}
+
+function Report({ copy, tina, state, filled, count, logos }) {
+  const rows = copy.rows || []
+  const cols = copy.cols || []
+  const groups = groupByCampaign(rows)
+  const top = Math.max(1, ...groups.map((g) => g.total))
+  const tone = Object.fromEntries(groups.map((g) => [g.name, g.tone]))
+  // «Con trazabilidad»: rows sort by campaign (best first), then by amount
+  const order = rows
+    .map((row, i) => ({ i, g: groups.findIndex((x) => x.name === row.campaign), amount: Number(row.amount) || 0 }))
+    .sort((a, b) => a.g - b.g || b.amount - a.amount)
+    .map((x) => x.i)
+  const tools = copy.tools || []
+
+  return (
+    <div className="rpt-window" data-state={state} style={{ '--rows': rows.length }}>
+      <div className="rpt-bar">
+        <span className="rpt-dots" aria-hidden="true"><i /><i /><i /></span>
+        <b data-tina-field={tf(tina, 'reportTitle')}>{copy.reportTitle}</b>
+        <span className="rpt-tag" data-tina-field={tf(tina, 'reportTag')}>{copy.reportTag}</span>
+      </div>
+
+      <div className="rpt-tools">
+        <span className="rpt-tools-label">
+          <span className="is-off" data-tina-field={tf(tina, 'reportOff')}>{copy.reportOff}</span>
+          <span className="is-on" data-tina-field={tf(tina, 'reportOn')}>{copy.reportOn}</span>
+        </span>
+        <ul>
+          {tools.map((tool, i) => (
+            <li key={i} style={{ '--i': i }} title={tool.name}>
+              <img src={tool.src} alt={tool.name} width="18" height="18" loading="lazy" decoding="async" />
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div className="rpt-table" role="table" aria-label={copy.reportTitle}>
+        <div className="rpt-thead" role="row">
+          {cols.map((col, i) => (
+            <span key={i} role="columnheader" className={i === 2 ? 'is-camp' : undefined} data-tina-field={tf(tina, 'cols', i)}>{col}</span>
+          ))}
+        </div>
+        <div className="rpt-body" role="rowgroup">
+          {rows.map((row, i) => {
+            const isFilled = i < filled
+            const t = tone[row.campaign]
+            return (
+              <div
+                key={i}
+                className="rpt-row"
+                role="row"
+                data-filled={isFilled ? '' : undefined}
+                data-tone={t}
+                style={{ '--pos': state === 2 ? order.indexOf(i) : i }}
+              >
+                <span role="cell" className="rpt-name">
+                  <i aria-hidden="true">{(row.name || '?').slice(0, 1)}</i>
+                  <span data-tina-field={tf(tina?.rows?.[i], 'name')}>{row.name}</span>
+                </span>
+                <span role="cell" className="rpt-amount" data-tina-field={tf(tina?.rows?.[i], 'amount')}>{money(row.amount)}</span>
+                <span role="cell" className="rpt-camp">
+                  <span className="rpt-empty" aria-hidden={isFilled ? 'true' : undefined}>
+                    <span className="rpt-sr" data-tina-field={tf(tina, 'emptyCell')}>{copy.emptyCell}</span>
+                    <b aria-hidden="true">?</b>
+                  </span>
+                  <span className={`rpt-chip is-${t}`} aria-hidden={isFilled ? undefined : 'true'}>
+                    <img src={logos[row.source] || logos.meta} alt="" width="14" height="14" loading="lazy" decoding="async" />
+                    <span data-tina-field={tf(tina?.rows?.[i], 'campaign')}>{row.campaign}</span>
+                  </span>
+                  <i className={`rpt-lead is-${t}`} aria-hidden="true" />
+                </span>
+              </div>
+            )
+          })}
+        </div>
+      </div>
+
+      <div className="rpt-sum">
+        <span className="rpt-sum-title" data-tina-field={tf(tina, 'totalsTitle')}>{copy.totalsTitle}</span>
+        <ul>
+          {groups.map((g) => (
+            <li key={g.name} className={`is-${g.tone}`} style={{ '--w': (g.total / top).toFixed(3) }}>
+              <span className="rpt-sum-name">{g.name}</span>
+              <em aria-hidden="true"><s /></em>
+              <b>{state === 2 ? money(g.total * count) : '—'}</b>
+            </li>
+          ))}
+        </ul>
+        <p className="rpt-verdict" data-tina-field={tf(tina, 'verdict')}>{copy.verdict}</p>
+      </div>
+    </div>
+  )
+}
+
+export default function ReportStory({ copy, tina, states }) {
+  const section = useRef(null)
+  const track = useRef(null)
+  const root = useRef(null)
+  const [mode, setMode] = useState('pin')
+  const [active, setActive] = useState(0)
+  const [filled, setFilled] = useState(0)
+  const [done, setDone] = useState(false)
+  const [count, setCount] = useState(1)
+  const activeRef = useRef(0)
+  const filledRef = useRef(0)
+  const doneRef = useRef(false)
+  const armedRef = useRef(false)
+  const last = Math.max(0, states.length - 1)
+  const rows = copy.rows || []
+  const tools = copy.tools || []
+  const logos = { meta: tools[2]?.src || '/trazabilidad-comercial/meta.svg', google: '/trazabilidad-comercial/google-ads.svg' }
+
+  useIsoLayoutEffect(() => {
+    const mq = window.matchMedia(PIN_QUERY)
+    const pick = () => setMode(mq.matches ? 'pin' : 'stack')
+    pick()
+    mq.addEventListener('change', pick)
+    return () => mq.removeEventListener('change', pick)
+  }, [])
+
+  // Reload below a settled section: restore it completed instead of replaying on the way back up
+  useIsoLayoutEffect(() => {
+    if (!hasStoredDone() || !section.current) return undefined
+    if (!isReloadNavigation()) { storeDone(false); return undefined }
+    const el = section.current
+    el.setAttribute('data-done', '')
+    doneRef.current = true
+    activeRef.current = last
+    filledRef.current = rows.length
+    setDone(true)
+    setActive(last)
+    setFilled(rows.length)
+    let timer = 0
+    let stopped = false
+    const events = ['scroll', 'resize', 'load', 'pageshow']
+    const stop = () => {
+      stopped = true
+      clearTimeout(timer)
+      events.forEach((e) => window.removeEventListener(e, schedule))
+    }
+    function decide() {
+      if (stopped || !section.current) { stop(); return }
+      stop()
+      if (section.current.getBoundingClientRect().bottom <= 0) { root.current?.setAttribute('data-ready', ''); return }
+      el.removeAttribute('data-done')
+      storeDone(false)
+      doneRef.current = false
+      activeRef.current = 0
+      filledRef.current = 0
+      setDone(false)
+      setActive(0)
+      setFilled(0)
+    }
+    function schedule() {
+      if (stopped) return
+      clearTimeout(timer)
+      timer = window.setTimeout(decide, 220)
+    }
+    schedule()
+    events.forEach((e) => window.addEventListener(e, schedule, { passive: true }))
+    return stop
+  }, [last, rows.length])
+
+  useEffect(() => { if (done) root.current?.setAttribute('data-ready', '') }, [done])
+
+  // Totals count up each time the report reaches «Con trazabilidad»
+  useEffect(() => {
+    if (mode !== 'pin' || active !== 2) return undefined
+    let raf = 0
+    const t0 = performance.now()
+    const tick = (now) => {
+      const k = clamp01((now - t0) / COUNT_MS)
+      setCount(1 - (1 - k) ** 3)
+      if (k < 1) raf = requestAnimationFrame(tick)
+    }
+    setCount(0)
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [active, mode])
+
+  function sync(p) {
+    const n = rows.length
+    const f = p < THRESH1 ? 0 : Math.min(n, Math.floor(((p - THRESH1) / (FILL_END - THRESH1)) * n) + 1)
+    if (f !== filledRef.current) { filledRef.current = f; setFilled(f) }
+    const a = Math.min(last, p < THRESH1 ? 0 : p < THRESH2 ? 1 : 2)
+    if (a !== activeRef.current) { activeRef.current = a; setActive(a) }
+  }
+
+  function settle(r) {
+    const el = section.current
+    if (!el) return
+    const html = document.documentElement
+    const anchor = html.style.overflowAnchor
+    html.style.overflowAnchor = 'none'
+    el.setAttribute('data-done', '')
+    const lost = r.height - el.getBoundingClientRect().height
+    if (r.top < 0 && lost > 0) window.scrollTo({ top: window.scrollY - Math.min(lost, -r.top), behavior: 'instant' })
+    html.style.overflowAnchor = anchor
+    doneRef.current = true
+    storeDone(true)
+    root.current?.style.setProperty('--p', '1')
+    sync(1)
+    setDone(true)
+  }
+
+  // pin: the scroll position inside the track drives the state, the filled rows and the progress
+  useEffect(() => {
+    if (mode !== 'pin' || done || doneRef.current) return undefined
+    const el = track.current
+    const rootEl = root.current
+    if (!el || !rootEl) return undefined
+    let raf = 0
+    let instantTimer = 0
+    rootEl.setAttribute('data-instant', '')
+    const release = () => { clearTimeout(instantTimer); instantTimer = setTimeout(() => rootEl.removeAttribute('data-instant'), 150) }
+    if (document.readyState === 'complete') release()
+    else window.addEventListener('load', release, { once: true })
+    const update = () => {
+      raf = 0
+      if (doneRef.current) return
+      const r = el.getBoundingClientRect()
+      const range = r.height - window.innerHeight
+      const p = range > 0 ? clamp01(-r.top / range) : 0
+      rootEl.style.setProperty('--p', p.toFixed(4))
+      sync(p)
+      if (p < SETTLE_AT) armedRef.current = true
+      else if (armedRef.current && !doneRef.current && section.current) settle(section.current.getBoundingClientRect())
+    }
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update) }
+    update()
+    rootEl.setAttribute('data-ready', '')
+    const events = ['scroll', 'resize', 'load', 'pageshow']
+    events.forEach((e) => window.addEventListener(e, onScroll, { passive: true }))
+    return () => {
+      cancelAnimationFrame(raf)
+      clearTimeout(instantTimer)
+      rootEl.removeAttribute('data-instant')
+      window.removeEventListener('load', release)
+      events.forEach((e) => window.removeEventListener(e, onScroll))
+    }
+  }, [mode, done]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Settled: snap only when approaching the section, in the scroll direction
+  useEffect(() => {
+    if (!done || mode !== 'pin') return undefined
+    let lastY = window.scrollY
+    let dir = 0
+    let snapTimer = 0
+    let touching = false
+    const snap = () => {
+      if (touching || !section.current) return
+      const top = section.current.getBoundingClientRect().top
+      if (Math.abs(top) <= 2 || Math.abs(top) >= window.innerHeight * SNAP_RANGE) return
+      const leaving = (top < 0 && dir > 0) || (top > 0 && dir < 0)
+      if (!leaving) window.scrollTo({ top: window.scrollY + top, behavior: 'smooth' })
+    }
+    const onScroll = () => {
+      const y = window.scrollY
+      if (y !== lastY) { dir = y > lastY ? 1 : -1; lastY = y }
+      clearTimeout(snapTimer)
+      snapTimer = setTimeout(snap, 160)
+    }
+    const onTouch = (e) => {
+      touching = e.type === 'touchstart'
+      if (!touching) { clearTimeout(snapTimer); snapTimer = setTimeout(snap, 160) }
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('touchstart', onTouch, { passive: true })
+    window.addEventListener('touchend', onTouch, { passive: true })
+    return () => {
+      clearTimeout(snapTimer)
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('touchstart', onTouch)
+      window.removeEventListener('touchend', onTouch)
+    }
+  }, [done, mode])
+
+  function go(i) {
+    if (mode !== 'pin' || doneRef.current || !track.current) return
+    const r = track.current.getBoundingClientRect()
+    const range = r.height - window.innerHeight
+    const starts = [0, THRESH1, THRESH2]
+    const top = window.scrollY + r.top + (i === 0 ? 0 : range * starts[i] + 2)
+    window.scrollTo({ top, behavior: 'smooth' })
+  }
+
+  return (
+    <section
+      className="tc-report"
+      id="recorrido"
+      ref={section}
+      data-mode={mode}
+      data-state={active}
+      data-done={done ? '' : undefined}
+      aria-labelledby="rpt-title"
+    >
+      <div className="rpt-track" ref={track}>
+        <div className="rpt-pin">
+          <div className="v4-wrap">
+            <div className="tc-head rpt-head">
+              <span className="kick" data-tina-field={tf(tina, 'kicker')}>{copy.kicker}</span>
+              <h2 className="tc-h2" id="rpt-title" data-tina-field={tf(tina, 'titleLead')}>{copy.titleLead} <span className="mark" data-tina-field={tf(tina, 'titleAccent')}>{copy.titleAccent}</span></h2>
+            </div>
+
+            {/* Pinned layout */}
+            <div className="rpt" ref={root}>
+              <div className="rpt-copy">
+                <ol className="rpt-steps">
+                  {states.map((state, i) => (
+                    <li key={i}>
+                      <button type="button" disabled={done} aria-current={i === active ? 'step' : undefined} onClick={() => go(i)}>
+                        <span data-tina-field={tf(tina?.states?.[i], 'label')}>{state.label}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ol>
+                <div className="rpt-texts" aria-live="polite">
+                  {states.map((state, i) => (
+                    <div key={i} className="rpt-text" data-on={i === active ? '' : undefined}>
+                      <h3 data-tina-field={tf(tina?.states?.[i], 'title')}>{state.title}</h3>
+                      <p data-tina-field={tf(tina?.states?.[i], 'text')}>{state.text}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <Report copy={copy} tina={tina} state={active} filled={filled} count={count} logos={logos} />
+            </div>
+
+            {/* Stacked / static layout: the finished report and the three texts */}
+            <div className="rpt-stack">
+              <Report copy={copy} tina={tina} state={2} filled={rows.length} count={1} logos={logos} />
+              <ol className="rpt-stack-states">
+                {states.map((state, i) => (
+                  <li key={i}>
+                    <span className="rpt-label" data-tina-field={tf(tina?.states?.[i], 'label')}>{state.label}</span>
+                    <h3 data-tina-field={tf(tina?.states?.[i], 'title')}>{state.title}</h3>
+                    <p data-tina-field={tf(tina?.states?.[i], 'text')}>{state.text}</p>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
