@@ -62,6 +62,7 @@
 .tc-page .tc-report .rpt-table { min-width: 0; padding: 4px 22px 8px; }
 .tc-page .tc-report .rpt-thead,
 .tc-page .tc-report .rpt-row,
+.tc-page .tc-report .rpt-lane,
 .tc-page .tc-report .rpt-foot {
   display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .55fr) minmax(0, .8fr) minmax(0, .65fr) minmax(0, .85fr); gap: 20px; align-items: center;
 }
@@ -117,9 +118,6 @@
 .tc-page .tc-report .rpt-chip.is-b { background: rgba(35, 150, 254, .12); color: #0b6fd0; }
 .tc-page .tc-report .rpt-row[data-filled] .rpt-empty { opacity: 0; transform: scale(.85); }
 .tc-page .tc-report .rpt-row[data-filled] .rpt-chip { opacity: 1; transform: none; }
-.tc-page .tc-report .rpt-lead { position: absolute; left: 4px; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; opacity: 0; pointer-events: none; }
-.tc-page .tc-report .rpt-lead.is-a { background: var(--rose); box-shadow: 0 0 0 5px rgba(255, 0, 110, .18); }
-.tc-page .tc-report .rpt-lead.is-b { background: var(--blue); box-shadow: 0 0 0 5px rgba(35, 150, 254, .18); }
 
 /* the problem, then the answer: money sold with no campaign (going down as Manya fills the cells),
    replaced by the totals per campaign once every row has its origin. Both share one cell. */
@@ -263,12 +261,10 @@
   }
 
   /* a lead flies across the row into its empty cell and leaves its campaign there */
-  .tc-page .tc-report .rpt-row[data-filled] .rpt-lead { animation: rpt-fly .75s var(--ease) both; }
   .tc-page .tc-report .rpt-row[data-filled] .rpt-chip { transition-delay: .5s; }
   .tc-page .tc-report .rpt-row[data-filled] .rpt-empty { transition-delay: .42s; }
   .tc-page .tc-report .rpt-row[data-filled] { animation: rpt-flash 1.2s ease .5s both; }
   .tc-page .tc-report[data-done] .rpt-row[data-filled],
-  .tc-page .tc-report[data-done] .rpt-row[data-filled] .rpt-lead { animation: none; }
   /* «Hoy»: the empty column calls attention */
   .tc-page .tc-report .rpt-window[data-state="0"] .rpt-empty b { animation: rpt-ask 1.6s ease-in-out infinite; }
 
@@ -279,12 +275,6 @@
     .tc-page .tc-report .rpt-text p { margin-top: 6px; font-size: .88rem; line-height: 1.45; }
   }
   .tc-page .tc-report .rpt:not([data-ready]) { animation: rpt-wait .3s ease 1.2s backwards; }
-}
-@keyframes rpt-fly {
-  0% { opacity: 0; transform: translateX(-240px) scale(.6); }
-  15% { opacity: 1; }
-  65% { opacity: 1; transform: translateX(0) scale(1); }
-  100% { opacity: 0; transform: translateX(0) scale(2.6); }
 }
 @keyframes rpt-flash { from { background: rgba(35, 150, 254, .1); } to { background: transparent; } }
 @keyframes rpt-ask { 50% { transform: scale(1.18); } }
@@ -305,6 +295,7 @@
   .tc-page .tc-report .rpt-tools img { width: 14px; height: 14px; }
   .tc-page .tc-report .rpt-table { padding: 2px 14px 4px; }
   .tc-page .tc-report .rpt-thead,
+  .tc-page .tc-report .rpt-lane,
   .tc-page .tc-report .rpt-row { grid-template-columns: minmax(0, 1fr) minmax(0, .8fr) minmax(0, 1.15fr); gap: 8px; }
   .tc-page .tc-report .rpt-row { font-size: .76rem; }
   .tc-page .tc-report .rpt-name > i { display: none; }
@@ -324,3 +315,25 @@
   .tc-page .tc-report .rpt-sum b { grid-column: 3; font-size: .76rem; }
   .tc-page .tc-report .rpt-verdict { margin-top: 8px; font-size: .78rem; }
 }
+
+/* «Manya conecta»: a Figma-style cursor named Manya walks down the campaign column and fixes each cell */
+.tc-page .tc-report .rpt-lane {
+  position: absolute; left: 0; right: 0; top: 0; z-index: 2; height: var(--rh); pointer-events: none;
+  transform: translateY(calc(var(--cur, 0) * var(--rh))); opacity: 0; visibility: hidden;
+  transition: transform .55s var(--ease), opacity .3s ease, visibility 0s linear .3s;
+}
+.tc-page .tc-report .rpt-lane[data-on] { opacity: 1; visibility: visible; transition: transform .55s var(--ease), opacity .3s ease, visibility 0s; }
+.tc-page .tc-report .rpt-lane > .is-camp { position: relative; height: 100%; }
+.tc-page .tc-report .rpt-cursor { position: absolute; left: clamp(14px, 42%, 84px); top: 48%; display: block; filter: drop-shadow(0 4px 10px rgba(22, 31, 60, .22)); }
+.tc-page .tc-report .rpt-cursor svg { display: block; fill: var(--rose); stroke: #fff; stroke-width: 1.4; stroke-linejoin: round; }
+.tc-page .tc-report .rpt-cursor b {
+  position: absolute; left: 13px; top: 15px; padding: 3px 8px; border-radius: 4px 999px 999px 999px;
+  background: var(--rose); color: #fff; font-size: .68rem; font-weight: 700; letter-spacing: .02em; line-height: 1.2; white-space: nowrap;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* each new cell: the cursor taps it, the chip appears right after */
+  .tc-page .tc-report .rpt-lane[data-on] .rpt-cursor { animation: rpt-tap .5s var(--ease) .45s both; }
+}
+@keyframes rpt-tap { 0% { transform: none; } 40% { transform: scale(.84); } 100% { transform: none; } }
+.tc-page .tc-report[data-done] .rpt-lane,
+.tc-page .tc-report .rpt-stack .rpt-lane { display: none; }

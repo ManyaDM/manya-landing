@@ -150,11 +150,20 @@ function Report({ copy, tina, state, filled, count, logos }) {
                       <img src={logos[row.source] || logos.meta} alt="" width="14" height="14" loading="lazy" decoding="async" />
                       <span data-tina-field={tf(tina?.rows?.[i], 'campaign')}>{row.campaign}</span>
                     </span>
-                    <i className={`rpt-lead is-${t}`} aria-hidden="true" />
                   </span>
                 </div>
               )
             })}
+            {/* «Manya conecta»: a Figma-style cursor walks down the campaign column, fixing each cell */}
+            <div className="rpt-lane" aria-hidden="true" data-on={state === 1 ? '' : undefined} style={{ '--cur': Math.max(0, Math.min(filled, rows.length) - 1) }}>
+              <span className="is-name" /><span className="is-date" /><span className="is-channel" /><span className="is-amount" />
+              <span className="is-camp">
+                <span className="rpt-cursor" key={filled}>
+                  <svg viewBox="0 0 16 18" width="16" height="18"><path d="M1.5 1.5v13.2l3.6-3.4 2.4 5.2 2.3-1-2.4-5.1h5z" /></svg>
+                  <b data-tina-field={tf(tina, 'cursorName')}>{copy.cursorName || 'Manya'}</b>
+                </span>
+              </span>
+            </div>
           </div>
           <div className="rpt-foot" role="row">
             <span role="cell" data-tina-field={tf(tina, 'totalLabel')}>{(copy.totalLabel || '').replace('{n}', rows.length)}</span>
