@@ -97,9 +97,18 @@ const ICONS = {
   ),
 }
 
-function Node({ k, kind = 'main', label, labelField, icon, children }) {
+function Node({ k, kind = 'main', label, labelField, icon, ix, children }) {
+  const live = !!ix
   return (
-    <div className={`jny-node jny-node-${k} is-${kind}`} style={place(k)} data-node={k}>
+    <div
+      className={`jny-node jny-node-${k} is-${kind}`}
+      style={place(k)}
+      data-node={k}
+      data-open={live && ix.open === k ? '' : undefined}
+      onPointerEnter={live ? (e) => { if (e.pointerType === 'mouse') ix.onEnter(k) } : undefined}
+      onPointerLeave={live ? (e) => { if (e.pointerType === 'mouse') ix.onLeave(k) } : undefined}
+      onClick={live ? (e) => { e.stopPropagation(); ix.onTap(k, e.currentTarget) } : undefined}
+    >
       <span className="jny-node-box">
         {icon}
         <i className="jny-badge" aria-hidden="true" />
@@ -110,18 +119,91 @@ function Node({ k, kind = 'main', label, labelField, icon, children }) {
   )
 }
 
+// Where the anchored panel opens next to each node on wide screens
+const PANEL_SIDE = { meta: 'right', google: 'right', gtm: 'right', ga4: 'right', sale: 'top-end' }
+
+const slug = (s = '') => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+
+// Mock payload a lead carries at each node, n8n-output style. Keys are data identifiers (like in a
+// real tracking setup); values come from the lead that just went through. null = origin lost.
+export function panelFields(key, d, campaigns) {
+  const camp = slug(campaigns[d.src === 'a' ? 0 : 1])
+  const source = d.src === 'a' ? 'meta' : 'google'
+  const clickKey = d.src === 'a' ? 'fbclid' : 'gclid'
+  const kept = (v) => (d.lost ? null : v)
+  switch (key) {
+    case 'meta':
+    case 'google': return [['utm_source', source], ['utm_campaign', camp], [clickKey, d.click]]
+    case 'web': return [['utm_source', source], ['utm_campaign', camp], [clickKey, d.click], ['event', 'form_submit']]
+    case 'whatsapp': return [['event', 'chat_started'], ['utm_campaign', kept(camp)], [clickKey, kept(d.click)]]
+    case 'crm': return [['lead_id', `L-${d.lead}`], ['utm_campaign', kept(camp)], ['status', 'qualified']]
+    case 'sale': return [['lead_id', `L-${d.lead}`], ['utm_campaign', kept(camp)], ['status', 'won']]
+    case 'gtm': return [['event', 'form_submit'], ['sent_to', 'GA4 · Meta CAPI']]
+    case 'ga4': return [['event', 'chat_started'], ['utm_campaign', camp]]
+    default: return []
+  }
+}
+
+// Data panel: the same content anchored to the node (wide screens) or docked in the stage (phones).
+// Every update remounts the values so they sweep in again; it is illustrative, so hidden from AT.
+function Panel({ variant, panel, labels, data, campaigns }) {
+  const { key, d, seq } = panel || {}
+  const open = !!key && !!d
+  const fields = open ? panelFields(key, d, campaigns) : []
+  return (
+    <div
+      className={`jny-pop jny-pop-${variant}`}
+      data-open={open ? '' : undefined}
+      data-side={key ? (PANEL_SIDE[key] || 'top') : undefined}
+      data-dock={panel?.dock}
+      data-key={key}
+      style={variant === 'anchored' && key ? place(key) : undefined}
+      aria-hidden="true"
+    >
+      {open && (
+        <>
+          <div className="jny-pop-head">
+            <i className={`jny-pop-run is-${d.src}`} key={`run-${seq}`} />
+            <b>{labels[key]}</b>
+            <span className={`jny-pop-pill ${d.lost ? 'is-lost' : 'is-ok'}`}>{d.lost ? data.panelLost : data.panelKept}</span>
+          </div>
+          <dl className="jny-pop-rows">
+            {fields.map(([k, v], i) => (
+              <div className="jny-pop-row" key={k}>
+                <dt>{k}</dt>
+                <dd key={`${seq}-${k}`} className={v === null ? 'is-null' : undefined} style={{ '--i': i }}>{v === null ? 'null' : v}</dd>
+              </div>
+            ))}
+          </dl>
+        </>
+      )}
+    </div>
+  )
+}
+
 const logo = (src) => <img src={src} alt="" width="28" height="28" loading="lazy" decoding="async" />
 
-export function SceneOverlay({ data, tina, state, staticOnly = false, canvasRef, stageRef }) {
+export function SceneOverlay({ data, tina, state, staticOnly = false, canvasRef, stageRef, ix, panel }) {
   const tools = data.tools || []
   const nodes = data.nodes || []
   const sources = data.sources || []
   const campaigns = data.campaigns || []
   const tool = (i, fallback) => tools[i]?.src || fallback
   const summary = `${sources.join(' y ')} → ${nodes.join(' → ')}`
+  const live = !staticOnly && ix ? ix : undefined
+  const labels = {
+    meta: sources[0], google: sources[1], web: nodes[0], whatsapp: nodes[1], crm: nodes[2], sale: nodes[3],
+    gtm: tools[1]?.name, ga4: tools[0]?.name,
+  }
 
   return (
-    <div className={`jny-stage${staticOnly ? ' is-static' : ''}`} data-state={staticOnly ? 2 : state} ref={stageRef}>
+    <div
+      className={`jny-stage${staticOnly ? ' is-static' : ''}`}
+      data-state={staticOnly ? 2 : state}
+      data-panel={live && panel?.key ? '' : undefined}
+      ref={stageRef}
+      onClick={live ? () => ix.onTap(null) : undefined}
+    >
       <div className="jny-graph" role="img" aria-label={summary}>
         <Wires name="wide" />
         <Wires name="tall" />
@@ -131,12 +213,12 @@ export function SceneOverlay({ data, tina, state, staticOnly = false, canvasRef,
           <span className="jny-tools-label" data-tina-field={tf(tina, 'toolsLabel')}>{data.toolsLabel}</span>
         )}
 
-        <Node k="meta" kind="source" label={sources[0]} labelField={tf(tina, 'sources', 0)} icon={logo(tool(2, '/trazabilidad-comercial/meta.svg'))} />
-        <Node k="google" kind="source" label={sources[1]} labelField={tf(tina, 'sources', 1)} icon={logo('/trazabilidad-comercial/google-ads.svg')} />
-        <Node k="web" label={nodes[0]} labelField={tf(tina, 'nodes', 0)} icon={ICONS.web} />
-        <Node k="whatsapp" label={nodes[1]} labelField={tf(tina, 'nodes', 1)} icon={logo(tool(3, '/trazabilidad-comercial/whatsapp.svg'))} />
-        <Node k="crm" label={nodes[2]} labelField={tf(tina, 'nodes', 2)} icon={ICONS.crm} />
-        <Node k="sale" label={nodes[3]} labelField={tf(tina, 'nodes', 3)} icon={ICONS.sale}>
+        <Node ix={live} k="meta" kind="source" label={sources[0]} labelField={tf(tina, 'sources', 0)} icon={logo(tool(2, '/trazabilidad-comercial/meta.svg'))} />
+        <Node ix={live} k="google" kind="source" label={sources[1]} labelField={tf(tina, 'sources', 1)} icon={logo('/trazabilidad-comercial/google-ads.svg')} />
+        <Node ix={live} k="web" label={nodes[0]} labelField={tf(tina, 'nodes', 0)} icon={ICONS.web} />
+        <Node ix={live} k="whatsapp" label={nodes[1]} labelField={tf(tina, 'nodes', 1)} icon={logo(tool(3, '/trazabilidad-comercial/whatsapp.svg'))} />
+        <Node ix={live} k="crm" label={nodes[2]} labelField={tf(tina, 'nodes', 2)} icon={ICONS.crm} />
+        <Node ix={live} k="sale" label={nodes[3]} labelField={tf(tina, 'nodes', 3)} icon={ICONS.sale}>
           <div className="jny-sale-out">
             <div className="jny-sale-lost">
               <b aria-hidden="true">?</b>
@@ -153,9 +235,19 @@ export function SceneOverlay({ data, tina, state, staticOnly = false, canvasRef,
             </div>
           </div>
         </Node>
-        <Node k="gtm" kind="sub" label={tools[1]?.name} labelField={tf(tina?.tools?.[1], 'name')} icon={logo(tool(1, '/trazabilidad-comercial/google-tag-manager.svg'))} />
-        <Node k="ga4" kind="sub" label={tools[0]?.name} labelField={tf(tina?.tools?.[0], 'name')} icon={logo(tool(0, '/trazabilidad-comercial/google-analytics.svg'))} />
+        <Node ix={live} k="gtm" kind="sub" label={tools[1]?.name} labelField={tf(tina?.tools?.[1], 'name')} icon={logo(tool(1, '/trazabilidad-comercial/google-tag-manager.svg'))} />
+        <Node ix={live} k="ga4" kind="sub" label={tools[0]?.name} labelField={tf(tina?.tools?.[0], 'name')} icon={logo(tool(0, '/trazabilidad-comercial/google-analytics.svg'))} />
+
+        {live && <Panel variant="anchored" panel={panel} labels={labels} data={data} campaigns={campaigns} />}
       </div>
+
+      {live && <Panel variant="docked" panel={panel} labels={labels} data={data} campaigns={campaigns} />}
+      {live && (
+        <p className="jny-hint" data-seen={ix.seen ? '' : undefined} aria-hidden="true">
+          <span className="jny-hint-mouse" data-tina-field={tf(tina, 'panelHint')}>{data.panelHint}</span>
+          <span className="jny-hint-touch" data-tina-field={tf(tina, 'panelHintTouch')}>{data.panelHintTouch}</span>
+        </p>
+      )}
     </div>
   )
 }

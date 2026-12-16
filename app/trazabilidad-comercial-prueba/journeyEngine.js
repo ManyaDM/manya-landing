@@ -23,7 +23,11 @@ const HIT_GAP = 160 // ms between two highlights of the same node
 const QUESTION_GAP = 0.9 // s between two «?» at WhatsApp
 const PLUS_GAP = 0.32 // s between two «+1» at the sale
 
-export function createJourneyEngine({ stage, canvas }) {
+// onPass(nodeKey, { src, lost, click, lead }) reports every lead that goes through a node (data panel)
+const TOKEN = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789'
+const token = (n) => Array.from({ length: n }, () => TOKEN[(Math.random() * TOKEN.length) | 0]).join('')
+
+export function createJourneyEngine({ stage, canvas, onPass }) {
   let ctx = null
   try { ctx = canvas.getContext('2d') } catch { ctx = null }
   if (!ctx) return null
@@ -136,11 +140,15 @@ export function createJourneyEngine({ stage, canvas }) {
 
   function spawn(t = 0, src) {
     if (leads.length >= MAX_LEADS) return
-    const lead = { src: src || MIX[mixAt++ % MIX.length], t, v: SPEED * (0.8 + Math.random() * 0.45), r: 2.6 + Math.random() * 1.4, next: 0 }
+    const lead = { src: src || MIX[mixAt++ % MIX.length], t, v: SPEED * (0.8 + Math.random() * 0.45), r: 2.6 + Math.random() * 1.4, next: 0, click: token(10), lead: 1000 + ((Math.random() * 9000) | 0) }
     if (routes) lead.next = routes[lead.src].marks.findIndex((m) => m > t)
     if (lead.next < 0) lead.next = NODE_KEYS.length
     leads.push(lead)
-    if (t === 0) hit(lead.src === 'a' ? 'meta' : 'google', lead.src)
+    if (t === 0) {
+      const key = lead.src === 'a' ? 'meta' : 'google'
+      hit(key, lead.src)
+      onPass?.(key, { src: lead.src, lost: false, click: lead.click, lead: lead.lead })
+    }
   }
   for (let i = 0; i < 34; i++) spawn(Math.random())
 
@@ -158,6 +166,7 @@ export function createJourneyEngine({ stage, canvas }) {
     const key = NODE_KEYS[i]
     const lost = state === 0 && !lead.pulse && i >= 1
     hit(key, lost ? 'lost' : lead.src)
+    if (!lead.pulse) onPass?.(key, { src: lead.src, lost, click: lead.click, lead: lead.lead })
     const p = pointAt(route, route.marks[i])
     if (key === 'whatsapp' && lost) {
       effects.push({ kind: 'burst', x: p.x, y: p.y, age: 0, life: 0.6 })

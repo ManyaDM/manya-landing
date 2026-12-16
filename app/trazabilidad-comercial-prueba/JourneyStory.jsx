@@ -37,8 +37,20 @@ const CAMERA = [
 ]
 const ease = (t) => t * t * (3 - 2 * t)
 
-// Center, in % of the graph, of what the camera frames for a node: its card, its label and (for the
-// sale) the visible output with the campaign bars. Measured from screen rects relative to the graph,
+// Data panel: on wide screens with a mouse it opens by itself on the node each state is about (and the
+// one under the mouse wins); on touch screens it opens on tap. It refreshes with the leads going through
+// that node, at most every PANEL_EVERY ms so it stays readable.
+const AUTO_PANEL = ['whatsapp', 'crm', 'sale']
+const LOSES_ORIGIN = ['whatsapp', 'crm', 'sale']
+const PANEL_EVERY = 700
+const PANEL_QUERY = '(hover: hover) and (min-width: 769px)'
+const TOKEN = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789'
+const token = (n) => Array.from({ length: n }, () => TOKEN[(Math.random() * TOKEN.length) | 0]).join('')
+// Fed by the panel itself (gtm listens to the web, ga4 to WhatsApp)
+const PANEL_SOURCE = { gtm: 'web', ga4: 'whatsapp' }
+
+// Center, in % of the graph, of what the camera frames for a node: its card, its label, (for the
+// sale) the visible output with the campaign bars, and its data panel when it is open. Measured from screen rects relative to the graph,
 // so the current zoom cancels out.
 function focusOf(graph, key) {
   if (Array.isArray(key)) {
@@ -50,6 +62,9 @@ function focusOf(graph, key) {
   const g = graph.getBoundingClientRect()
   if (!g.width || !g.height) return [50, 50]
   const parts = [...node.querySelectorAll('.jny-node-box, .jny-node-label, .jny-sale-out')]
+  // the open data panel of this node is framed too, so the camera never cuts it
+  const pop = graph.querySelector(`.jny-pop-anchored[data-open][data-key="${key}"]`)
+  if (pop) parts.push(pop)
   let l = Infinity
   let t = Infinity
   let r = -Infinity
@@ -119,6 +134,17 @@ export default function JourneyStory({ copy, tina, states }) {
   const armedRef = useRef(false)
   const last = Math.max(0, states.length - 1)
 
+  const [hoverKey, setHoverKey] = useState(null)
+  const [tapKey, setTapKey] = useState(null)
+  const [panelWide, setPanelWide] = useState(false)
+  const [hintSeen, setHintSeen] = useState(false)
+  const [panel, setPanel] = useState(null) // { key, d, seq, dock }
+  const openKeyRef = useRef(null)
+  const panelAtRef = useRef(0)
+  const dockRef = useRef('bottom')
+  const openKey = mode === 'pin' ? (hoverKey || tapKey || (panelWide ? AUTO_PANEL[active] : null)) : null
+  openKeyRef.current = openKey
+
   // Follow the layout CSS picked, and again when the window or the motion setting changes
   useIsoLayoutEffect(() => {
     const mq = window.matchMedia(PIN_QUERY)
@@ -127,6 +153,54 @@ export default function JourneyStory({ copy, tina, states }) {
     mq.addEventListener('change', pick)
     return () => mq.removeEventListener('change', pick)
   }, [])
+
+  // Wide screens with a mouse get the self-opening panel; touch screens open it on tap
+  useEffect(() => {
+    const mq = window.matchMedia(PANEL_QUERY)
+    const pick = () => setPanelWide(mq.matches)
+    pick()
+    mq.addEventListener('change', pick)
+    return () => mq.removeEventListener('change', pick)
+  }, [])
+
+  // A new node opens (or the state changes under it): show a first lead right away
+  useEffect(() => {
+    if (!openKey) { setPanel(null); return }
+    const src = openKey === 'google' ? 'b' : openKey === 'meta' ? 'a' : (Math.random() < 0.6 ? 'a' : 'b')
+    const d = { src, lost: active === 0 && LOSES_ORIGIN.includes(openKey), click: token(10), lead: 1000 + ((Math.random() * 9000) | 0) }
+    panelAtRef.current = performance.now()
+    setPanel((p) => ({ key: openKey, d, seq: (p?.seq || 0) + 1, dock: dockRef.current }))
+  }, [openKey, active])
+
+  // Every lead the engine sends through the open node refreshes the panel (throttled)
+  const onPassRef = useRef(null)
+  onPassRef.current = (key, d) => {
+    const open = openKeyRef.current
+    if (!open || key !== (PANEL_SOURCE[open] || open)) return
+    const now = performance.now()
+    if (now - panelAtRef.current < PANEL_EVERY) return
+    panelAtRef.current = now
+    setPanel((p) => (p && p.key === open ? { ...p, d: PANEL_SOURCE[open] ? { ...d, lost: false } : d, seq: p.seq + 1 } : p))
+  }
+
+  const ix = {
+    open: openKey,
+    seen: hintSeen,
+    onEnter: (k) => { setHoverKey(k); setHintSeen(true) },
+    onLeave: (k) => setHoverKey((h) => (h === k ? null : h)),
+    onTap: (k, el) => {
+      if (!k) { setTapKey(null); return }
+      // Docked panel (phones) goes to the half of the stage that does not cover the node
+      const stage = stageRef.current
+      if (el && stage) {
+        const n = el.getBoundingClientRect()
+        const st = stage.getBoundingClientRect()
+        dockRef.current = n.top + n.height / 2 > st.top + st.height / 2 ? 'top' : 'bottom'
+      }
+      setHintSeen(true)
+      setTapKey((t) => (t === k ? null : k))
+    },
+  }
 
   // Reload below a section that already settled: restore it completed at the last state instead of
   // replaying on the way back up. A reload mid-section clears the mark and syncs to the scroll position.
@@ -321,6 +395,7 @@ export default function JourneyStory({ copy, tina, states }) {
           stage,
           canvas,
           onFail: () => { if (!cancelled) setFailed(true) },
+          onPass: (key, d) => onPassRef.current?.(key, d),
         })
       } catch { engine = null }
       if (cancelled) { engine?.destroy(); return }
@@ -402,7 +477,7 @@ export default function JourneyStory({ copy, tina, states }) {
               </ol>
 
               <div className="jny-panel">
-                <SceneOverlay data={copy} tina={tina} state={active} canvasRef={canvasRef} stageRef={stageRef} />
+                <SceneOverlay data={copy} tina={tina} state={active} canvasRef={canvasRef} stageRef={stageRef} ix={ix} panel={panel} />
                 <div className="jny-copy" aria-live="polite">
                   {states.map((state, i) => (
                     <div key={i} className="jny-text" data-on={i === active ? '' : undefined}>

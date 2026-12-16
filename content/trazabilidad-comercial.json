@@ -113,7 +113,11 @@
     "campaigns": [
       "Campaña A",
       "Campaña B"
-    ]
+    ],
+    "panelHint": "Pasa el mouse por un nodo para ver qué datos lleva",
+    "panelHintTouch": "Toca un nodo para ver qué datos lleva",
+    "panelKept": "Con origen",
+    "panelLost": "Sin origen"
   },
   "formCard": {
     "title": "Agenda tu reunión",
