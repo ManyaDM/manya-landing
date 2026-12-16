@@ -3,7 +3,8 @@
 // in «Hoy» (0) the lead loses its color at WhatsApp (a pink burst and a «?» float up); from «Manya
 // conecta» (1) it keeps its color up to the sale. Entering «Manya conecta» sends one bright pulse per
 // route, like an n8n execution. Each lead lights the node it passes; in «Con trazabilidad» (2) every
-// sale adds to its campaign bar (--fa / --fb on the stage) with a «+1».
+// sale adds to its campaign bar (--fa / --fb on the stage) with a «+1». In «Pruébalo» (setCuts) a cut
+// wire takes the origin away from the leads that cross its middle, so only attributed sales are counted.
 // Canvas 2D only (no WebGL context to spend), paused offscreen and while the tab is hidden.
 // Returns null when there is no 2D context, so the section shows its static image instead.
 
@@ -18,6 +19,7 @@ const MIX = ['a', 'a', 'b', 'a', 'b']
 const MAX_LEADS = 80
 const SAMPLES = 48 // points per wire
 const NODE_KEYS = ['web', 'whatsapp', 'crm', 'sale'] // node at the end of each wire after the source
+const ROUTE_WIRES = { a: ['meta-web', 'web-wa', 'wa-crm', 'crm-sale'], b: ['google-web', 'web-wa', 'wa-crm', 'crm-sale'] }
 const BAR_FULL = 16 // sales that fill a campaign bar
 const HIT_GAP = 160 // ms between two highlights of the same node
 const QUESTION_GAP = 0.9 // s between two «?» at WhatsApp
@@ -48,6 +50,7 @@ export function createJourneyEngine({ stage, canvas, onPass }) {
   const effects = [] // bursts, «?» and «+1» drawn on the canvas
   const sales = { a: 0, b: 0 }
   let mixAt = 0
+  let cuts = []
 
   const boxes = {}
   for (const key of ['meta', 'google', ...NODE_KEYS]) boxes[key] = stage.querySelector(`.jny-node-${key} .jny-node-box`)
@@ -68,7 +71,9 @@ export function createJourneyEngine({ stage, canvas, onPass }) {
   function setBars() {
     stage.style.setProperty('--fa', Math.min(1, sales.a / BAR_FULL).toFixed(3))
     // B never passes A: lead speeds vary, so the arrival order alone does not guarantee it
-    stage.style.setProperty('--fb', Math.min(1, Math.min(sales.b, sales.a * 0.7) / BAR_FULL).toFixed(3))
+    // (with a cut cable each bar shows only what still arrives with its campaign)
+    const b = cuts.length ? sales.b : Math.min(sales.b, sales.a * 0.7)
+    stage.style.setProperty('--fb', Math.min(1, b / BAR_FULL).toFixed(3))
   }
 
   function sample(svg, key, box) {
@@ -95,7 +100,25 @@ export function createJourneyEngine({ stage, canvas, onPass }) {
     for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y))
     const total = cum[cum.length - 1] || 1
     const marks = ends.map((e) => cum[e] / total)
-    return { pts, cum, total, marks, lostAt: marks[1] }
+    return { pts, cum, total, marks, cutAt: null }
+  }
+
+  // Middle of the first cut wire of each route (share of the route), null when the route is whole
+  function applyCuts() {
+    if (!routes) return
+    for (const src of ['a', 'b']) {
+      const route = routes[src]
+      const i = ROUTE_WIRES[src].findIndex((k) => cuts.includes(k))
+      route.cutAt = i < 0 ? null : ((i === 0 ? 0 : route.marks[i - 1]) + route.marks[i]) / 2
+    }
+  }
+
+  // Where a lead loses its origin: at WhatsApp in «Hoy», at the middle of a cut wire, or never
+  function lostPoint(lead, route) {
+    if (lead.pulse) return null
+    let at = route.cutAt
+    if (state === 0) at = at === null ? route.marks[1] : Math.min(at, route.marks[1])
+    return at
   }
 
   // Layout sizes, not screen rects: the camera scales the whole graph (canvas, wires and nodes together),
@@ -120,6 +143,7 @@ export function createJourneyEngine({ stage, canvas, onPass }) {
       a: build([sample(svg, 'meta-web', box), ...tail]),
       b: build([sample(svg, 'google-web', box), ...tail]),
     }
+    applyCuts()
     effects.length = 0
     if (!raf) draw()
   }
@@ -159,16 +183,15 @@ export function createJourneyEngine({ stage, canvas, onPass }) {
     hit('google', 'b')
   }
 
-  const lostNow = (lead, route) => state === 0 && !lead.pulse && lead.t >= route.lostAt
-
   // The lead reaches the node at the end of wire i
   function arrive(lead, i, route) {
     const key = NODE_KEYS[i]
-    const lost = state === 0 && !lead.pulse && i >= 1
+    const at = lostPoint(lead, route)
+    const lost = at !== null && route.marks[i] >= at - 1e-6
     hit(key, lost ? 'lost' : lead.src)
     if (!lead.pulse) onPass?.(key, { src: lead.src, lost, click: lead.click, lead: lead.lead })
     const p = pointAt(route, route.marks[i])
-    if (key === 'whatsapp' && lost) {
+    if (key === 'whatsapp' && lost && state === 0) {
       effects.push({ kind: 'burst', x: p.x, y: p.y, age: 0, life: 0.6 })
       if (questionAcc >= QUESTION_GAP) {
         questionAcc = 0
@@ -176,7 +199,7 @@ export function createJourneyEngine({ stage, canvas, onPass }) {
       }
     }
     // Counting stops once a bar is full, so the other one keeps its shorter share
-    if (key === 'sale' && state === 2 && !lead.pulse && sales.a < BAR_FULL) {
+    if (key === 'sale' && state === 2 && !lead.pulse && !lost && Math.max(sales.a, sales.b) < BAR_FULL) {
       sales[lead.src] += 1
       setBars()
       if (plusAcc >= PLUS_GAP) {
@@ -188,8 +211,9 @@ export function createJourneyEngine({ stage, canvas, onPass }) {
 
   function colorOf(lead, route) {
     const c = COLOR[lead.src]
-    if (state >= 1 || lead.pulse) return c
-    const k = Math.min(1, Math.max(0, (lead.t - route.lostAt) / 0.05))
+    const at = lostPoint(lead, route)
+    if (at === null) return c
+    const k = Math.min(1, Math.max(0, (lead.t - at) / 0.05))
     return [c[0] + (LOST[0] - c[0]) * k, c[1] + (LOST[1] - c[1]) * k, c[2] + (LOST[2] - c[2]) * k]
   }
 
@@ -263,6 +287,16 @@ export function createJourneyEngine({ stage, canvas, onPass }) {
       lead.t += lead.v * dt
       if (routes) {
         const route = routes[lead.src]
+        // crossing a cut cable: the origin breaks right there
+        if (!lead.pulse && route.cutAt !== null && !lead.cut && lead.t >= route.cutAt) {
+          lead.cut = true
+          const p = pointAt(route, route.cutAt)
+          effects.push({ kind: 'burst', x: p.x, y: p.y, age: 0, life: 0.6 })
+          if (questionAcc >= QUESTION_GAP) {
+            questionAcc = 0
+            effects.push({ kind: 'question', x: p.x + (Math.random() - 0.5) * 18, y: p.y, age: 0, life: 1.1 })
+          }
+        }
         while (lead.next < NODE_KEYS.length && lead.t >= route.marks[lead.next]) {
           arrive(lead, lead.next, route)
           lead.next += 1
@@ -323,6 +357,24 @@ export function createJourneyEngine({ stage, canvas, onPass }) {
       if (prev === 0 && next >= 1 && running()) pulse()
       // The bars start empty each time the story reaches «Con trazabilidad» and fill with the sales
       if (next === 2) { sales.a = 0; sales.b = 0; setBars() }
+      if (!raf) draw()
+    },
+    // «Pruébalo»: the wires the reader cut. Leads already past a cut lose their origin at once; the bars
+    // count again from zero, and reconnecting sends the connection pulse through the flow.
+    setCuts(next) {
+      const list = [...(next || [])]
+      if (list.length === cuts.length && list.every((k) => cuts.includes(k))) return
+      const joined = cuts.some((k) => !list.includes(k))
+      cuts = list
+      applyCuts()
+      for (const lead of leads) {
+        const route = routes?.[lead.src]
+        lead.cut = !!route && route.cutAt !== null && lead.t >= route.cutAt
+      }
+      sales.a = 0
+      sales.b = 0
+      setBars()
+      if (joined && running()) pulse()
       if (!raf) draw()
     },
     destroy() {

@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { tf } from '@/components/tina-copy'
-import { SceneOverlay } from './JourneyGraph'
+import { SceneOverlay, MAIN_WIRES, lostFor, lostNodes } from './JourneyGraph'
 import './journey-story.css'
 
 // New section right after the hero: every dot is a lead, born in Meta or Google, that travels through
@@ -21,20 +21,28 @@ const THRESH2 = 0.68 // progress where "Con trazabilidad" starts
 const SETTLE_AT = 1 // story seen through the track: drop the long one-screen pin
 const SNAP_RANGE = 0.13 // stop within 13% of the viewport top: settle only when approaching
 
-// Camera driven by the scroll: [progress, node(s) to frame (null = whole flow), zoom]. It closes in on
-// WhatsApp → CRM in «Hoy» (where the origin gets lost), pulls back to the whole connected flow in «Manya
-// conecta», closes in on the sale in «Con trazabilidad» and ends on the whole flow, so the frame left
-// when the long track is dropped is the overview.
+// Camera driven by the scroll, like a shot: [progress, what to frame, zoom]. null = the whole flow;
+// 'lead' = the lead that leaves Meta in «Hoy», followed along its cable until WhatsApp, where its data
+// panel opens with the campaign gone. It pulls back to the whole connected flow in «Manya conecta», dives
+// into the sale in «Con trazabilidad» and ends on the whole flow, the frame left once the track drops.
+// A node zoom never goes past what fits its card, label, output and open panel (fitScale).
 const CAMERA = [
   [0, null, 1],
-  [0.17, ['whatsapp', 'crm'], 1.35],
-  [0.3, ['whatsapp', 'crm'], 1.35],
+  [0.07, 'lead', 2.5],
+  [0.21, 'lead', 2.5],
+  [0.28, 'whatsapp', 2.5],
+  [0.33, 'whatsapp', 2.5],
   [0.42, null, 1],
   [0.6, null, 1],
-  [0.75, 'sale', 1.3],
-  [0.88, 'sale', 1.3],
+  [0.74, 'sale', 1.9],
+  [0.88, 'sale', 1.9],
   [1, null, 1],
 ]
+// The followed lead: travels from Meta to WhatsApp between HERO_FROM and HERO_AT, loses its campaign
+// there (its WhatsApp panel opens) and is shown while the camera is on it
+const HERO_FROM = 0.04
+const HERO_AT = 0.235
+const HERO_SHOW = [0.015, 0.35]
 const ease = (t) => t * t * (3 - 2 * t)
 
 // Data panel: on wide screens with a mouse it opens by itself on the node each state is about (and the
@@ -52,15 +60,12 @@ const PANEL_SOURCE = { gtm: 'web', ga4: 'whatsapp' }
 // Center, in % of the graph, of what the camera frames for a node: its card, its label, (for the
 // sale) the visible output with the campaign bars, and its data panel when it is open. Measured from screen rects relative to the graph,
 // so the current zoom cancels out.
+// Returns [x, y, width, height], all in % of the graph.
 function focusOf(graph, key) {
-  if (Array.isArray(key)) {
-    const all = key.map((k) => focusOf(graph, k))
-    return [all.reduce((v, f) => v + f[0], 0) / all.length, all.reduce((v, f) => v + f[1], 0) / all.length]
-  }
   const node = key && graph.querySelector(`.jny-node-${key}`)
-  if (!node) return [50, 50]
+  if (!node) return [50, 50, 100, 100]
   const g = graph.getBoundingClientRect()
-  if (!g.width || !g.height) return [50, 50]
+  if (!g.width || !g.height) return [50, 50, 100, 100]
   const parts = [...node.querySelectorAll('.jny-node-box, .jny-node-label, .jny-sale-out')]
   // the open data panel of this node is framed too, so the camera never cuts it
   const pop = graph.querySelector(`.jny-pop-anchored[data-open][data-key="${key}"]`)
@@ -74,21 +79,47 @@ function focusOf(graph, key) {
     if (!b.width) continue
     l = Math.min(l, b.left); t = Math.min(t, b.top); r = Math.max(r, b.right); btm = Math.max(btm, b.bottom)
   }
-  if (!Number.isFinite(l)) return [50, 50]
-  return [(((l + r) / 2 - g.left) / g.width) * 100, (((t + btm) / 2 - g.top) / g.height) * 100]
+  if (!Number.isFinite(l)) return [50, 50, 100, 100]
+  return [
+    (((l + r) / 2 - g.left) / g.width) * 100,
+    (((t + btm) / 2 - g.top) / g.height) * 100,
+    ((r - l) / g.width) * 100,
+    ((btm - t) / g.height) * 100,
+  ]
+}
+
+// Point of the followed lead, in % of the graph, at share u of Meta → Web → WhatsApp (visible wires)
+function heroPoint(graph, u) {
+  const svg = [...graph.querySelectorAll('svg.jny-wires')].find((el) => el.getClientRects().length > 0)
+  const a = svg?.querySelector('[data-wire="meta-web"]')
+  const b = svg?.querySelector('[data-wire="web-wa"]')
+  if (!a || !b) return null
+  const vb = svg.viewBox.baseVal
+  const la = a.getTotalLength()
+  const d = u * (la + b.getTotalLength())
+  const q = d <= la ? a.getPointAtLength(d) : b.getPointAtLength(d - la)
+  return [(q.x / vb.width) * 100, (q.y / vb.height) * 100]
 }
 
 // Frames the graph for a track progress: translate so the focus lands in the middle, kept inside the
 // graph edges so the frame never shows empty space past the flow
-function placeCamera(graph, p) {
+function placeCamera(graph, p, hero) {
   if (!graph) return
   let i = 0
   while (i < CAMERA.length - 2 && p > CAMERA[i + 1][0]) i += 1
-  const [p0, k0, s0] = CAMERA[i]
-  const [p1, k1, s1] = CAMERA[i + 1]
+  const [p0, k0, z0] = CAMERA[i]
+  const [p1, k1, z1] = CAMERA[i + 1]
   const t = ease(clamp01((p - p0) / ((p1 - p0) || 1)))
-  const f0 = focusOf(graph, k0)
-  const f1 = focusOf(graph, k1)
+  // phones (column layout) take a softer zoom: the stage is small and the nodes are already close
+  const soft = graph.clientWidth < 520 ? 0.45 : 1
+  const at = (key, zoom) => {
+    if (key === 'lead') return [hero || [50, 50], 1 + (zoom - 1) * soft]
+    const f = focusOf(graph, key)
+    const fit = key ? Math.min(90 / f[2], 88 / f[3]) : Infinity
+    return [f, Math.max(1, Math.min(1 + (zoom - 1) * soft, fit))]
+  }
+  const [f0, s0] = at(k0, z0)
+  const [f1, s1] = at(k1, z1)
   const s = s0 + (s1 - s0) * t
   const fx = f0[0] + (f1[0] - f0[0]) * t
   const fy = f0[1] + (f1[1] - f0[1]) * t
@@ -142,7 +173,25 @@ export default function JourneyStory({ copy, tina, states }) {
   const openKeyRef = useRef(null)
   const panelAtRef = useRef(0)
   const dockRef = useRef('bottom')
-  const openKey = mode === 'pin' ? (hoverKey || tapKey || (panelWide ? AUTO_PANEL[active] : null)) : null
+  // the followed lead reached WhatsApp: its panel opens there (on every screen), frozen on that lead
+  const [heroPanel, setHeroPanel] = useState(false)
+  const heroPanelRef = useRef(false)
+  const heroRef = useRef(null)
+  const heroAtRef = useRef(null)
+  const lastPRef = useRef(null)
+
+  // «Pruébalo»: once the story settled, the reader cuts and reconnects the cables
+  const [cuts, setCuts] = useState([])
+  const [dragFrom, setDragFrom] = useState(null) // { k, targets }
+  const [playSeen, setPlaySeen] = useState(false)
+  const dragRef = useRef(null)
+  const draggedRef = useRef(false)
+  const dragOffRef = useRef(null)
+  const play = mode === 'pin' && done && live
+  const playCuts = play ? cuts : []
+
+  const autoKey = heroPanel ? 'whatsapp' : (panelWide && active > 0 ? AUTO_PANEL[active] : null)
+  const openKey = mode === 'pin' ? (hoverKey || tapKey || autoKey) : null
   openKeyRef.current = openKey
 
   // Follow the layout CSS picked, and again when the window or the motion setting changes
@@ -163,32 +212,111 @@ export default function JourneyStory({ copy, tina, states }) {
     return () => mq.removeEventListener('change', pick)
   }, [])
 
-  // A new node opens (or the state changes under it): show a first lead right away
+  // A new node opens (or the state or the cuts change under it): show a first lead right away
+  const cutsKey = playCuts.join()
   useEffect(() => {
     if (!openKey) { setPanel(null); return }
-    const src = openKey === 'google' ? 'b' : openKey === 'meta' ? 'a' : (Math.random() < 0.6 ? 'a' : 'b')
-    const d = { src, lost: active === 0 && LOSES_ORIGIN.includes(openKey), click: token(10), lead: 1000 + ((Math.random() * 9000) | 0) }
+    const hero = heroPanel && openKey === 'whatsapp'
+    const src = hero || openKey === 'meta' ? 'a' : openKey === 'google' ? 'b' : (Math.random() < 0.6 ? 'a' : 'b')
+    const lost = (active === 0 && LOSES_ORIGIN.includes(openKey)) || lostFor(openKey, src, playCuts)
+    const d = { src, lost, click: token(10), lead: 1000 + ((Math.random() * 9000) | 0) }
     panelAtRef.current = performance.now()
     setPanel((p) => ({ key: openKey, d, seq: (p?.seq || 0) + 1, dock: dockRef.current }))
-  }, [openKey, active])
+  }, [openKey, active, heroPanel, cutsKey]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // The camera frames the open panel too: frame again once it has opened, even if the scroll stopped
+  useEffect(() => {
+    if (mode !== 'pin' || doneRef.current || lastPRef.current === null) return undefined
+    const timer = setTimeout(() => {
+      if (!doneRef.current) placeCamera(stageRef.current?.querySelector('.jny-graph'), lastPRef.current, heroAtRef.current)
+    }, 380)
+    return () => clearTimeout(timer)
+  }, [panel?.key, mode])
 
   // Every lead the engine sends through the open node refreshes the panel (throttled)
   const onPassRef = useRef(null)
   onPassRef.current = (key, d) => {
     const open = openKeyRef.current
     if (!open || key !== (PANEL_SOURCE[open] || open)) return
+    if (heroPanelRef.current && open === 'whatsapp') return // stays on the followed lead
     const now = performance.now()
     if (now - panelAtRef.current < PANEL_EVERY) return
     panelAtRef.current = now
     setPanel((p) => (p && p.key === open ? { ...p, d: PANEL_SOURCE[open] ? { ...d, lost: false } : d, seq: p.seq + 1 } : p))
   }
 
+  function toggleCut(k) {
+    if (cuts.includes(k)) setPlaySeen(true) // reconnecting once is enough to have learnt it
+    setCuts((c) => (c.includes(k) ? c.filter((x) => x !== k) : [...c, k]))
+  }
+
+  // Mouse: drag from a node to the one at the other end of a cut cable to plug it back in
+  function onDown(k, e) {
+    if (!play || e.pointerType !== 'mouse' || e.button !== 0) return
+    const targets = MAIN_WIRES.filter(([w, a, b]) => cuts.includes(w) && (a === k || b === k)).map(([, a, b]) => (a === k ? b : a))
+    const stage = stageRef.current
+    const box = e.currentTarget.querySelector('.jny-node-box')
+    if (!targets.length || !stage || !box) return
+    e.preventDefault()
+    const st = stage.getBoundingClientRect()
+    const nb = box.getBoundingClientRect()
+    const x1 = nb.left + nb.width / 2 - st.left
+    const y1 = nb.top + nb.height / 2 - st.top
+    const sx = e.clientX
+    const sy = e.clientY
+    draggedRef.current = false
+    setDragFrom({ k, targets })
+    const move = (ev) => {
+      if (Math.hypot(ev.clientX - sx, ev.clientY - sy) > 4) draggedRef.current = true
+      const x2 = ev.clientX - st.left
+      const y2 = ev.clientY - st.top
+      const d = (x2 - x1) / 2
+      dragRef.current?.setAttribute('d', `M${x1} ${y1} C${x1 + d} ${y1} ${x2 - d} ${y2} ${x2} ${y2}`)
+    }
+    const off = () => {
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerup', up)
+      window.removeEventListener('pointercancel', off)
+      dragOffRef.current = null
+      dragRef.current?.setAttribute('d', '')
+      setDragFrom(null)
+    }
+    function up(ev) {
+      off()
+      const t = document.elementFromPoint(ev.clientX, ev.clientY)?.closest?.('.jny-node')?.getAttribute('data-node')
+      if (!t || !targets.includes(t)) return
+      const wire = MAIN_WIRES.find(([, a, b]) => (a === k && b === t) || (a === t && b === k))?.[0]
+      if (wire) { setCuts((c) => c.filter((x) => x !== wire)); setPlaySeen(true) }
+    }
+    dragOffRef.current = off
+    window.addEventListener('pointermove', move)
+    window.addEventListener('pointerup', up)
+    window.addEventListener('pointercancel', off)
+  }
+  useEffect(() => () => dragOffRef.current?.(), [])
+  useEffect(() => { engineRef.current?.setCuts(playCuts) }, [cutsKey, live]) // eslint-disable-line react-hooks/exhaustive-deps
+
   const ix = {
     open: openKey,
     seen: hintSeen,
+    heroRef,
+    onDown,
+    play: play
+      ? {
+        cuts,
+        lost: lostNodes(cuts),
+        drop: dragFrom?.targets || [],
+        from: dragFrom?.k || null,
+        seen: playSeen,
+        dragRef,
+        onToggle: toggleCut,
+        onReset: () => { setCuts([]); setPlaySeen(true) },
+      }
+      : null,
     onEnter: (k) => { setHoverKey(k); setHintSeen(true) },
     onLeave: (k) => setHoverKey((h) => (h === k ? null : h)),
     onTap: (k, el) => {
+      if (draggedRef.current) { draggedRef.current = false; return } // the end of a drag is not a tap
       if (!k) { setTapKey(null); return }
       // Docked panel (phones) goes to the half of the stage that does not cover the node
       const stage = stageRef.current
@@ -284,6 +412,9 @@ export default function JourneyStory({ copy, tina, states }) {
     html.style.overflowAnchor = 'none'
     el.setAttribute('data-done', '')
     placeCamera(stageRef.current?.querySelector('.jny-graph'), 1)
+    heroRef.current?.removeAttribute('data-show')
+    heroPanelRef.current = false
+    setHeroPanel(false)
     const lost = r.height - el.getBoundingClientRect().height
     if (r.top < 0 && lost > 0) window.scrollTo({ top: window.scrollY - Math.min(lost, -r.top), behavior: 'instant' })
     html.style.overflowAnchor = anchor
@@ -291,6 +422,7 @@ export default function JourneyStory({ copy, tina, states }) {
     storeDone(true)
     root.current?.style.setProperty('--f0', '1')
     root.current?.style.setProperty('--f1', '1')
+    root.current?.style.setProperty('--f2', '1')
     activeRef.current = last
     setActive(last)
     setDone(true)
@@ -317,8 +449,28 @@ export default function JourneyStory({ copy, tina, states }) {
       const p = range > 0 ? clamp01(-r.top / range) : 0
       rootEl.style.setProperty('--f0', clamp01(p / THRESH1).toFixed(4))
       rootEl.style.setProperty('--f1', clamp01((p - THRESH1) / (THRESH2 - THRESH1)).toFixed(4))
+      rootEl.style.setProperty('--f2', clamp01((p - THRESH2) / (SETTLE_AT - THRESH2)).toFixed(4))
       commit(p < THRESH1 ? 0 : p < THRESH2 ? 1 : 2)
-      placeCamera(stageRef.current?.querySelector('.jny-graph'), p)
+      const graph = stageRef.current?.querySelector('.jny-graph')
+      const hero = heroRef.current
+      heroAtRef.current = null
+      if (graph && hero) {
+        heroAtRef.current = heroPoint(graph, ease(clamp01((p - HERO_FROM) / (HERO_AT - HERO_FROM))))
+        if (heroAtRef.current) {
+          hero.style.left = `${heroAtRef.current[0].toFixed(3)}%`
+          hero.style.top = `${heroAtRef.current[1].toFixed(3)}%`
+        }
+        hero.toggleAttribute('data-show', p > HERO_SHOW[0] && p < HERO_SHOW[1])
+        hero.toggleAttribute('data-lost', p >= HERO_AT)
+      }
+      const heroOpen = p >= HERO_AT && p < THRESH1
+      if (heroOpen !== heroPanelRef.current) {
+        heroPanelRef.current = heroOpen
+        if (heroOpen) dockRef.current = 'bottom'
+        setHeroPanel(heroOpen)
+      }
+      lastPRef.current = p
+      placeCamera(graph, p, heroAtRef.current)
       if (p < SETTLE_AT) armedRef.current = true
       else if (armedRef.current && !doneRef.current && section.current) settle(section.current.getBoundingClientRect())
     }
@@ -454,27 +606,26 @@ export default function JourneyStory({ copy, tina, states }) {
 
             {/* Pinned layout (motion + script + tall enough window) */}
             <div className="jny" ref={root}>
-              <ol className="jny-steps" role="list">
+              {/* one sentence split in three: the fragment of the current state lights up and its
+                  underline fills with the scroll; a fragment jumps to its state */}
+              <p className="jny-sentence">
                 {states.map((state, i) => (
-                  <li key={i} className="jny-step-item">
+                  <span key={i}>
                     <button
                       type="button"
-                      className="jny-step-btn"
+                      className="jny-frag"
                       disabled={done}
                       aria-current={i === active ? 'step' : undefined}
+                      data-past={i < active ? '' : undefined}
+                      style={{ '--f': `var(--f${i}, 0)` }}
                       onClick={() => go(i)}
                     >
-                      <span className="jny-step-n">{i + 1}</span>
-                      <span className="jny-step-label" data-tina-field={tf(tina?.states?.[i], 'label')}>{state.label}</span>
+                      <span data-tina-field={tf(tina?.states?.[i], 'phrase')}>{state.phrase}</span>
                     </button>
-                    {i < states.length - 1 && (
-                      <span className="jny-step-line" aria-hidden="true">
-                        <i style={{ transform: `scaleX(var(--f${i}, 0))` }} />
-                      </span>
-                    )}
-                  </li>
+                    {i < states.length - 1 ? ' ' : null}
+                  </span>
                 ))}
-              </ol>
+              </p>
 
               <div className="jny-panel">
                 <SceneOverlay data={copy} tina={tina} state={active} canvasRef={canvasRef} stageRef={stageRef} ix={ix} panel={panel} />

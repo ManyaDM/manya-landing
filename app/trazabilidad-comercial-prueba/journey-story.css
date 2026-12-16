@@ -31,7 +31,7 @@
 .tc-page .tc-journey .jny-stage { position: relative; display: grid; place-items: center; min-width: 0; padding: clamp(18px, 2.4vw, 34px) clamp(16px, 2vw, 30px); }
 .tc-page .tc-journey .jny-graph {
   --n: clamp(46px, 4.8vw, 70px); --sub: clamp(32px, 3.1vw, 44px);
-  position: relative; width: 100%; aspect-ratio: 2 / 1; margin-block: 6px 34px;
+  position: relative; width: 100%; aspect-ratio: 5 / 2; margin-block: 6px 34px;
 }
 .tc-page .tc-journey .jny-wires,
 .tc-page .tc-journey .jny-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -218,7 +218,7 @@
 }
 .tc-page .tc-journey .jny-stack-state .jny-text { visibility: visible; opacity: 1; }
 @media (min-width: 920px) {
-  .tc-page .tc-journey .jny-stack { grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); align-items: center; }
+  .tc-page .tc-journey .jny-stack-states { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 /* ---------- copy blocks ---------- */
@@ -240,7 +240,7 @@
 /* ---------- pinned story (motion + script + tall enough window) ---------- */
 @media (prefers-reduced-motion: no-preference) and (min-height: 560px) and (scripting: enabled) {
   .tc-page .tc-journey { padding-block: 0; }
-  .tc-page .tc-journey .jny-track { height: 260vh; height: 260svh; } /* room for the camera moves */
+  .tc-page .tc-journey .jny-track { height: 320vh; height: 320svh; } /* room for the camera shot */
   .tc-page .tc-journey[data-done] .jny-track { height: auto; }
   .tc-page .tc-journey .jny-pin {
     position: sticky; top: 0; height: 100vh; height: 100svh;
@@ -252,11 +252,10 @@
   .tc-page .tc-journey .jny-head { margin-bottom: clamp(12px, 2.4svh, 22px); }
   .tc-page .tc-journey .jny-head .tc-h2 { font-size: clamp(1.55rem, 2.6vw, 2.35rem); }
 
-  .tc-page .tc-journey .jny-panel {
-    display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, .85fr); align-items: stretch;
-  }
+  /* the canvas takes the whole card (n8n editor style); the state text is its caption underneath */
+  .tc-page .tc-journey .jny-panel { display: grid; grid-template-columns: minmax(0, 1fr); }
   .tc-page .tc-journey .jny-panel .jny-stage {
-    height: 100%; overflow: hidden;
+    overflow: hidden; padding-block: clamp(14px, 2.2svh, 26px) 0;
     /* soft edges: what the zoom leaves out fades instead of being cut */
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 32px, #000 calc(100% - 32px), transparent), linear-gradient(180deg, transparent, #000 24px, #000 calc(100% - 24px), transparent);
     -webkit-mask-composite: source-in;
@@ -264,31 +263,47 @@
     mask-composite: intersect;
   }
   /* the camera (JourneyStory placeCamera) zooms the whole graph from its top-left corner */
-  .tc-page .tc-journey .jny-panel .jny-graph { transform-origin: 0 0; will-change: transform; }
+  .tc-page .tc-journey .jny-panel .jny-graph {
+    /* as wide as the card, but never taller than what the screen leaves under the title, sentence and caption */
+    width: min(100%, calc((100svh - 400px) * 2.5)); margin-inline: auto;
+    transform-origin: 0 0; will-change: transform;
+  }
   .tc-page .tc-journey[data-done] .jny-panel .jny-graph { will-change: auto; }
-  .tc-page .tc-journey .jny-copy { padding: clamp(18px, 2vw, 30px) clamp(22px, 2.6vw, 38px); }
+  .tc-page .tc-journey .jny-copy {
+    padding: clamp(12px, 1.8svh, 18px) clamp(20px, 2.6vw, 38px) clamp(14px, 2svh, 22px);
+    border-top: 1px solid rgba(143, 208, 255, .12); background: rgba(5, 12, 30, .35);
+  }
+  .tc-page .tc-journey .jny-copy .jny-text {
+    display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 6px clamp(20px, 3vw, 44px); align-items: center;
+  }
+  .tc-page .tc-journey .jny-copy .jny-state-label { display: none; } /* the sentence already names the state */
+  .tc-page .tc-journey .jny-copy .jny-text h3 { margin: 0; font-size: clamp(1.05rem, 1.5vw, 1.35rem); }
+  .tc-page .tc-journey .jny-copy .jny-text p { margin: 0; font-size: .92rem; line-height: 1.5; }
 
-  /* steps: active state highlighted, lines fill with the scroll */
-  .tc-page .tc-journey .jny-steps { display: flex; align-items: center; gap: 10px; margin: 0; padding: 0; list-style: none; }
-  .tc-page .tc-journey .jny-step-item { display: flex; align-items: center; flex: 1 1 0; min-width: 0; }
-  .tc-page .tc-journey .jny-step-item:last-child { flex: 0 0 auto; }
-  .tc-page .tc-journey .jny-step-btn {
-    display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 0; border: 0; background: none;
-    color: var(--on-navy-mute); text-align: left; cursor: pointer; white-space: nowrap;
+  /* one sentence in three parts: the current one lights up, its pink underline fills with the scroll */
+  .tc-page .tc-journey .jny-sentence {
+    margin: 0; color: #fff; font-size: clamp(1.1rem, 1.72vw, 1.6rem); font-weight: 800;
+    line-height: 1.3; letter-spacing: -.02em; text-wrap: balance;
   }
-  .tc-page .tc-journey .jny-step-btn:disabled { cursor: default; }
-  .tc-page .tc-journey .jny-step-n {
-    display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 50%;
-    border: 1.5px solid rgba(143, 208, 255, .35); color: var(--on-navy-soft); font-size: .78rem; font-weight: 700; line-height: 1;
-    transition: background-color .3s var(--ease), border-color .3s var(--ease), color .3s var(--ease);
+  .tc-page .tc-journey .jny-frag {
+    position: relative; display: inline-block; margin: 0; padding: 0 0 .16em; border: 0; background: none;
+    color: rgba(255, 255, 255, .34); font: inherit; letter-spacing: inherit; text-align: inherit; cursor: pointer;
+    transition: color .35s var(--ease);
   }
-  .tc-page .tc-journey .jny-step-label { font-size: .82rem; font-weight: 600; line-height: 1.15; }
-  .tc-page .tc-journey .jny-step-btn[aria-current="step"] { color: #fff; }
-  .tc-page .tc-journey .jny-step-btn[aria-current="step"] .jny-step-label { font-weight: 800; }
-  .tc-page .tc-journey .jny-step-btn[aria-current="step"] .jny-step-n { background: #fff; border-color: #fff; color: var(--navy); }
-  .tc-page .tc-journey .jny-step-item:has(.jny-step-btn[aria-current="step"]) .jny-step-n { box-shadow: 0 0 0 4px rgba(35, 150, 254, .22); }
-  .tc-page .tc-journey .jny-step-line { position: relative; flex: 1 1 12px; height: 2px; margin-inline: 6px; border-radius: 1px; background: rgba(143, 208, 255, .2); overflow: hidden; }
-  .tc-page .tc-journey .jny-step-line i { display: block; width: 100%; height: 100%; background: var(--blue); transform: scaleX(0); transform-origin: left center; transition: transform .12s linear; }
+  .tc-page .tc-journey .jny-frag::before,
+  .tc-page .tc-journey .jny-frag::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; border-radius: 2px;
+  }
+  .tc-page .tc-journey .jny-frag::before { background: rgba(143, 208, 255, .14); }
+  .tc-page .tc-journey .jny-frag::after {
+    background: var(--rose); transform: scaleX(var(--f, 0)); transform-origin: left center; transition: transform .12s linear;
+  }
+  .tc-page .tc-journey .jny-frag:hover { color: rgba(255, 255, 255, .7); }
+  .tc-page .tc-journey .jny-frag[data-past] { color: rgba(255, 255, 255, .62); }
+  .tc-page .tc-journey .jny-frag[aria-current="step"],
+  .tc-page .tc-journey[data-done] .jny-frag { color: #fff; }
+  .tc-page .tc-journey .jny-frag:disabled { cursor: default; }
+  .tc-page .tc-journey .jny-frag:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; border-radius: 4px; }
 
   /* copy blocks share one cell so the panel height never jumps between states */
   .tc-page .tc-journey .jny-copy .jny-text { grid-area: 1 / 1; }
@@ -301,26 +316,19 @@
     }
   }
 
-  /* phones: steps and copy get compact; the graph switches to its column layout */
+  /* phones: sentence and caption get compact; the graph switches to its column layout */
   @media (max-width: 768px) {
-    .tc-page .tc-journey .jny-head { margin-bottom: 10px; }
-    .tc-page .tc-journey .jny-head .tc-h2 { font-size: clamp(1.45rem, 6vw, 1.85rem); }
-    .tc-page .tc-journey .jny-steps { gap: 6px; }
-    .tc-page .tc-journey .jny-step-item { gap: 0; min-width: 0; }
-    .tc-page .tc-journey .jny-step-item:has(.jny-step-btn[aria-current="step"]) { flex: 0 0 auto; }
-    .tc-page .tc-journey .jny-step-btn { gap: 6px; min-height: 32px; }
-    .tc-page .tc-journey .jny-step-n { width: 24px; height: 24px; font-size: .72rem; }
-    .tc-page .tc-journey .jny-step-label { font-size: .72rem; }
-    .tc-page .tc-journey .jny-step-btn:not([aria-current="step"]) .jny-step-label {
-      position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
-    }
-    .tc-page .tc-journey .jny-step-line { margin-inline: 4px; min-width: 6px; }
-    .tc-page .tc-journey .jny-panel { grid-template-columns: minmax(0, 1fr); }
-    .tc-page .tc-journey .jny-panel .jny-stage { height: auto; padding: 14px 12px 6px; }
-    .tc-page .tc-journey .jny-panel .jny-graph { max-height: calc(100svh - 390px); }
-    .tc-page .tc-journey .jny-copy { padding: 2px 16px 16px; }
-    .tc-page .tc-journey .jny-text h3 { margin-top: 8px; font-size: 1.12rem; }
-    .tc-page .tc-journey .jny-text p { margin-top: 6px; font-size: .9rem; line-height: 1.5; }
+    .tc-page .tc-journey .jny-head { margin-bottom: 8px; }
+    .tc-page .tc-journey .jny-head .tc-h2 { font-size: clamp(1.4rem, 5.8vw, 1.8rem); }
+    .tc-page .tc-journey .jny-sentence { font-size: clamp(1rem, 4.4vw, 1.2rem); line-height: 1.32; }
+    .tc-page .tc-journey .jny-frag::before,
+    .tc-page .tc-journey .jny-frag::after { height: 2px; }
+    .tc-page .tc-journey .jny-panel .jny-stage { padding: 12px 12px 4px; }
+    .tc-page .tc-journey .jny-panel .jny-graph { width: min(100%, 360px, calc((100svh - 440px) * .72)); }
+    .tc-page .tc-journey .jny-copy { padding: 10px 16px 14px; }
+    .tc-page .tc-journey .jny-copy .jny-text { grid-template-columns: minmax(0, 1fr); }
+    .tc-page .tc-journey .jny-copy .jny-text h3 { font-size: 1.02rem; }
+    .tc-page .tc-journey .jny-copy .jny-text p { font-size: .84rem; line-height: 1.45; }
   }
 
   /* Before the script has synced the state with the scroll position, the framed story waits invisible
@@ -429,4 +437,112 @@
   .tc-page .tc-journey .jny-pop-docked[data-dock="bottom"] { top: auto; bottom: 12px; transform: translateY(8px); }
   .tc-page .tc-journey .jny-pop-docked[data-open] { transform: none; }
   .tc-page .tc-journey .jny-pop-row { grid-template-columns: 96px minmax(0, 1fr); font-size: .7rem; }
+}
+
+/* ---------- the followed lead («Hoy»): a big pink lead the camera rides with, gray once at WhatsApp ---------- */
+.tc-page .tc-journey .jny-hero {
+  position: absolute; z-index: 3; left: 11.5%; top: 29.5%; width: 0; height: 0;
+  opacity: 0; transition: opacity .3s ease; pointer-events: none;
+}
+.tc-page .tc-journey .jny-hero[data-show] { opacity: 1; }
+.tc-page .tc-journey .jny-hero i {
+  position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; border-radius: 50%;
+  background: var(--rose); box-shadow: 0 0 0 5px rgba(255, 0, 110, .22), 0 0 18px rgba(255, 0, 110, .7);
+  transition: background-color .35s ease, box-shadow .35s ease;
+}
+.tc-page .tc-journey .jny-hero b {
+  position: absolute; left: 12px; bottom: 9px; padding: 2px 7px; border-radius: 999px; white-space: nowrap;
+  background: var(--rose); color: #fff; font-size: .58rem; font-weight: 800; line-height: 1.3;
+  transition: opacity .3s ease;
+}
+.tc-page .tc-journey .jny-hero b.is-lost { opacity: 0; background: #5c6b8a; }
+.tc-page .tc-journey .jny-hero[data-lost] i { background: #8a9cc0; box-shadow: 0 0 0 5px rgba(138, 156, 192, .2); }
+.tc-page .tc-journey .jny-hero[data-lost] b.is-kept { opacity: 0; }
+.tc-page .tc-journey .jny-hero[data-lost] b.is-lost { opacity: 1; }
+@media (max-width: 768px) {
+  .tc-page .tc-journey .jny-hero { left: 28.9%; top: 8%; }
+}
+
+/* ---------- «Pruébalo»: cut a cable, reconnect it (only after the story settled) ---------- */
+.tc-page .tc-journey .jny-stage[data-play] .jny-wire[data-cut] { stroke: rgba(255, 0, 110, .7); stroke-dasharray: 3 7; transition-delay: 0s; }
+.tc-page .tc-journey .jny-stage[data-play] .jny-node[data-lost] .jny-node-box { opacity: .6; filter: saturate(.2); transition-delay: 0s; }
+.tc-page .tc-journey .jny-stage[data-play] .jny-node[data-lost] .jny-badge { background: var(--rose); transition-delay: 0s; }
+.tc-page .tc-journey .jny-stage[data-play] .jny-node[data-lost] .jny-badge::before { content: "!"; }
+/* no lead reaches the sale with its campaign: the question comes back instead of the bars */
+.tc-page .tc-journey .jny-stage[data-sale-lost] .jny-sale-lost { opacity: 1; visibility: visible; transition: opacity .4s ease .1s, visibility 0s; }
+.tc-page .tc-journey .jny-stage[data-sale-lost] .jny-sale-stack { opacity: 0; visibility: hidden; transition: opacity .35s ease, visibility 0s linear .35s; }
+
+.tc-page .tc-journey .jny-cut {
+  position: absolute; z-index: 4; left: var(--wx); top: var(--wy); display: grid; place-items: center;
+  width: 28px; height: 28px; margin: 0; padding: 0; border-radius: 50%; transform: translate(-50%, -50%);
+  background: var(--navy-deep); border: 1.5px solid rgba(59, 164, 255, .85); color: #8fd0ff; cursor: pointer;
+  box-shadow: 0 6px 14px -6px rgba(0, 0, 0, .8);
+  transition: background-color .2s ease, border-color .2s ease, color .2s ease, transform .25s var(--ease);
+}
+.tc-page .tc-journey .jny-cut::before { content: ""; position: absolute; inset: -9px; border-radius: 50%; } /* bigger touch target */
+.tc-page .tc-journey .jny-cut svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.tc-page .tc-journey .jny-cut:hover { border-color: var(--rose); color: #fff; background: rgba(255, 0, 110, .35); transform: translate(-50%, -50%) scale(1.12); }
+.tc-page .tc-journey .jny-cut[data-cut] { background: var(--rose); border-color: var(--rose); color: #fff; }
+.tc-page .tc-journey .jny-cut[data-cut]:hover { background: var(--blue); border-color: var(--blue); }
+.tc-page .tc-journey .jny-cut:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+@media (prefers-reduced-motion: no-preference) {
+  .tc-page .tc-journey .jny-cut { animation: jny-cut-in .45s var(--ease) both; }
+  .tc-page .tc-journey .jny-cut:nth-of-type(2) { animation-delay: .06s; }
+  .tc-page .tc-journey .jny-cut:nth-of-type(3) { animation-delay: .12s; }
+  .tc-page .tc-journey .jny-cut:nth-of-type(4) { animation-delay: .18s; }
+  .tc-page .tc-journey .jny-cut:nth-of-type(5) { animation-delay: .24s; }
+  .tc-page .tc-journey .jny-cut[data-cut] { animation: jny-cut-pulse 1.6s ease-out infinite; }
+}
+@keyframes jny-cut-in { from { opacity: 0; transform: translate(-50%, -50%) scale(.4); } }
+@keyframes jny-cut-pulse { 0% { box-shadow: 0 0 0 0 rgba(255, 0, 110, .55); } 100% { box-shadow: 0 0 0 12px rgba(255, 0, 110, 0); } }
+
+/* drag a new cable: from a node at one end of a cut wire to the node at the other end */
+.tc-page .tc-journey .jny-stage[data-play] .jny-node { cursor: grab; }
+.tc-page .tc-journey .jny-stage[data-dragging], .tc-page .tc-journey .jny-stage[data-dragging] * { cursor: grabbing; user-select: none; }
+.tc-page .tc-journey .jny-drag { position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.tc-page .tc-journey .jny-drag path { fill: none; stroke: var(--blue); stroke-width: 2.5px; stroke-dasharray: 6 6; stroke-linecap: round; }
+.tc-page .tc-journey .jny-node[data-drag] .jny-node-box { outline: 2px solid var(--blue); outline-offset: 4px; }
+.tc-page .tc-journey .jny-node[data-drop] .jny-node-box { outline: 2px dashed var(--blue); outline-offset: 5px; }
+@media (prefers-reduced-motion: no-preference) {
+  .tc-page .tc-journey .jny-drag path { animation: jny-capi .6s linear infinite; }
+  .tc-page .tc-journey .jny-node[data-drop] .jny-node-box { animation: jny-drop 1s ease-in-out infinite; }
+}
+@keyframes jny-drop { 50% { outline-offset: 9px; } }
+
+/* hint and reset of «Pruébalo» */
+.tc-page .tc-journey .jny-hint.is-play { pointer-events: none; white-space: normal; max-width: min(92%, 520px); }
+.tc-page .tc-journey .jny-hint.is-play b {
+  padding: 1px 7px; border-radius: 999px; background: var(--rose); color: #fff; font-size: .62rem; font-weight: 800; letter-spacing: .03em; text-transform: uppercase;
+}
+.tc-page .tc-journey .jny-hint.is-play::before { display: none; }
+.tc-page .tc-journey .jny-reset {
+  position: absolute; z-index: 6; right: 14px; bottom: 12px; display: inline-flex; align-items: center; gap: 6px;
+  min-height: 32px; margin: 0; padding: 5px 12px 5px 10px; border-radius: 999px; cursor: pointer;
+  background: #fff; border: 0; color: var(--navy); font: inherit; font-size: .72rem; font-weight: 800; line-height: 1.2;
+  box-shadow: 0 10px 22px -12px rgba(0, 0, 0, .9);
+}
+.tc-page .tc-journey .jny-reset svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.tc-page .tc-journey .jny-reset:hover { background: #e8f3ff; }
+.tc-page .tc-journey .jny-reset:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+@media (max-width: 768px) {
+  .tc-page .tc-journey .jny-cut { left: var(--tx); top: var(--ty); }
+  .tc-page .tc-journey .jny-reset { top: 10px; right: 10px; bottom: auto; }
+  .tc-page .tc-journey .jny-hint.is-play { width: max-content; text-align: left; }
+}
+@media (max-width: 768px) {
+  /* the docked panel takes the bottom of the stage: the hint steps aside while it is open */
+  .tc-page .tc-journey .jny-stage[data-panel] .jny-hint { opacity: 0; }
+}
+@media (max-width: 768px) {
+  /* «Pruébalo» on phones: hint and reset go under the canvas instead of over the nodes */
+  .tc-page .tc-journey .jny-stage[data-play] { padding-bottom: 12px; }
+  .tc-page .tc-journey .jny-hint.is-play,
+  .tc-page .tc-journey .jny-reset { position: relative; inset: auto; transform: none; margin: 2px auto 0; }
+  .tc-page .tc-journey .jny-hint.is-play[data-seen] { display: none; }
+  .tc-page .tc-journey .jny-hero b { display: none; } /* the docked panel tells it; the column has no room */
+  .tc-page .tc-journey .jny-sale-lost span { max-width: 9ch; font-size: .62rem; }
+}
+@media (max-width: 768px) {
+  .tc-page .tc-journey .jny-stage[data-play] { grid-template-columns: minmax(0, 1fr); }
+  .tc-page .tc-journey .jny-hint.is-play { width: auto; max-width: 100%; }
 }

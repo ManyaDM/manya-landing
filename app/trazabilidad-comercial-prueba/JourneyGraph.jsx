@@ -8,13 +8,13 @@ import { tf } from '@/components/tina-copy'
 
 const LAYOUTS = {
   wide: {
-    vb: [800, 400],
+    vb: [1000, 400],
     dir: 'h',
     at: {
-      meta: [92, 118], google: [92, 282], web: [250, 200], whatsapp: [408, 200], crm: [566, 200], sale: [705, 200],
-      gtm: [250, 330], ga4: [408, 330],
+      meta: [115, 118], google: [115, 282], web: [312, 200], whatsapp: [510, 200], crm: [708, 200], sale: [881, 200],
+      gtm: [312, 330], ga4: [510, 330],
     },
-    capi: 'M566 200 C566 34 92 18 92 118',
+    capi: 'M708 200 C708 34 115 18 115 118',
   },
   tall: {
     vb: [360, 500],
@@ -27,7 +27,7 @@ const LAYOUTS = {
   },
 }
 
-const MAIN_WIRES = [
+export const MAIN_WIRES = [
   ['meta-web', 'meta', 'web'],
   ['google-web', 'google', 'web'],
   ['web-wa', 'web', 'whatsapp'],
@@ -35,6 +35,19 @@ const MAIN_WIRES = [
   ['crm-sale', 'crm', 'sale'],
 ]
 const SUB_WIRES = [['web-gtm', 'web', 'gtm'], ['wa-ga4', 'whatsapp', 'ga4']]
+// Wires each lead rides, and the node at the end of each of them
+const ROUTES = { a: ['meta-web', 'web-wa', 'wa-crm', 'crm-sale'], b: ['google-web', 'web-wa', 'wa-crm', 'crm-sale'] }
+const ROUTE_NODES = ['web', 'whatsapp', 'crm', 'sale']
+// «Pruébalo» mode: a lead from src reaches key without its origin when a wire before key is cut
+export function lostFor(key, src, cuts) {
+  const i = ROUTE_NODES.indexOf(key)
+  if (i < 0 || !cuts.length) return false
+  const cut = ROUTES[src].findIndex((k) => cuts.includes(k))
+  return cut >= 0 && i >= cut
+}
+// Nodes no lead reaches with its origin
+export const lostNodes = (cuts) => ROUTE_NODES.filter((k) => lostFor(k, 'a', cuts) && lostFor(k, 'b', cuts))
+
 // Which leads ride each wire in the fixed image: Meta → pink (a), Google → blue (b), both after the web
 const WIRE_LEADS = { 'meta-web': ['a'], 'google-web': ['b'] }
 
@@ -47,7 +60,7 @@ function curve([x1, y1], [x2, y2], dir) {
   return `M${x1} ${y1} C${x1} ${y1 + d} ${x2} ${y2 - d} ${x2} ${y2}`
 }
 
-function Wires({ name }) {
+function Wires({ name, cuts = [] }) {
   const { vb, dir, at, capi } = LAYOUTS[name]
   const subDir = dir === 'h' ? 'v' : 'h'
   return (
@@ -57,7 +70,7 @@ function Wires({ name }) {
         <path key={k} className="jny-wire jny-wire-sub" pathLength="1" d={curve(at[a], at[b], subDir)} />
       ))}
       {MAIN_WIRES.map(([k, a, b]) => (
-        <path key={k} data-wire={k} className={`jny-wire jny-wire-${k}`} d={curve(at[a], at[b], dir)} />
+        <path key={k} data-wire={k} data-cut={cuts.includes(k) ? '' : undefined} className={`jny-wire jny-wire-${k}`} d={curve(at[a], at[b], dir)} />
       ))}
       {MAIN_WIRES.map(([k, a, b]) => (WIRE_LEADS[k] || ['a', 'b']).map((lead) => (
         <path key={`${k}-${lead}`} className={`jny-dots jny-dots-${lead}`} d={curve(at[a], at[b], dir)} />
@@ -66,10 +79,10 @@ function Wires({ name }) {
   )
 }
 
+const pct = (v, max) => `${((v / max) * 100).toFixed(3)}%`
 function place(key) {
   const w = LAYOUTS.wide
   const t = LAYOUTS.tall
-  const pct = (v, max) => `${((v / max) * 100).toFixed(3)}%`
   return {
     '--wx': pct(w.at[key][0], w.vb[0]),
     '--wy': pct(w.at[key][1], w.vb[1]),
@@ -77,8 +90,19 @@ function place(key) {
     '--ty': pct(t.at[key][1], t.vb[1]),
   }
 }
+// Middle of the wire between two nodes. The curves are point-symmetric, so it is the average of the ends.
+function middle(a, b) {
+  const w = LAYOUTS.wide
+  const t = LAYOUTS.tall
+  return {
+    '--wx': pct((w.at[a][0] + w.at[b][0]) / 2, w.vb[0]),
+    '--wy': pct((w.at[a][1] + w.at[b][1]) / 2, w.vb[1]),
+    '--tx': pct((t.at[a][0] + t.at[b][0]) / 2, t.vb[0]),
+    '--ty': pct((t.at[a][1] + t.at[b][1]) / 2, t.vb[1]),
+  }
+}
 
-// Lucide shapes (ISC): app-window, users, circle-dollar-sign
+// Lucide shapes (ISC): app-window, users, circle-dollar-sign, scissors, plug
 const ICONS = {
   web: (
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -95,6 +119,16 @@ const ICONS = {
       <circle cx="12" cy="12" r="10" /><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8M12 18V6" />
     </svg>
   ),
+  cut: (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <circle cx="6" cy="6" r="3" /><path d="M8.12 8.12 12 12M20 4 8.12 15.88" /><circle cx="6" cy="18" r="3" /><path d="M14.8 14.8 20 20" />
+    </svg>
+  ),
+  join: (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M12 22v-5M9 8V2M15 8V2" /><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z" />
+    </svg>
+  ),
 }
 
 function Node({ k, kind = 'main', label, labelField, icon, ix, children }) {
@@ -105,6 +139,10 @@ function Node({ k, kind = 'main', label, labelField, icon, ix, children }) {
       style={place(k)}
       data-node={k}
       data-open={live && ix.open === k ? '' : undefined}
+      data-lost={live && ix.play?.lost.includes(k) ? '' : undefined}
+      data-drop={live && ix.play?.drop.includes(k) ? '' : undefined}
+      data-drag={live && ix.play?.from === k ? '' : undefined}
+      onPointerDown={live ? (e) => ix.onDown(k, e) : undefined}
       onPointerEnter={live ? (e) => { if (e.pointerType === 'mouse') ix.onEnter(k) } : undefined}
       onPointerLeave={live ? (e) => { if (e.pointerType === 'mouse') ix.onLeave(k) } : undefined}
       onClick={live ? (e) => { e.stopPropagation(); ix.onTap(k, e.currentTarget) } : undefined}
@@ -196,17 +234,24 @@ export function SceneOverlay({ data, tina, state, staticOnly = false, canvasRef,
     gtm: tools[1]?.name, ga4: tools[0]?.name,
   }
 
+  const play = live?.play
+  const cuts = play?.cuts || []
+
   return (
     <div
       className={`jny-stage${staticOnly ? ' is-static' : ''}`}
       data-state={staticOnly ? 2 : state}
       data-panel={live && panel?.key ? '' : undefined}
+      data-play={play ? '' : undefined}
+      data-dragging={play?.from ? '' : undefined}
+      data-sale-lost={play?.lost.includes('sale') ? '' : undefined}
       ref={stageRef}
       onClick={live ? () => ix.onTap(null) : undefined}
     >
-      <div className="jny-graph" role="img" aria-label={summary}>
-        <Wires name="wide" />
-        <Wires name="tall" />
+      {/* in «Pruébalo» the graph holds buttons (the cable cuts), so it is a labelled group instead of an image */}
+      <div className="jny-graph" role={play ? 'group' : 'img'} aria-label={summary}>
+        <Wires name="wide" cuts={cuts} />
+        <Wires name="tall" cuts={cuts} />
         {!staticOnly && <canvas ref={canvasRef} className="jny-canvas" aria-hidden="true" />}
 
         {data.toolsLabel && (
@@ -238,15 +283,57 @@ export function SceneOverlay({ data, tina, state, staticOnly = false, canvasRef,
         <Node ix={live} k="gtm" kind="sub" label={tools[1]?.name} labelField={tf(tina?.tools?.[1], 'name')} icon={logo(tool(1, '/trazabilidad-comercial/google-tag-manager.svg'))} />
         <Node ix={live} k="ga4" kind="sub" label={tools[0]?.name} labelField={tf(tina?.tools?.[0], 'name')} icon={logo(tool(0, '/trazabilidad-comercial/google-analytics.svg'))} />
 
+        {/* the lead the camera follows in «Hoy», placed by JourneyStory along Meta → Web → WhatsApp */}
+        {live && !play && (
+          <span className="jny-hero" ref={live.heroRef} aria-hidden="true">
+            <i />
+            <b className="is-kept">{campaigns[0]}</b>
+            <b className="is-lost">{data.panelLost}</b>
+          </span>
+        )}
+
+        {play && MAIN_WIRES.map(([k, a, b]) => {
+          const cut = cuts.includes(k)
+          return (
+            <button
+              key={k}
+              type="button"
+              className="jny-cut"
+              data-cut={cut ? '' : undefined}
+              style={middle(a, b)}
+              aria-label={`${cut ? data.playJoin : data.playCut}: ${labels[a]} → ${labels[b]}`}
+              onClick={(e) => { e.stopPropagation(); play.onToggle(k) }}
+            >
+              {cut ? ICONS.join : ICONS.cut}
+            </button>
+          )
+        })}
+
         {live && <Panel variant="anchored" panel={panel} labels={labels} data={data} campaigns={campaigns} />}
       </div>
 
+      {play && (
+        <svg className="jny-drag" aria-hidden="true" focusable="false"><path ref={play.dragRef} /></svg>
+      )}
       {live && <Panel variant="docked" panel={panel} labels={labels} data={data} campaigns={campaigns} />}
-      {live && (
+      {live && !play && (
         <p className="jny-hint" data-seen={ix.seen ? '' : undefined} aria-hidden="true">
           <span className="jny-hint-mouse" data-tina-field={tf(tina, 'panelHint')}>{data.panelHint}</span>
           <span className="jny-hint-touch" data-tina-field={tf(tina, 'panelHintTouch')}>{data.panelHintTouch}</span>
         </p>
+      )}
+      {play && (
+        <p className="jny-hint is-play" data-seen={play.seen ? '' : undefined}>
+          <b data-tina-field={tf(tina, 'playKicker')}>{data.playKicker}</b>
+          <span className="jny-hint-mouse" data-tina-field={tf(tina, 'playHint')}>{data.playHint}</span>
+          <span className="jny-hint-touch" data-tina-field={tf(tina, 'playHintTouch')}>{data.playHintTouch}</span>
+        </p>
+      )}
+      {play && cuts.length > 0 && (
+        <button type="button" className="jny-reset" onClick={(e) => { e.stopPropagation(); play.onReset() }} data-tina-field={tf(tina, 'playReset')}>
+          {ICONS.join}
+          {data.playReset}
+        </button>
       )}
     </div>
   )

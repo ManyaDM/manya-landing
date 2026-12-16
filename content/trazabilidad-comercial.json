@@ -85,18 +85,21 @@
     "states": [
       {
         "label": "Hoy",
-        "title": "El origen se pierde en el camino",
-        "text": "Los leads salen con su campaña, pero al llegar a WhatsApp se vuelven grises. En la venta ya nadie sabe de qué campaña vino."
+        "phrase": "Hoy el origen se pierde,",
+        "title": "El lead llega a WhatsApp sin su campaña",
+        "text": "Sale de Meta o Google con su origen, pero al escribir por WhatsApp se vuelve gris. En la venta ya nadie sabe de qué campaña vino."
       },
       {
         "label": "Manya conecta",
-        "title": "Herramientas que hablan el mismo idioma",
-        "text": "Conectamos GA4, Tag Manager, Meta y WhatsApp con tu web y tu CRM. Cada conversión, clic y conversación quedan enlazados."
+        "phrase": "Manya conecta tus herramientas",
+        "title": "Tus herramientas hablan el mismo idioma",
+        "text": "Conectamos GA4, Tag Manager, Meta y WhatsApp con tu web y tu CRM. Cada clic, conversación y conversión queda enlazado."
       },
       {
         "label": "Con trazabilidad",
-        "title": "Cada venta con su campaña",
-        "text": "El origen viaja con cada lead hasta la venta. Las ventas se ordenan por campaña para saber cuál trae resultados y cuál solo clics."
+        "phrase": "y cada venta llega con su campaña.",
+        "title": "Sabes qué campaña trae ventas",
+        "text": "El origen viaja con cada lead hasta la venta. Ves qué campaña vende y cuál solo trae clics."
       }
     ],
     "nodes": [
@@ -117,7 +120,13 @@
     "panelHint": "Pasa el mouse por un nodo para ver qué datos lleva",
     "panelHintTouch": "Toca un nodo para ver qué datos lleva",
     "panelKept": "Con origen",
-    "panelLost": "Sin origen"
+    "panelLost": "Sin origen",
+    "playKicker": "Pruébalo",
+    "playHint": "Haz clic en un cable para cortarlo y arrastra de un nodo al otro para volver a conectarlo",
+    "playHintTouch": "Toca un cable para cortarlo o volver a conectarlo",
+    "playCut": "Cortar cable",
+    "playJoin": "Reconectar cable",
+    "playReset": "Reconectar todo"
   },
   "formCard": {
     "title": "Agenda tu reunión",
