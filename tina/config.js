@@ -600,6 +600,38 @@ export default defineConfig({
               { type: 'string', name: 'titleLine2Highlight', label: 'Título (línea 2): acento rosa' },
               { type: 'string', name: 'subtitle', label: 'Bajada', ui: { component: 'textarea' } },
               { type: 'string', name: 'cta', label: 'Botón principal' },
+              { type: 'string', name: 'clientsLabel', label: 'Logos de clientes: texto' },
+              {
+                type: 'object',
+                name: 'logos',
+                label: 'Logos de clientes',
+                list: true,
+                ui: { max: 10, itemProps: (item) => ({ label: item?.alt ?? 'Logo' }) },
+                fields: [
+                  { type: 'string', name: 'src', label: 'Ruta de la imagen (fondo transparente; se muestra en blanco)' },
+                  { type: 'string', name: 'alt', label: 'Nombre de la empresa (texto alternativo)' },
+                  {
+                    type: 'string', name: 'size', label: 'Tamaño',
+                    options: [
+                      { value: 'normal', label: 'Normal' },
+                      { value: 'tall', label: 'Alto (logos cuadrados)' },
+                      { value: 'wide', label: 'Ancho (logos alargados)' },
+                    ],
+                  },
+                ],
+              },
+              { type: 'string', name: 'toolsLabel', label: 'Herramientas: texto' },
+              {
+                type: 'object',
+                name: 'tools',
+                label: 'Herramientas',
+                list: true,
+                ui: { itemProps: (item) => ({ label: item?.name ?? 'Herramienta' }) },
+                fields: [
+                  { type: 'string', name: 'src', label: 'Ruta del logo (SVG con los colores de la marca)' },
+                  { type: 'string', name: 'name', label: 'Nombre' },
+                ],
+              },
             ],
           },
           {
@@ -609,6 +641,38 @@ export default defineConfig({
             fields: [
               { type: 'string', name: 'title', label: 'Título' },
               { type: 'string', name: 'lead', label: 'Bajada', ui: { component: 'textarea' } },
+            ],
+          },
+          {
+            type: 'object',
+            name: 'symptoms',
+            label: 'Señales (¿Te pasa algo de esto?)',
+            fields: [
+              { type: 'string', name: 'kicker', label: 'Kicker' },
+              { type: 'string', name: 'titleLead', label: 'Título: texto antes del acento' },
+              { type: 'string', name: 'titleAccent', label: 'Título: acento' },
+              { type: 'string', name: 'lead', label: 'Bajada', ui: { component: 'textarea' } },
+              {
+                type: 'object',
+                name: 'items',
+                label: 'Señales',
+                list: true,
+                ui: { itemProps: (item) => ({ label: item?.title ?? 'Señal' }) },
+                fields: [
+                  {
+                    type: 'string', name: 'icon', label: 'Ícono',
+                    options: [
+                      { value: 'chat', label: 'Conversación (WhatsApp)' },
+                      { value: 'split', label: 'Números distintos' },
+                      { value: 'click', label: 'Clic' },
+                      { value: 'crm', label: 'Registro (CRM)' },
+                      { value: 'coin', label: 'Inversión (moneda)' },
+                    ],
+                  },
+                  { type: 'string', name: 'title', label: 'Título' },
+                  { type: 'string', name: 'text', label: 'Texto', ui: { component: 'textarea' } },
+                ],
+              },
             ],
           },
           {
@@ -670,6 +734,27 @@ export default defineConfig({
           },
           {
             type: 'object',
+            name: 'faq',
+            label: 'Preguntas frecuentes',
+            fields: [
+              { type: 'string', name: 'kicker', label: 'Kicker' },
+              { type: 'string', name: 'titleLead', label: 'Título: texto antes del acento' },
+              { type: 'string', name: 'titleAccent', label: 'Título: acento' },
+              {
+                type: 'object',
+                name: 'items',
+                label: 'Preguntas',
+                list: true,
+                ui: { itemProps: (item) => ({ label: item?.question ?? 'Pregunta' }) },
+                fields: [
+                  { type: 'string', name: 'question', label: 'Pregunta' },
+                  { type: 'string', name: 'answer', label: 'Respuesta', ui: { component: 'textarea' } },
+                ],
+              },
+            ],
+          },
+          {
+            type: 'object',
             name: 'finalCta',
             label: 'CTA final',
             fields: [
@@ -677,6 +762,10 @@ export default defineConfig({
               { type: 'string', name: 'titleAccent', label: 'Título: acento' },
               { type: 'string', name: 'body', label: 'Texto', ui: { component: 'textarea' } },
               { type: 'string', name: 'button', label: 'Botón' },
+              { type: 'string', name: 'dashboardTitle', label: 'Tablero ilustrativo: título' },
+              { type: 'string', name: 'dashboardNote', label: 'Tablero ilustrativo: etiqueta (p. ej. «Vista ilustrativa»)' },
+              { type: 'string', name: 'dashboardMetrics', label: 'Tablero ilustrativo: métricas (sin valores)', list: true },
+              { type: 'string', name: 'dashboardChartLabel', label: 'Tablero ilustrativo: título del gráfico' },
             ],
           },
           {

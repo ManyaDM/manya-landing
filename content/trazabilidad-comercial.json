@@ -4,11 +4,116 @@
     "titleLine2Before": "para saber qué anuncio",
     "titleLine2Highlight": "trae cada venta.",
     "subtitle": "Conectamos tus campañas, tu web, WhatsApp y tu CRM para medir qué leads califican y cuánto cuesta cada venta. Decisiones con datos que puedes revisar.",
-    "cta": "Agenda tu reunión"
+    "cta": "Agenda tu reunión",
+    "clientsLabel": "Empresas que han trabajado con nosotros",
+    "logos": [
+      {
+        "src": "/desarrollo-web/clientes/mapfre.png",
+        "alt": "MAPFRE",
+        "size": "tall"
+      },
+      {
+        "src": "/desarrollo-web/clientes/arellano.png",
+        "alt": "Arellano",
+        "size": "normal"
+      },
+      {
+        "src": "/desarrollo-web/clientes/oriflame.png",
+        "alt": "Oriflame",
+        "size": "normal"
+      },
+      {
+        "src": "/desarrollo-web/clientes/cirsa.png",
+        "alt": "CIRSA",
+        "size": "normal"
+      },
+      {
+        "src": "/desarrollo-web/clientes/coolbox.png",
+        "alt": "Coolbox",
+        "size": "normal"
+      },
+      {
+        "src": "/desarrollo-web/clientes/ecpucp.png",
+        "alt": "Educación Continua PUCP",
+        "size": "normal"
+      },
+      {
+        "src": "/desarrollo-web/clientes/quimtia.png",
+        "alt": "Quimtia",
+        "size": "normal"
+      },
+      {
+        "src": "/desarrollo-web/clientes/chapacambio.png",
+        "alt": "ChapaCambio",
+        "size": "normal"
+      },
+      {
+        "src": "/desarrollo-web/clientes/arteco.png",
+        "alt": "Arteco Inmobiliaria",
+        "size": "normal"
+      },
+      {
+        "src": "/desarrollo-web/clientes/coopacsm.png",
+        "alt": "Coopac San Miguel",
+        "size": "normal"
+      }
+    ],
+    "toolsLabel": "Herramientas que configuramos y conectamos",
+    "tools": [
+      {
+        "src": "/trazabilidad-comercial/google-analytics.svg",
+        "name": "Google Analytics 4"
+      },
+      {
+        "src": "/trazabilidad-comercial/google-tag-manager.svg",
+        "name": "Google Tag Manager"
+      },
+      {
+        "src": "/trazabilidad-comercial/meta.svg",
+        "name": "Meta"
+      },
+      {
+        "src": "/trazabilidad-comercial/whatsapp.svg",
+        "name": "WhatsApp"
+      }
+    ]
   },
   "formCard": {
     "title": "Agenda tu reunión",
     "lead": "Déjanos tus datos y elige cuándo conversamos. Sin costo."
+  },
+  "symptoms": {
+    "kicker": "Señales de alerta",
+    "titleLead": "¿Te pasa algo de esto",
+    "titleAccent": "con tus datos de venta?",
+    "lead": "Si reconoces una o más, tu medición se corta antes de llegar a la venta.",
+    "items": [
+      {
+        "icon": "chat",
+        "title": "Los leads de WhatsApp llegan sin origen",
+        "text": "Sabes que escribieron, pero no desde qué campaña ni qué anuncio."
+      },
+      {
+        "icon": "split",
+        "title": "Marketing y ventas reportan números distintos",
+        "text": "Cada equipo cuenta leads y ventas a su manera, y nadie sabe cuál dato usar."
+      },
+      {
+        "icon": "click",
+        "title": "No sabes qué anuncio trae ventas y cuál solo clics",
+        "text": "Las plataformas muestran clics y leads, no cuáles terminaron en una venta."
+      },
+      {
+        "icon": "crm",
+        "title": "El CRM no registra de qué campaña vino cada oportunidad",
+        "text": "El origen se pierde entre el formulario, WhatsApp y el registro del vendedor."
+      },
+      {
+        "icon": "coin",
+        "title": "Inviertes en pauta sin saber el costo por venta",
+        "text": "Ves el costo por lead, pero no cuánto te cuesta cerrar cada venta."
+      }
+    ]
   },
   "deliverables": {
     "kicker": "Qué incluye",
@@ -80,11 +185,47 @@
       }
     ]
   },
+  "faq": {
+    "kicker": "Preguntas frecuentes",
+    "titleLead": "Lo que suelen preguntarnos",
+    "titleAccent": "antes de empezar",
+    "items": [
+      {
+        "question": "¿Sirve si todavía no tengo CRM?",
+        "answer": "Sí. En la reunión revisamos tu medición actual y te decimos qué conectar primero, tengas CRM o estés por ordenar tus datos."
+      },
+      {
+        "question": "¿Qué herramientas configuran?",
+        "answer": "GA4, Google Tag Manager, píxeles y Meta CAPI, UTMs, click IDs y eventos de conversión. Probamos que cada paso registre bien, de punta a punta."
+      },
+      {
+        "question": "¿Cómo se conecta WhatsApp con la medición?",
+        "answer": "Cada lead llega a tu CRM con su origen e identificadores (UTMs, click ID y primer toque), y la conversación de WhatsApp queda vinculada a la misma oportunidad."
+      },
+      {
+        "question": "¿Qué recibe mi equipo al terminar?",
+        "answer": "Un mapa de medición documentado, la medición implementada y validada, cada lead con su origen en el CRM, un modelo de atribución acordado, un tablero comercial y una guía de consulta con sesión de traspaso."
+      },
+      {
+        "question": "¿La reunión tiene costo?",
+        "answer": "No. Es una reunión sin costo y sin compromiso, presencial en Barranco o virtual por Meet. Sales con claridad sobre qué conectar primero, contrates o no."
+      }
+    ]
+  },
   "finalCta": {
     "titleLead": "¿Tus números te dicen",
     "titleAccent": "qué campaña vende?",
     "body": "Conversamos sobre tu medición actual y te decimos qué conectar primero, tengas CRM o estés por ordenar tus datos. Sin costo y sin compromiso.",
-    "button": "Agenda tu reunión"
+    "button": "Agenda tu reunión",
+    "dashboardTitle": "Tablero comercial",
+    "dashboardNote": "Vista ilustrativa",
+    "dashboardMetrics": [
+      "Costo por lead calificado",
+      "Tasa de cierre",
+      "Costo por venta",
+      "Retorno por campaña"
+    ],
+    "dashboardChartLabel": "Comparativo por campaña"
   },
   "sheet": {
     "step1Title": "Cuéntanos qué necesitas ordenar",

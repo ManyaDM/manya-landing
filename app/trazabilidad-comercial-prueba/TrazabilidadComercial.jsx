@@ -5,11 +5,13 @@ import { eventIds, hashedUserData } from '@/lib/tracking'
 import { createTracker } from '@/lib/landing-analytics'
 import LeadForm from './LeadForm'
 import ProcessStory from './ProcessStory'
+import { DashboardMock, FaqSection, HeroTrust, SymptomsSection } from './Sections'
 import { playHeroEntrance } from './heroEntrance'
 import { tf, withDefaults } from '@/components/tina-copy'
 import defaults from '@/content/trazabilidad-comercial.json'
 import './trazabilidad.css'
 import './trazabilidad-sections.css'
+import './trazabilidad-blocks.css'
 import './trazabilidad-sheet.css'
 import './trazabilidad-effects.css'
 
@@ -142,14 +144,21 @@ export default function TrazabilidadComercial({ copy }) {
   const hero = withDefaults(heroCopy, defaults.hero)
   const formCardCopy = copy?.formCard
   const formCard = withDefaults(formCardCopy, defaults.formCard)
+  const symptomsCopy = copy?.symptoms
+  const symptoms = withDefaults(symptomsCopy, defaults.symptoms)
+  const symptomItems = (symptoms.items || defaults.symptoms.items).map((item, i) => withDefaults(item, defaults.symptoms.items[i] || {}))
   const deliverablesCopy = copy?.deliverables
   const deliverables = withDefaults(deliverablesCopy, defaults.deliverables)
   const deliverableItems = (deliverables.items || defaults.deliverables.items).map((item, i) => withDefaults(item, defaults.deliverables.items[i] || {}))
   const processCopy = copy?.process
   const process = withDefaults(processCopy, defaults.process)
   const processItems = (process.items || defaults.process.items).map((item, i) => withDefaults(item, defaults.process.items[i] || {}))
+  const faqCopy = copy?.faq
+  const faq = withDefaults(faqCopy, defaults.faq)
+  const faqItems = (faq.items || defaults.faq.items).map((item, i) => withDefaults(item, defaults.faq.items[i] || {}))
   const finalCopy = copy?.finalCta
   const finalCta = withDefaults(finalCopy, defaults.finalCta)
+  const dashMetrics = finalCta.dashboardMetrics?.length ? finalCta.dashboardMetrics : defaults.finalCta.dashboardMetrics
   const sheetCopy = copy?.sheet
   const sheet = withDefaults(sheetCopy, defaults.sheet)
 
@@ -383,6 +392,7 @@ export default function TrazabilidadComercial({ copy }) {
               <div className="hero-ctas">
                 <button className="v4-btn v4-btn-pri" data-cta="hero" data-tina-field={tf(heroCopy, 'cta')} onClick={goToForm}>{hero.cta}</button>
               </div>
+              <HeroTrust hero={hero} heroCopy={heroCopy} />
             </div>
 
             <div className="tc-form-card" id="contacto" ref={cardRef} aria-labelledby="tch-title">
@@ -405,6 +415,8 @@ export default function TrazabilidadComercial({ copy }) {
         </section>
       </div>
 
+      <SymptomsSection data={symptoms} tina={symptomsCopy} items={symptomItems} />
+
       <section className="tc-light tc-deliverables" id="que-incluye">
         <div className="v4-wrap">
           <div className="tc-head">
@@ -416,12 +428,15 @@ export default function TrazabilidadComercial({ copy }) {
             {deliverableItems.map((item, i) => {
               const itemCopy = deliverablesCopy?.items?.[i]
               return (
-                <article className="tc-deliverable" key={i}>
+                <article className={`tc-deliverable${item.icon === 'chart' ? ' is-featured' : ''}`} key={i}>
                   <span className="tc-deliverable-ic" data-tina-field={tf(itemCopy, 'icon')}><DeliverableIcon name={item.icon} /></span>
                   <div>
                     <h3 data-tina-field={tf(itemCopy, 'title')}>{item.title}</h3>
                     <p data-tina-field={tf(itemCopy, 'text')}>{item.text}</p>
                   </div>
+                  {item.icon === 'chart' && (
+                    <DashboardMock compact title={item.title} note={finalCta.dashboardNote} metrics={dashMetrics} />
+                  )}
                 </article>
               )
             })}
@@ -434,6 +449,8 @@ export default function TrazabilidadComercial({ copy }) {
       {/* TODO: real case from Manya — add the cases section only with approved real cases (figures, clients and logos must be real). */}
       {/* TODO: real case from Manya — add testimonials only with a real approved quote, name, role and photo. */}
 
+      <FaqSection data={faq} tina={faqCopy} items={faqItems} />
+
       <section className="tc-final">
         <div className="v4-wrap tc-final-inner">
           <div className="tc-final-copy">
@@ -441,6 +458,7 @@ export default function TrazabilidadComercial({ copy }) {
             <p className="tc-lead" data-tina-field={tf(finalCopy, 'body')}>{finalCta.body}</p>
             <button className="v4-btn v4-btn-pri" data-tina-field={tf(finalCopy, 'button')} onClick={() => openBook('final')}>{finalCta.button}</button>
           </div>
+          <DashboardMock title={finalCta.dashboardTitle} note={finalCta.dashboardNote} metrics={dashMetrics} chartLabel={finalCta.dashboardChartLabel} tina={finalCopy} />
         </div>
       </section>
 

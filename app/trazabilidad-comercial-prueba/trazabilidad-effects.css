@@ -99,3 +99,20 @@
 @media (prefers-reduced-motion: reduce) {
   .tc-page :is(.v4-btn, .ps-next):active { transform: none; }
 }
+
+/* ---------- symptoms, FAQ and dashboard: same hover layer, no scroll reveal ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .tc-page .tc-symptom {
+    transition: translate var(--m-out) var(--m-ease), border-color var(--m-out) var(--m-ease), background-color var(--m-out) var(--m-ease);
+  }
+  /* FAQ answers open with grid rows 0fr -> 1fr (works on iPhone Safari, unlike interpolate-size) */
+  .tc-page .tc-faq-a { transition: grid-template-rows .36s var(--ease); }
+  .tc-page .tc-faq-item button svg { transition: rotate .36s var(--ease), background-color var(--m-out) var(--m-ease), color var(--m-out) var(--m-ease); }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .tc-page .tc-symptom:hover {
+    translate: 0 -2px; transition-duration: var(--m-card-in);
+    border-color: rgba(143, 208, 255, .3); background-color: rgba(255, 255, 255, .06);
+  }
+  .tc-page .tc-faq-item:not([data-open]) button:hover svg { background: #cfe0f7; transition-duration: var(--m-in), var(--m-in), var(--m-in); }
+}
