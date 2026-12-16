@@ -54,7 +54,7 @@ function Wires({ name }) {
     <svg className={`jny-wires jny-wires-${name}`} viewBox={`0 0 ${vb[0]} ${vb[1]}`} preserveAspectRatio="none" aria-hidden="true" focusable="false">
       <path className="jny-wire-capi" d={capi} />
       {SUB_WIRES.map(([k, a, b]) => (
-        <path key={k} className="jny-wire jny-wire-sub" d={curve(at[a], at[b], subDir)} />
+        <path key={k} className="jny-wire jny-wire-sub" pathLength="1" d={curve(at[a], at[b], subDir)} />
       ))}
       {MAIN_WIRES.map(([k, a, b]) => (
         <path key={k} data-wire={k} className={`jny-wire jny-wire-${k}`} d={curve(at[a], at[b], dir)} />

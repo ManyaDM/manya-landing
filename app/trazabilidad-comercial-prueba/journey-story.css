@@ -44,8 +44,9 @@
 .tc-page .tc-journey .jny-wire { stroke: rgba(143, 208, 255, .34); stroke-width: 2px; transition: stroke .5s ease, opacity .45s ease; }
 .tc-page .tc-journey .jny-stage[data-state="0"] :is(.jny-wire-wa-crm, .jny-wire-crm-sale) { stroke: rgba(255, 0, 110, .6); stroke-dasharray: 3 7; }
 .tc-page .tc-journey .jny-stage:not([data-state="0"]) .jny-wire:not(.jny-wire-sub) { stroke: rgba(59, 164, 255, .8); }
-.tc-page .tc-journey .jny-wire-sub { stroke-dasharray: 4 6; opacity: 0; }
-.tc-page .tc-journey .jny-stage:not([data-state="0"]) .jny-wire-sub { opacity: 1; stroke: rgba(143, 208, 255, .55); }
+/* sub-node cables grow out of their node when Manya connects them (drawn, so not non-scaling) */
+.tc-page .tc-journey .jny-wires path.jny-wire-sub { vector-effect: none; stroke-dasharray: 1; stroke-dashoffset: 1; stroke: rgba(143, 208, 255, .6); stroke-width: 1.6px; transition: stroke-dashoffset .5s var(--ease); }
+.tc-page .tc-journey .jny-stage:not([data-state="0"]) .jny-wire-sub { stroke-dashoffset: 0; }
 /* conversions return to Meta (CAPI) once Manya connects the CRM */
 .tc-page .tc-journey .jny-wire-capi { stroke: rgba(255, 0, 110, .65); stroke-width: 1.6px; stroke-dasharray: 2 8; opacity: 0; transition: opacity .5s ease; }
 .tc-page .tc-journey .jny-stage:not([data-state="0"]) .jny-wire-capi { opacity: 1; }
@@ -99,7 +100,7 @@
   font-size: .66rem; font-weight: 600; text-align: center; white-space: normal;
 }
 .tc-page .tc-journey .jny-node.is-sub { opacity: 0; transform: translate(-50%, -50%) scale(.7); transition: opacity .4s ease, transform .5s var(--ease); }
-.tc-page .tc-journey .jny-stage:not([data-state="0"]) .jny-node.is-sub { opacity: 1; transform: translate(-50%, -50%); transition-delay: .15s; }
+.tc-page .tc-journey .jny-stage:not([data-state="0"]) .jny-node.is-sub { opacity: 1; transform: translate(-50%, -50%); }
 
 /* status badges: ✓ on the nodes that work, «!» where the origin gets lost */
 .tc-page .tc-journey .jny-badge {
@@ -116,6 +117,28 @@
 .tc-page .tc-journey .jny-stage[data-state="0"] .jny-node-whatsapp .jny-badge::before { content: "!"; }
 .tc-page .tc-journey .jny-stage[data-state="0"] :is(.jny-node-crm, .jny-node-sale) .jny-node-box { opacity: .6; filter: saturate(.2); }
 .tc-page .tc-journey .jny-stage[data-state="2"] .jny-node-sale .jny-node-box { box-shadow: 0 0 0 6px rgba(35, 150, 254, .2), 0 16px 30px -18px rgba(3, 8, 20, .95); }
+
+/* a lead going through lights its node for a moment (set by journeyEngine.js) */
+.tc-page .tc-journey .jny-node-box[data-hit] { transition-duration: .4s, .4s, .12s; }
+.tc-page .tc-journey .jny-node-box[data-hit="a"] { box-shadow: 0 0 0 4px rgba(255, 0, 110, .42), 0 0 22px rgba(255, 0, 110, .45); }
+.tc-page .tc-journey .jny-node-box[data-hit="b"] { box-shadow: 0 0 0 4px rgba(35, 150, 254, .42), 0 0 22px rgba(35, 150, 254, .45); }
+.tc-page .tc-journey .jny-node-box[data-hit="lost"] { box-shadow: 0 0 0 4px rgba(138, 156, 192, .3); }
+
+/* entering «Manya conecta»: the checks, cables and sub-nodes light up in order, following the pulse */
+.tc-page .tc-journey .jny-stage:not([data-state="0"]) .jny-node-web :is(.jny-badge) { transition-delay: .2s; }
+.tc-page .tc-journey .jny-stage:not([data-state="0"]) .jny-node-whatsapp .jny-badge { transition-delay: .45s; }
+.tc-page .tc-journey .jny-stage:not([data-state="0"]) .jny-node-crm .jny-badge { transition-delay: .7s; }
+.tc-page .tc-journey .jny-stage:not([data-state="0"]) .jny-node-sale .jny-badge { transition-delay: .92s; }
+/* only the fade-in waits (opacity, filter); the glow of a passing lead stays immediate (box-shadow) */
+.tc-page .tc-journey .jny-stage:not([data-state="0"]) .jny-node-crm .jny-node-box { transition-delay: .7s, .7s, 0s; }
+.tc-page .tc-journey .jny-stage:not([data-state="0"]) .jny-node-sale .jny-node-box { transition-delay: .92s, .92s, 0s; }
+.tc-page .tc-journey .jny-stage:not([data-state="0"]) .jny-wire-web-wa { transition-delay: .2s; }
+.tc-page .tc-journey .jny-stage:not([data-state="0"]) .jny-wire-wa-crm { transition-delay: .45s; }
+.tc-page .tc-journey .jny-stage:not([data-state="0"]) .jny-wire-crm-sale { transition-delay: .7s; }
+.tc-page .tc-journey .jny-stage:not([data-state="0"]) .jny-wire-sub { transition-delay: .3s; }
+.tc-page .tc-journey .jny-stage:not([data-state="0"]) .jny-node-gtm { transition-delay: .55s; }
+.tc-page .tc-journey .jny-stage:not([data-state="0"]) .jny-node-ga4 { transition-delay: .75s; }
+.tc-page .tc-journey .jny-stage:not([data-state="0"]) .jny-wire-capi { transition-delay: 1s; }
 
 /* sale output: «¿De qué campaña vino?» in «Hoy», sales grouped by campaign with traceability */
 .tc-page .tc-journey .jny-sale-out {
@@ -146,8 +169,10 @@
 .tc-page .tc-journey .jny-camp s { display: block; height: 100%; border-radius: inherit; transform-origin: left center; transform: scaleX(0); transition: transform .9s var(--ease) .3s; }
 .tc-page .tc-journey .jny-camp.is-a :is(i, s) { background: var(--rose); }
 .tc-page .tc-journey .jny-camp.is-b :is(i, s) { background: var(--blue); }
-.tc-page .tc-journey .jny-stage[data-state="2"] .jny-camp.is-a s { transform: scaleX(.78); }
-.tc-page .tc-journey .jny-stage[data-state="2"] .jny-camp.is-b s { transform: scaleX(.46); }
+.tc-page .tc-journey .jny-stage[data-state="2"] .jny-camp.is-a s { transform: scaleX(var(--fa, .78)); }
+.tc-page .tc-journey .jny-stage[data-state="2"] .jny-camp.is-b s { transform: scaleX(var(--fb, .46)); }
+/* live: every sale that lands adds to its bar */
+.tc-page .tc-journey .jny-stage[data-engine] .jny-camp s { transition: transform .35s var(--ease); }
 
 /* canvas caption: the tools Manya configures, shown once they are in the flow */
 .tc-page .tc-journey .jny-tools-label {
