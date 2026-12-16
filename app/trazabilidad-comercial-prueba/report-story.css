@@ -63,7 +63,7 @@
 .tc-page .tc-report .rpt-thead,
 .tc-page .tc-report .rpt-row,
 .tc-page .tc-report .rpt-foot {
-  display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, .55fr) minmax(0, .8fr) minmax(0, .7fr) minmax(0, 1.1fr); gap: 16px; align-items: center;
+  display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .55fr) minmax(0, .8fr) minmax(0, .65fr) minmax(0, .85fr); gap: 20px; align-items: center;
 }
 .tc-page .tc-report .rpt-date { color: #7a88a6; font-weight: 600; white-space: nowrap; }
 /* where the lead wrote from: the channel the campaign gets lost in */
@@ -78,7 +78,7 @@
   max-width: none; margin: 0; padding: 8px 0; border-bottom: 1px solid #edf2f9;
   color: #7a88a6; font-size: .66rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
 }
-.tc-page .tc-report .rpt-thead .is-camp { transition: color .3s ease; }
+.tc-page .tc-report .rpt-thead .is-camp { padding-left: 12px; transition: color .3s ease; }
 .tc-page .tc-report .rpt-window[data-state="0"] .rpt-thead .is-camp { color: var(--rose); }
 .tc-page .tc-report .rpt-body { position: relative; height: calc(var(--rows) * var(--rh)); }
 .tc-page .tc-report .rpt-row {
@@ -140,7 +140,7 @@
 .tc-page .tc-report .rpt-blind .rpt-meter em { grid-column: 1 / -1; display: block; height: 8px; border-radius: 999px; background: rgba(255, 0, 110, .14); overflow: hidden; }
 .tc-page .tc-report .rpt-blind .rpt-meter s { display: block; height: 100%; border-radius: inherit; background: #16a34a; transform: scaleX(var(--t, 0)); transform-origin: left center; transition: transform .5s var(--ease); }
 /* «Hoy»: the empty campaign column is tinted, so the eye goes to the gap */
-.tc-page .tc-report .rpt-camp { margin-inline: 0 -8px; padding-inline: 12px 8px; transition: background-color .4s ease; }
+.tc-page .tc-report .rpt-camp { padding-inline: 12px 8px; transition: background-color .4s ease; }
 .tc-page .tc-report .rpt-window[data-state="0"] .rpt-camp { background: rgba(255, 0, 110, .05); }
 
 /* totals per campaign: empty bars until «Con trazabilidad» */
@@ -151,7 +151,7 @@
 .tc-page .tc-report .rpt-sum li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; align-items: center; font-size: .84rem; }
 .tc-page .tc-report .rpt-sum li em { grid-column: 1 / -1; grid-row: 2; }
 .tc-page .tc-report .rpt-sum-name { font-weight: 800; white-space: nowrap; }
-.tc-page .tc-report .rpt-sum-name small { margin-left: 8px; color: #7a88a6; font-size: .74rem; font-weight: 700; }
+.tc-page .tc-report .rpt-sum-name small { display: block; margin-top: 2px; color: #7a88a6; font-size: .72rem; font-weight: 600; }
 .tc-page .tc-report .rpt-sum em { display: block; height: 10px; border-radius: 999px; background: #e7eefa; overflow: hidden; }
 .tc-page .tc-report .rpt-sum s { display: block; height: 100%; border-radius: inherit; transform: scaleX(0); transform-origin: left center; transition: transform .9s var(--ease); }
 .tc-page .tc-report .rpt-sum li.is-a s { background: var(--rose); }
@@ -181,8 +181,16 @@
 @media (min-width: 920px) {
   /* totals beside the table, like the side panel of a report */
   .tc-page .tc-report .rpt-main { grid-template-columns: minmax(0, 1fr) clamp(240px, 24vw, 320px); }
-  .tc-page .tc-report .rpt-sum { align-content: center; padding: 20px 22px; border-top: 0; border-left: 1px solid #e2eaf6; }
-  .tc-page .tc-report .rpt-verdict { margin-top: 18px; }
+  /* side panel: heading on top, the conclusion at the bottom (level with the total row), no floating block */
+  .tc-page .tc-report .rpt-sum { align-items: stretch; padding: 18px 22px 16px; border-top: 0; border-left: 1px solid #e2eaf6; }
+  .tc-page .tc-report :is(.rpt-blind, .rpt-totals) { display: flex; flex-direction: column; }
+  .tc-page .tc-report .rpt-sum ul { gap: 22px; margin-top: 6px; }
+  .tc-page .tc-report .rpt-blind strong { margin-top: 8px; }
+  /* the main block sits in the middle of the panel; meter / conclusion close it at the bottom */
+  .tc-page .tc-report :is(.rpt-blind, .rpt-totals) > .rpt-sum-title,
+  .tc-page .tc-report .rpt-blind .rpt-meter,
+  .tc-page .tc-report .rpt-verdict { margin-top: auto; }
+  .tc-page .tc-report .rpt-verdict { padding-top: 14px; border-top: 1px solid #e2eaf6; }
 }
 @media (min-width: 920px) {
   .tc-page .tc-report .rpt-stack-states { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -232,7 +240,7 @@
   .tc-page .tc-report .rpt-texts { display: grid; }
   .tc-page .tc-report .rpt-text { grid-area: 1 / 1; visibility: hidden; opacity: 0; transform: translateY(8px); transition: opacity .2s ease, transform .3s var(--ease), visibility 0s linear .2s; }
   .tc-page .tc-report .rpt-text[data-on] { visibility: visible; opacity: 1; transform: none; transition: opacity .45s ease .1s, transform .5s var(--ease) .1s, visibility 0s; }
-  .tc-page .tc-report .rpt-text { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 4px 28px; align-items: center; }
+  .tc-page .tc-report .rpt-text { display: grid; grid-template-columns: minmax(0, 21rem) minmax(0, 36rem); gap: 4px 36px; align-items: center; }
   .tc-page .tc-report .rpt-text h3 { margin: 0; font-size: clamp(1.1rem, 1.7vw, 1.5rem); }
   .tc-page .tc-report .rpt-text p { margin: 0; font-size: .92rem; line-height: 1.45; }
   @media (max-width: 1180px) {

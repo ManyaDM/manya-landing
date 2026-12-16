@@ -209,7 +209,8 @@
     "channelWhatsapp": "WhatsApp",
     "channelWeb": "Formulario",
     "totalLabel": "Total del mes · {n} ventas",
-    "trackedLabel": "Ventas con campaña"
+    "trackedLabel": "Ventas con campaña",
+    "campaignCount": "{n} ventas · {p}% del total"
   },
   "formCard": {
     "title": "Agenda tu reunión",

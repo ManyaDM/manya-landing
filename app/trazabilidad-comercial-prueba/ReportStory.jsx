@@ -179,7 +179,7 @@ function Report({ copy, tina, state, filled, count, logos }) {
             <ul>
               {groups.map((g) => (
                 <li key={g.name} className={`is-${g.tone}`} style={{ '--w': (g.total / top).toFixed(3) }}>
-                  <span className="rpt-sum-name">{g.name}<small>{Math.round((g.total / sum) * 100)}%</small></span>
+                  <span className="rpt-sum-name">{g.name}<small>{(copy.campaignCount || '').replace('{n}', g.count).replace('{p}', Math.round((g.total / sum) * 100))}</small></span>
                   <em aria-hidden="true"><s /></em>
                   <b>{state === 2 ? money(g.total * count) : '—'}</b>
                 </li>

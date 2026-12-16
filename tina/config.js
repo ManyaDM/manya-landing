@@ -697,6 +697,7 @@ export default defineConfig({
               { type: 'string', name: 'totalLabel', label: 'Reporte: fila de total (usa {n})' },
               { type: 'string', name: 'trackedLabel', label: 'Reporte: medidor de ventas con campaña' },
               { type: 'string', name: 'totalsTitle', label: 'Reporte: título de los totales' },
+              { type: 'string', name: 'campaignCount', label: 'Reporte: ventas por campaña (usa {n} y {p})' },
               { type: 'string', name: 'verdict', label: 'Reporte: conclusión' },
             ],
           },
