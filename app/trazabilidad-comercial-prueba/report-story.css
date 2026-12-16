@@ -219,9 +219,11 @@
 
   /* progress: three labels, the current one white with a pink line that fills with the scroll */
   .tc-page .tc-report .rpt-steps { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
-  .tc-page .tc-report .rpt-steps li { flex: 1 1 0; min-width: 0; }
+  /* labels stay on one line so the three bars share a baseline; each step is as wide as its label */
+  .tc-page .tc-report .rpt-steps li { flex: 1 1 auto; min-width: 0; }
+  .tc-page .tc-report .rpt-steps li:first-child { flex-basis: 4.5rem; }
   .tc-page .tc-report .rpt-steps button {
-    position: relative; display: block; width: 100%; padding: 0 0 10px; border: 0; background: none; cursor: pointer;
+    position: relative; display: block; width: 100%; height: 100%; padding: 0 14px 10px 0; white-space: nowrap; border: 0; background: none; cursor: pointer;
     color: var(--on-navy-mute); font: inherit; font-size: .74rem; font-weight: 700; letter-spacing: .04em; text-align: left; text-transform: uppercase;
     transition: color .3s ease;
   }
