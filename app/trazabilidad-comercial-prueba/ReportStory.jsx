@@ -54,22 +54,38 @@ function groupByCampaign(rows) {
   return out
 }
 
+// Soft avatar colors, one per row (light background, dark initial)
+const AVATARS = [
+  ['#ffe4ef', '#c4005a'], ['#e1efff', '#0b5fb8'], ['#e6f7ec', '#15803d'], ['#fff1dc', '#b45309'],
+  ['#efe8ff', '#6d28d9'], ['#e0f6f6', '#0f766e'], ['#fde8e8', '#b91c1c'], ['#e8ecf6', '#3a4a6d'],
+]
+
+// Lucide app-window (ISC): a lead that came from the web form
+const WEB_ICON = (
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <rect x="2" y="4" width="20" height="16" rx="2" /><path d="M10 4v4M2 8h20M6 4v4" />
+  </svg>
+)
+
 function Report({ copy, tina, state, filled, count, logos }) {
   const rows = copy.rows || []
   const cols = copy.cols || []
+  const tools = copy.tools || []
   const groups = groupByCampaign(rows)
   const top = Math.max(1, ...groups.map((g) => g.total))
+  const sum = rows.reduce((v, row) => v + (Number(row.amount) || 0), 0) || 1
   const tone = Object.fromEntries(groups.map((g) => [g.name, g.tone]))
   // «Con trazabilidad»: rows sort by campaign (best first), then by amount
   const order = rows
     .map((row, i) => ({ i, g: groups.findIndex((x) => x.name === row.campaign), amount: Number(row.amount) || 0 }))
     .sort((a, b) => a.g - b.g || b.amount - a.amount)
     .map((x) => x.i)
-  const tools = copy.tools || []
   // «Hoy» and «Manya conecta»: money sold without a campaign, going down as the cells fill
   const blindRows = state === 2 ? [] : rows.slice(filled)
   const blind = blindRows.reduce((v, row) => v + (Number(row.amount) || 0), 0)
+  const tracked = Math.round(((sum - blind) / sum) * 100)
   const blindCount = (copy.blindCount || '').replace('{n}', blindRows.length).replace('{total}', rows.length)
+  const colClass = ['is-name', 'is-date', 'is-channel', 'is-amount', 'is-camp']
 
   return (
     <div className="rpt-window" data-state={state} style={{ '--rows': rows.length }}>
@@ -78,84 +94,100 @@ function Report({ copy, tina, state, filled, count, logos }) {
         <b data-tina-field={tf(tina, 'reportTitle')}>{copy.reportTitle}</b>
         <span className="rpt-tag" data-tina-field={tf(tina, 'reportTag')}>{copy.reportTag}</span>
         <div className="rpt-tools">
-        <span className="rpt-tools-label">
-          <span className="is-off" data-tina-field={tf(tina, 'reportOff')}>{copy.reportOff}</span>
-          <span className="is-on" data-tina-field={tf(tina, 'reportOn')}>{copy.reportOn}</span>
-        </span>
-        <ul>
-          {tools.map((tool, i) => (
-            <li key={i} style={{ '--i': i }} title={tool.name}>
-              <img src={tool.src} alt={tool.name} width="18" height="18" loading="lazy" decoding="async" />
-            </li>
-          ))}
-        </ul>
+          <span className="rpt-tools-label">
+            <span className="is-off" data-tina-field={tf(tina, 'reportOff')}>{copy.reportOff}</span>
+            <span className="is-on" data-tina-field={tf(tina, 'reportOn')}>{copy.reportOn}</span>
+          </span>
+          <ul>
+            {tools.map((tool, i) => (
+              <li key={i} style={{ '--i': i }} title={tool.name}>
+                <img src={tool.src} alt={tool.name} width="18" height="18" loading="lazy" decoding="async" />
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
 
       {/* the table takes the window; the totals sit beside it on wide screens and under it on phones */}
       <div className="rpt-main">
-      <div className="rpt-table" role="table" aria-label={copy.reportTitle}>
-        <div className="rpt-thead" role="row">
-          {cols.map((col, i) => (
-            <span key={i} role="columnheader" className={i === cols.length - 1 ? 'is-camp' : i === 1 ? 'is-date' : undefined} data-tina-field={tf(tina, 'cols', i)}>{col}</span>
-          ))}
-        </div>
-        <div className="rpt-body" role="rowgroup">
-          {rows.map((row, i) => {
-            const isFilled = i < filled
-            const t = tone[row.campaign]
-            return (
-              <div
-                key={i}
-                className="rpt-row"
-                role="row"
-                data-filled={isFilled ? '' : undefined}
-                data-tone={t}
-                style={{ '--pos': state === 2 ? order.indexOf(i) : i }}
-              >
-                <span role="cell" className="rpt-name">
-                  <i aria-hidden="true">{(row.name || '?').slice(0, 1)}</i>
-                  <span data-tina-field={tf(tina?.rows?.[i], 'name')}>{row.name}</span>
-                </span>
-                <span role="cell" className="rpt-date" data-tina-field={tf(tina?.rows?.[i], 'date')}>{row.date}</span>
-                <span role="cell" className="rpt-amount" data-tina-field={tf(tina?.rows?.[i], 'amount')}>{money(row.amount)}</span>
-                <span role="cell" className="rpt-camp">
-                  <span className="rpt-empty" aria-hidden={isFilled ? 'true' : undefined}>
-                    <span className="rpt-sr" data-tina-field={tf(tina, 'emptyCell')}>{copy.emptyCell}</span>
-                    <b aria-hidden="true">?</b>
+        <div className="rpt-table" role="table" aria-label={copy.reportTitle}>
+          <div className="rpt-thead" role="row">
+            {cols.map((col, i) => (
+              <span key={i} role="columnheader" className={colClass[i]} data-tina-field={tf(tina, 'cols', i)}>{col}</span>
+            ))}
+          </div>
+          <div className="rpt-body" role="rowgroup">
+            {rows.map((row, i) => {
+              const isFilled = i < filled
+              const t = tone[row.campaign]
+              const [bg, fg] = AVATARS[i % AVATARS.length]
+              const web = row.channel === 'web'
+              return (
+                <div
+                  key={i}
+                  className="rpt-row"
+                  role="row"
+                  data-filled={isFilled ? '' : undefined}
+                  data-tone={t}
+                  style={{ '--pos': state === 2 ? order.indexOf(i) : i }}
+                >
+                  <span role="cell" className="rpt-name">
+                    <i aria-hidden="true" style={{ background: bg, color: fg }}>{(row.name || '?').slice(0, 1)}</i>
+                    <span data-tina-field={tf(tina?.rows?.[i], 'name')}>{row.name}</span>
                   </span>
-                  <span className={`rpt-chip is-${t}`} aria-hidden={isFilled ? undefined : 'true'}>
-                    <img src={logos[row.source] || logos.meta} alt="" width="14" height="14" loading="lazy" decoding="async" />
-                    <span data-tina-field={tf(tina?.rows?.[i], 'campaign')}>{row.campaign}</span>
+                  <span role="cell" className="rpt-date" data-tina-field={tf(tina?.rows?.[i], 'date')}>{row.date}</span>
+                  <span role="cell" className={`rpt-channel ${web ? 'is-web' : 'is-wa'}`}>
+                    {web ? WEB_ICON : <img src={tools[3]?.src || '/trazabilidad-comercial/whatsapp.svg'} alt="" width="14" height="14" loading="lazy" decoding="async" />}
+                    <span data-tina-field={tf(tina, web ? 'channelWeb' : 'channelWhatsapp')}>{web ? copy.channelWeb : copy.channelWhatsapp}</span>
                   </span>
-                  <i className={`rpt-lead is-${t}`} aria-hidden="true" />
-                </span>
-              </div>
-            )
-          })}
+                  <span role="cell" className="rpt-amount" data-tina-field={tf(tina?.rows?.[i], 'amount')}>{money(row.amount)}</span>
+                  <span role="cell" className="rpt-camp">
+                    <span className="rpt-empty" aria-hidden={isFilled ? 'true' : undefined}>
+                      <b aria-hidden="true">?</b>
+                      <span data-tina-field={tf(tina, 'emptyCell')}>{copy.emptyCell}</span>
+                    </span>
+                    <span className={`rpt-chip is-${t}`} aria-hidden={isFilled ? undefined : 'true'}>
+                      <img src={logos[row.source] || logos.meta} alt="" width="14" height="14" loading="lazy" decoding="async" />
+                      <span data-tina-field={tf(tina?.rows?.[i], 'campaign')}>{row.campaign}</span>
+                    </span>
+                    <i className={`rpt-lead is-${t}`} aria-hidden="true" />
+                  </span>
+                </div>
+              )
+            })}
+          </div>
+          <div className="rpt-foot" role="row">
+            <span role="cell" data-tina-field={tf(tina, 'totalLabel')}>{(copy.totalLabel || '').replace('{n}', rows.length)}</span>
+            <span role="cell" className="rpt-amount">{money(sum)}</span>
+          </div>
         </div>
-      </div>
 
-      <div className="rpt-sum" data-blind={blindRows.length ? '' : undefined}>
-        <div className="rpt-blind" aria-live="off">
-          <span className="rpt-sum-title" data-tina-field={tf(tina, 'blindLabel')}>{copy.blindLabel}</span>
-          <strong>{money(blind)}</strong>
-          <span className="rpt-blind-count" data-tina-field={tf(tina, 'blindCount')}>{blindCount}</span>
-        </div>
-        <div className="rpt-totals">
-        <span className="rpt-sum-title" data-tina-field={tf(tina, 'totalsTitle')}>{copy.totalsTitle}</span>
-        <ul>
-          {groups.map((g) => (
-            <li key={g.name} className={`is-${g.tone}`} style={{ '--w': (g.total / top).toFixed(3) }}>
-              <span className="rpt-sum-name">{g.name}</span>
+        <div className="rpt-sum" data-blind={blindRows.length ? '' : undefined}>
+          <div className="rpt-blind">
+            <span className="rpt-sum-title" data-tina-field={tf(tina, 'blindLabel')}>{copy.blindLabel}</span>
+            <strong>{money(blind)}</strong>
+            <span className="rpt-blind-count" data-tina-field={tf(tina, 'blindCount')}>{blindCount}</span>
+            {/* how much of the month already carries its campaign: 0% in «Hoy», it grows with each row */}
+            <div className="rpt-meter" style={{ '--t': tracked / 100 }}>
+              <span data-tina-field={tf(tina, 'trackedLabel')}>{copy.trackedLabel}</span>
+              <b>{tracked}%</b>
               <em aria-hidden="true"><s /></em>
-              <b>{state === 2 ? money(g.total * count) : '—'}</b>
-            </li>
-          ))}
-        </ul>
-        <p className="rpt-verdict" data-tina-field={tf(tina, 'verdict')}>{copy.verdict}</p>
+            </div>
+          </div>
+          <div className="rpt-totals">
+            <span className="rpt-sum-title" data-tina-field={tf(tina, 'totalsTitle')}>{copy.totalsTitle}</span>
+            <ul>
+              {groups.map((g) => (
+                <li key={g.name} className={`is-${g.tone}`} style={{ '--w': (g.total / top).toFixed(3) }}>
+                  <span className="rpt-sum-name">{g.name}<small>{Math.round((g.total / sum) * 100)}%</small></span>
+                  <em aria-hidden="true"><s /></em>
+                  <b>{state === 2 ? money(g.total * count) : '—'}</b>
+                </li>
+              ))}
+            </ul>
+            <p className="rpt-verdict" data-tina-field={tf(tina, 'verdict')}>{copy.verdict}</p>
+          </div>
         </div>
-      </div>
       </div>
     </div>
   )

@@ -673,7 +673,7 @@ export default defineConfig({
               { type: 'string', name: 'reportTag', label: 'Reporte: etiqueta de la ventana' },
               { type: 'string', name: 'reportOff', label: 'Reporte: herramientas sin conectar' },
               { type: 'string', name: 'reportOn', label: 'Reporte: herramientas conectadas' },
-              { type: 'string', name: 'cols', label: 'Reporte: columnas (Cliente, Fecha, Monto, Campaña)', list: true },
+              { type: 'string', name: 'cols', label: 'Reporte: columnas (Cliente, Fecha, Llegó por, Monto, Campaña)', list: true },
               {
                 type: 'object',
                 name: 'rows',
@@ -683,6 +683,7 @@ export default defineConfig({
                 fields: [
                   { type: 'string', name: 'name', label: 'Cliente' },
                   { type: 'string', name: 'date', label: 'Fecha' },
+                  { type: 'string', name: 'channel', label: 'Llegó por', options: ['whatsapp', 'web'] },
                   { type: 'number', name: 'amount', label: 'Monto (S/)' },
                   { type: 'string', name: 'source', label: 'Fuente', options: ['meta', 'google'] },
                   { type: 'string', name: 'campaign', label: 'Campaña' },
@@ -691,6 +692,10 @@ export default defineConfig({
               { type: 'string', name: 'emptyCell', label: 'Reporte: celda sin campaña' },
               { type: 'string', name: 'blindLabel', label: 'Reporte: ventas sin campaña (título)' },
               { type: 'string', name: 'blindCount', label: 'Reporte: ventas sin campaña (usa {n} y {total})' },
+              { type: 'string', name: 'channelWhatsapp', label: 'Reporte: canal WhatsApp' },
+              { type: 'string', name: 'channelWeb', label: 'Reporte: canal formulario web' },
+              { type: 'string', name: 'totalLabel', label: 'Reporte: fila de total (usa {n})' },
+              { type: 'string', name: 'trackedLabel', label: 'Reporte: medidor de ventas con campaña' },
               { type: 'string', name: 'totalsTitle', label: 'Reporte: título de los totales' },
               { type: 'string', name: 'verdict', label: 'Reporte: conclusión' },
             ],

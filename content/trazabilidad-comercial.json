@@ -131,6 +131,7 @@
     "cols": [
       "Cliente",
       "Fecha",
+      "Llegó por",
       "Monto",
       "Campaña"
     ],
@@ -138,6 +139,7 @@
       {
         "name": "María Torres",
         "date": "12 nov",
+        "channel": "whatsapp",
         "amount": 4200,
         "source": "meta",
         "campaign": "Campaña A"
@@ -145,6 +147,7 @@
       {
         "name": "Jorge Ríos",
         "date": "12 nov",
+        "channel": "web",
         "amount": 1800,
         "source": "google",
         "campaign": "Campaña B"
@@ -152,6 +155,7 @@
       {
         "name": "Lucía Paredes",
         "date": "13 nov",
+        "channel": "whatsapp",
         "amount": 6500,
         "source": "meta",
         "campaign": "Campaña A"
@@ -159,6 +163,7 @@
       {
         "name": "Carlos Mena",
         "date": "14 nov",
+        "channel": "web",
         "amount": 1400,
         "source": "google",
         "campaign": "Campaña B"
@@ -166,6 +171,7 @@
       {
         "name": "Ana Vargas",
         "date": "15 nov",
+        "channel": "whatsapp",
         "amount": 7700,
         "source": "meta",
         "campaign": "Campaña A"
@@ -173,6 +179,7 @@
       {
         "name": "Rosa Quispe",
         "date": "16 nov",
+        "channel": "whatsapp",
         "amount": 3900,
         "source": "meta",
         "campaign": "Campaña A"
@@ -180,6 +187,7 @@
       {
         "name": "Luis Castro",
         "date": "18 nov",
+        "channel": "web",
         "amount": 2100,
         "source": "google",
         "campaign": "Campaña B"
@@ -187,6 +195,7 @@
       {
         "name": "Paola Díaz",
         "date": "19 nov",
+        "channel": "whatsapp",
         "amount": 5200,
         "source": "meta",
         "campaign": "Campaña A"
@@ -196,7 +205,11 @@
     "totalsTitle": "Ventas por campaña",
     "verdict": "Ahora sabes dónde poner tu presupuesto.",
     "blindLabel": "Vendido sin saber de dónde",
-    "blindCount": "{n} de {total} ventas no dicen qué anuncio las trajo"
+    "blindCount": "{n} de {total} ventas no dicen qué anuncio las trajo",
+    "channelWhatsapp": "WhatsApp",
+    "channelWeb": "Formulario",
+    "totalLabel": "Total del mes · {n} ventas",
+    "trackedLabel": "Ventas con campaña"
   },
   "formCard": {
     "title": "Agenda tu reunión",
