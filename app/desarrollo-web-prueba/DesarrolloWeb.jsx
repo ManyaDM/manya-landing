@@ -202,6 +202,9 @@ export default function DesarrolloWeb({ copy }) {
   const [bookError, setBookError] = useState('')
   const [confirmation, setConfirmation] = useState(null)
   const [caseDot, setCaseDot] = useState(0)
+  // Rail on phones: lazy images beyond the edge only start loading once swiped into view, so the
+  // next two cards are requested ahead of the one being looked at.
+  const [pfLoadUpTo, setPfLoadUpTo] = useState(2)
   const [leadId] = useState(() => newId())
   const slotsLoadedRef = useRef(false)
   const sheetTitleRef = useRef(null)
@@ -221,10 +224,16 @@ export default function DesarrolloWeb({ copy }) {
   // Cards rise once when they enter the viewport (~18% visible). Without JS they simply stay visible.
   useEffect(() => {
     if (typeof IntersectionObserver === 'undefined') return undefined
-    const els = document.querySelectorAll('.dw-page .dw-build-card, .dw-page .dw-build-item, .dw-page .dw-buyer-card, .dw-page .pf-card')
+    // The portfolio is observed as one block: on phones it is a sideways rail, and cards beyond the
+    // edge never count as visible, so they would only fade in once already swiped into view.
+    const els = document.querySelectorAll('.dw-page .dw-build-card, .dw-page .dw-build-item, .dw-page .dw-buyer-card, .dw-page .pf-grid')
     const io = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
-        if (entry.isIntersecting) { entry.target.classList.add('in'); io.unobserve(entry.target) }
+        if (!entry.isIntersecting) return
+        const t = entry.target
+        if (t.classList.contains('pf-grid')) t.querySelectorAll('.pf-card').forEach((card) => card.classList.add('in'))
+        else t.classList.add('in')
+        io.unobserve(t)
       })
     }, { threshold: 0.18 })
     els.forEach((el) => io.observe(el))
@@ -518,12 +527,12 @@ export default function DesarrolloWeb({ copy }) {
             <h2 className="dw-h2" data-tina-field={tf(casesCopy, 'titleLead')}>{casesSection.titleLead} <span className="mark" data-tina-field={tf(casesCopy, 'titleAccent')}>{casesSection.titleAccent}</span></h2>
             <p className="dw-lead" data-tina-field={tf(casesCopy, 'lead')}>{casesSection.lead}</p>
           </div>
-          <ul className="pf-grid" ref={caseRailRef} onScroll={(e) => setCaseDot(centredCard(e.currentTarget))}>
+          <ul className="pf-grid" ref={caseRailRef} onScroll={(e) => { const i = centredCard(e.currentTarget); setCaseDot(i); setPfLoadUpTo((n) => Math.max(n, i + 2)) }}>
             {PORTFOLIO.map((site, i) => (
               <li className="pf-card" key={site.id} style={{ '--i': i }}>
                 <a className="pf-link" href={site.url} target="_blank" rel="noopener" aria-label={`${site.name} (abre el sitio en otra pestaña)`}>
                   <span className="pf-shot">
-                    <Image src={site.shot} alt="" width={1440} height={900} sizes="(min-width: 1200px) 330px, (min-width: 640px) 45vw, 84vw" />
+                    <Image src={site.shot} alt="" width={1440} height={900} loading={i <= pfLoadUpTo ? 'eager' : 'lazy'} sizes="(min-width: 1200px) 330px, (min-width: 640px) 45vw, 84vw" />
                   </span>
                   <span className="pf-meta">
                     <span className="pf-name">
