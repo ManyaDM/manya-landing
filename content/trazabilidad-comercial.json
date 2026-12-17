@@ -376,6 +376,26 @@
       }
     ]
   },
+  "brand": {
+    "title": "Así se vería tu venta medida.",
+    "caption": "Medición, CRM e IA con criterio.",
+    "menu": "Campañas · Leads · Ventas · Reportes",
+    "cards": [
+      {
+        "title": "Tu origen, claro",
+        "text": "De qué anuncio llegó cada lead, sin adivinar."
+      },
+      {
+        "title": "Tu embudo, a la vista",
+        "text": "Qué pasa con cada lead después del clic."
+      },
+      {
+        "title": "Tu inversión, medida",
+        "text": "Cuánto vende cada campaña, en soles."
+      }
+    ],
+    "cursors": "Medición · CRM · IA"
+  },
   "finalCta": {
     "titleLead": "¿Tus números te dicen",
     "titleAccent": "qué campaña vende?",

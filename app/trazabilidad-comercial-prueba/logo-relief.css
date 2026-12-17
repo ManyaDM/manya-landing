@@ -1,0 +1,278 @@
+/* /trazabilidad-comercial — brand moment (ported from Desarrollo Web): the logo builds the page. Base rules are the finished page
+   (no JS, no WebGL2 or reduced motion). The tall pinned track exists only where the scroll story can
+   run; there the engine moves the cursors, clips each [data-part] to its selection box and sets
+   --f (0 = drawn in outline, 1 = final colour) on it. */
+.tc-page .tc-relief {
+  --rule: 1; --logo-wire: 0; --logo-paint: 1; --logo-stroke: 0.144px;
+  --mock-head: 80px; --logo-w: 90px;
+  position: relative; background: var(--navy); color: #fff;
+}
+.tc-page .tc-relief-pin {
+  position: relative; overflow: clip; isolation: isolate;
+  /* Starts on the exact colour the hero ends with */
+  background: linear-gradient(180deg, var(--navy) 0%, var(--navy) 30%, var(--navy-deep) 100%);
+}
+.tc-page .tc-relief-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+/* ---------- the page ---------- */
+.tc-page .tc-mock {
+  position: relative; z-index: 1; display: flex; flex-direction: column;
+  width: min(var(--maxw), calc(100% - 2 * var(--gutter))); height: 100%; margin-inline: auto;
+  padding-bottom: clamp(20px, 4.5vh, 44px);
+}
+.tc-page .tc-mock-head { position: relative; flex: none; display: flex; align-items: center; justify-content: space-between; height: var(--mock-head); }
+.tc-page .tc-mock-slot { width: var(--logo-w); aspect-ratio: 3 / 1; }
+.tc-page .tc-mock-nav { display: flex; gap: clamp(18px, 2.4vw, 36px); }
+.tc-page .tc-menu-item { position: relative; display: inline-block; padding: 4px 2px; font-size: .9rem; font-weight: 600; line-height: 1.3; color: #fff; }
+.tc-page .tc-mock-rule {
+  position: absolute; inset: auto 0 0; height: 1px; background: rgba(143, 208, 255, .28);
+  transform: scaleX(var(--rule)); transform-origin: 0 50%;
+}
+.tc-page .tc-mock-hero {
+  flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .66fr);
+  gap: clamp(24px, 4vw, 64px); align-items: center;
+  padding-block: clamp(24px, 5vh, 56px);
+}
+.tc-page .tc-mock-copy { display: flex; flex-direction: column; align-items: flex-start; gap: clamp(16px, 2.6vh, 26px); }
+
+/* ---------- the page's image: a chart on a sheet of liquid glass ---------- */
+/* The engine bends the dots that pass behind the panel (uGlass), so the refraction is the same in every
+   browser; here go the frost, the tint, the bright rim and the chart. .tc-glass must not sit inside an
+   element with opacity: its backdrop would go blank. */
+.tc-page .tc-mock-visual { position: relative; width: 100%; aspect-ratio: 4 / 3; }
+.tc-page .tc-glass {
+  position: absolute; inset: 0; overflow: hidden; border-radius: 28px;
+  background:
+    radial-gradient(70% 80% at 100% 100%, rgba(255, 0, 110, .2), transparent 60%),
+    radial-gradient(90% 80% at 100% 110%, rgba(35, 150, 254, .28), transparent 62%),
+    linear-gradient(160deg, rgba(143, 208, 255, .1), rgba(11, 24, 48, .42));
+  -webkit-backdrop-filter: blur(2px) saturate(1.7) brightness(1.1);
+  backdrop-filter: blur(2px) saturate(1.7) brightness(1.1);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, .24), inset 0 -16px 32px -18px rgba(143, 208, 255, .4),
+    inset 14px 0 26px -22px rgba(255, 255, 255, .5), inset -14px 0 26px -22px rgba(143, 208, 255, .5),
+    0 38px 80px -24px rgba(3, 8, 20, .8), 0 12px 28px -18px rgba(3, 8, 20, .6);
+}
+/* The rim is almost white at the top-left and bottom-right corners, nearly invisible elsewhere */
+.tc-page .tc-glass::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.2px; pointer-events: none;
+  background: linear-gradient(135deg, rgba(255, 255, 255, .92), rgba(255, 255, 255, .1) 30%, rgba(255, 255, 255, .03) 64%, rgba(255, 255, 255, .72));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+/* A second, diffuse reflection follows the rim and gives the edge some thickness */
+.tc-page .tc-glass::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  box-shadow:
+    inset 5px 5px 9px -4px rgba(255, 255, 255, .5), inset -5px -5px 10px -4px rgba(255, 150, 195, .5),
+    inset 0 0 14px rgba(143, 208, 255, .22);
+}
+/* The chart is one line rising out of the glass: a soft blue glow, a white stroke and the area
+   fading down and right. The wireframe version is just the frame and the thin line. */
+.tc-page .tc-glass-wire { display: none; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.tc-page .tc-glass-wire :is(circle, path) { fill: none; stroke: var(--ice); stroke-width: 1.5px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.tc-page .tc-glass svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tc-page .tc-glass-cross path { fill: none; stroke: rgba(207, 232, 255, .16); stroke-width: 1px; stroke-dasharray: 6 8; vector-effect: non-scaling-stroke; }
+.tc-page .tc-glass-img :is(circle, path) { fill: rgba(255, 255, 255, .05); stroke: rgba(255, 255, 255, .4); stroke-width: 2px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+
+.tc-page .tc-mock-title {
+  position: relative; margin: 0; text-wrap: balance;
+  font-size: clamp(2.4rem, 5.4vw, 5rem); font-weight: 900; line-height: 1.16; letter-spacing: -.04em; /* the accent of «Á» clears the «Q» above */
+}
+.tc-page .tc-title-wire, .tc-page .tc-title-fill { display: block; }
+.tc-page .tc-title-wire {
+  visibility: hidden; color: transparent;
+  -webkit-text-stroke: 3px var(--ice); paint-order: stroke fill; /* the fill hides the inner half */
+}
+.tc-page .tc-title-fill { position: absolute; inset: 0; color: #fff; }
+
+.tc-page .tc-mock-sub {
+  position: relative; display: inline-block; max-width: 46ch;
+  color: var(--on-navy-soft); font-size: clamp(1.05rem, 1.5vw, 1.35rem); line-height: 1.4;
+}
+
+.tc-page .tc-mock-cta { position: relative; margin-top: 6px; }
+.tc-page .tc-cta-frame { display: none; position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.tc-page .tc-mock-cta .tc-cta { position: relative; z-index: 1; }
+.tc-page .tc-cta svg { display: none; }
+
+.tc-page .tc-mock-cards {
+  position: relative; flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0;
+  list-style: none; margin: 0; padding: 0; border-radius: 22px;
+  box-shadow: 0 32px 64px -24px rgba(3, 8, 20, calc(.8 * var(--bar, 1))), 0 8px 20px -16px rgba(3, 8, 20, calc(.6 * var(--bar, 1)));
+}
+/* One continuous rim for the whole bar, above the three segments */
+.tc-page .tc-mock-cards::before {
+  content: ""; position: absolute; inset: 0; z-index: 4; border-radius: inherit; padding: 1px; pointer-events: none; opacity: var(--bar, 1);
+  background: linear-gradient(135deg, rgba(255, 255, 255, .8), rgba(255, 255, 255, .1) 30%, rgba(255, 255, 255, .03) 66%, rgba(255, 255, 255, .58));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.tc-page .tc-card-wrap { position: relative; min-width: 0; }
+/* The outline has the shape of the finished bar: only the outer corners are round and neighbours share an edge */
+.tc-page .tc-card-frame { display: none; position: absolute; inset: 0; z-index: 3; pointer-events: none; border: 1.5px solid var(--ice); }
+.tc-page .tc-card-wrap + .tc-card-wrap .tc-card-frame { border-left: 0; }
+.tc-page .tc-mock-card {
+  position: relative; z-index: 1; display: flex; flex-direction: column; gap: 12px; min-width: 0;
+  height: 100%; padding: clamp(16px, 1.8vw, 24px);
+}
+/* Deeper navy glass: the bar reads as one piece, with a continuous rim and no internal borders. */
+.tc-page .tc-card-glass {
+  position: absolute; inset: 0; z-index: 0;
+  background: color-mix(in srgb, var(--navy-deep) 74%, transparent);
+  -webkit-backdrop-filter: blur(9px) saturate(1.35);
+  backdrop-filter: blur(9px) saturate(1.35);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), inset 0 -20px 34px -26px rgba(143, 208, 255, .16);
+}
+.tc-page .tc-card-wrap:first-child :is(.tc-card-glass, .tc-card-frame) { border-radius: 22px 0 0 22px; }
+.tc-page .tc-card-wrap:last-child :is(.tc-card-glass, .tc-card-frame) { border-radius: 0 22px 22px 0; }
+.tc-page .tc-card-wrap + .tc-card-wrap::before {
+  content: ""; position: absolute; z-index: 2; left: 0; top: 12%; bottom: 12%; width: 1px;
+  background: rgba(143, 208, 255, .22); opacity: var(--f, 1); pointer-events: none;
+}
+.tc-page .tc-card-icon { position: relative; z-index: 1; display: flex; flex: none; width: 28px; height: 28px; color: var(--rose); }
+.tc-page .tc-card-icon svg { display: block; width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tc-page .tc-card-body { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.tc-page .tc-card-title { position: relative; display: block; color: #fff; font-size: clamp(1rem, 1.35vw, 1.2rem); font-weight: 800; line-height: 1.2; letter-spacing: -.01em; }
+.tc-page .tc-card-title-wire { visibility: hidden; color: var(--ice); }
+.tc-page .tc-card-title-fill { position: absolute; inset: 0; color: #fff; }
+.tc-page .tc-card-text { position: relative; display: block; color: var(--alice); font-size: .92rem; line-height: 1.45; }
+.tc-page .tc-card-lines { display: none; }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .tc-page .tc-card-glass { background: color-mix(in srgb, var(--navy-deep) 94%, transparent); }
+}
+
+/* ---------- logo (outline + fill) ---------- */
+.tc-page .tc-mock-logo {
+  position: absolute; left: max(var(--gutter), calc((100% - var(--maxw)) / 2));
+  top: calc((var(--mock-head) - var(--logo-w) / 3) / 2);
+  width: var(--logo-w); aspect-ratio: 3 / 1; pointer-events: none;
+}
+.tc-page .tc-logo-svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.tc-page .tc-logo-outline path { fill: none; stroke: var(--ice); stroke-width: var(--logo-stroke); stroke-linejoin: round; stroke-dasharray: 1.1 2; stroke-dashoffset: 1.1; opacity: 0; }
+.tc-page .tc-logo-fill path { fill: var(--blue); opacity: 1; }
+
+/* ---------- wireframe borders ---------- */
+.tc-page .tc-wire {
+  display: none; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none;
+  fill: none; stroke: var(--ice); stroke-width: 1.5px;
+}
+
+/* ---------- Figma-style cursors and selection boxes ---------- */
+.tc-page .tc-figma { display: none; position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.tc-page .tc-figma [data-who="0"] { --who: var(--rose); --who-ink: #fff; }
+.tc-page .tc-figma [data-who="1"] { --who: var(--blue); --tag: var(--blue-ink); --who-ink: #fff; }
+.tc-page .tc-figma [data-who="2"] { --who: #a85cff; --who-ink: #fff; animation: tc-ai-hue 5s linear infinite; }
+.tc-page .tc-select { position: absolute; left: 0; top: 0; border: 1.5px solid var(--who); opacity: 0; }
+.tc-page .tc-select i { position: absolute; width: 8px; height: 8px; border: 1.5px solid var(--who); background: var(--navy); }
+.tc-page .tc-select i:nth-child(1) { left: -5px; top: -5px; }
+.tc-page .tc-select i:nth-child(2) { right: -5px; top: -5px; }
+.tc-page .tc-select i:nth-child(3) { left: -5px; bottom: -5px; }
+.tc-page .tc-select i:nth-child(4) { right: -5px; bottom: -5px; }
+.tc-page .tc-cursor { position: absolute; left: 0; top: 0; opacity: 0; transform-origin: 0 0; will-change: transform; }
+.tc-page .tc-cursor svg { position: absolute; left: -3px; top: -3px; width: 30px; height: 30px; overflow: visible; filter: drop-shadow(0 2px 5px rgba(6, 12, 30, .45)); }
+.tc-page .tc-cursor path { fill: var(--who); stroke: var(--navy-deep); stroke-width: 1.2px; stroke-linejoin: round; }
+.tc-page .tc-cursor b {
+  position: absolute; left: 20px; top: 24px; padding: 5px 10px; border-radius: 4px 12px 12px; white-space: nowrap;
+  background: var(--tag, var(--who)); color: var(--who-ink); font-size: .82rem; font-weight: 700; line-height: 1.2;
+  box-shadow: 0 0 0 1px rgba(15, 24, 48, .35), 0 4px 12px rgba(6, 12, 30, .3);
+}
+
+/* The AI cursor: colours that keep flowing. White label text. */
+@property --who { syntax: "<color>"; inherits: true; initial-value: #a85cff; }
+@keyframes tc-ai-hue {
+  0%, 100% { --who: #3d8bff; } 20% { --who: #a85cff; } 40% { --who: #ff3d8f; } 60% { --who: #ffd60a; } 80% { --who: #14e0a0; }
+}
+@keyframes tc-ai-stop {
+  0%, 100% { stop-color: #3d8bff; } 20% { stop-color: #a85cff; } 40% { stop-color: #ff3d8f; } 60% { stop-color: #ffd60a; } 80% { stop-color: #14e0a0; }
+}
+@keyframes tc-ai-flow { to { background-position: 150% 0; } }
+.tc-page .tc-cursor[data-who="2"] path { fill: url(#tcAiArrow); }
+.tc-page .tc-cursor stop { stop-color: #a85cff; animation: tc-ai-stop 5s linear infinite; }
+.tc-page .tc-cursor stop:nth-child(2) { animation-delay: -1s; }
+.tc-page .tc-cursor stop:nth-child(3) { animation-delay: -2s; }
+.tc-page .tc-cursor[data-who="2"] b {
+  background: linear-gradient(90deg, #3d8bff, #a85cff, #ff3d8f, #ffd60a, #14e0a0, #3d8bff) 0 0 / 300% 100%;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .35), 0 0 16px 1px var(--who), 0 4px 12px rgba(6, 12, 30, .3);
+  animation: tc-ai-flow 5s linear infinite;
+}
+
+/* ---------- the scroll story: outlines first, then fill ---------- */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .tc-page .tc-relief:not([data-static]) { height: 280vh; height: 280svh; }
+  .tc-page .tc-relief[data-done]:not([data-static]) { height: 100vh; height: 100svh; } /* built: no more scroll track */
+  .tc-page .tc-relief:not([data-static]) .tc-relief-pin { position: sticky; top: 0; height: 100vh; height: 100svh; }
+  .tc-page .tc-relief[data-wait] .tc-relief-pin { opacity: 0; } /* the finished page must not flash before the story starts */
+
+  .tc-page .tc-relief[data-live] :is(.tc-wire, .tc-cta-frame, .tc-card-frame, .tc-figma) { display: block; }
+  .tc-page .tc-relief[data-live] .tc-mock-logo { left: 0; top: 0; transform-origin: 0 0; }
+  .tc-page .tc-relief[data-live] :is(.tc-wire, .tc-card-frame) { opacity: calc(1 - var(--f)); }
+
+  .tc-page .tc-relief[data-live] .tc-logo-outline { opacity: calc(1 - var(--logo-paint)); }
+  .tc-page .tc-relief[data-live] .tc-logo-outline path {
+    /* The dash is longer than the path: browsers round its length, and an exact dash leaves a gap where the
+       letter closes and a stray tick before it starts */
+    --t: clamp(0, calc((var(--logo-wire) - var(--n) * .16) / .36), 1);
+    stroke-dashoffset: calc(1.1 * (1 - var(--t))); opacity: clamp(0, calc((var(--t) - .1) * 100), 1);
+  }
+  .tc-page .tc-relief[data-live] .tc-logo-fill path { opacity: var(--logo-paint); }
+
+  /* Text: light blue while it is a wireframe, then its final colour */
+  .tc-page .tc-relief[data-live] .tc-menu-item { color: color-mix(in srgb, #fff calc(var(--f) * 100%), var(--ice)); }
+  .tc-page .tc-relief[data-live] .tc-mock-sub { color: color-mix(in srgb, var(--on-navy-soft) calc(var(--f) * 100%), var(--ice)); }
+  .tc-page .tc-relief[data-live] .tc-cta {
+    background: rgba(35, 150, 254, var(--f)); box-shadow: none;
+    color: color-mix(in srgb, #fff calc(var(--f) * 100%), var(--ice));
+  }
+
+  /* Title: the real letters in outline; the white ones take over from left to right */
+  .tc-page .tc-relief[data-live] .tc-title-wire { visibility: visible; color: var(--navy); clip-path: inset(-.3em -.3em -.3em calc(var(--fw) - .1em)); }
+  .tc-page .tc-relief[data-live] .tc-title-fill { clip-path: inset(-.3em calc(100% - var(--fw)) -.3em -.1em); }
+
+  /* Cards: outline, icon, title and text lines; then the glass bar and the final copy */
+  .tc-page .tc-relief[data-live] .tc-card-glass { opacity: clamp(0, calc(var(--f) * 2.5), 1); }
+  .tc-page .tc-relief[data-live] .tc-card-icon { color: color-mix(in srgb, var(--rose) calc(var(--f) * 100%), var(--ice)); }
+  .tc-page .tc-relief[data-live] .tc-card-title-wire { visibility: visible; opacity: calc(1 - var(--f)); }
+  .tc-page .tc-relief[data-live] .tc-card-title-fill { opacity: var(--f); }
+  .tc-page .tc-relief[data-live] .tc-card-text-in { opacity: calc(var(--f) * 2 - 1); }
+  .tc-page .tc-relief[data-live] .tc-card-lines {
+    display: block; position: absolute; inset: 0; pointer-events: none; opacity: calc(1 - var(--f) * 2);
+    background-image: repeating-linear-gradient(to bottom,
+      transparent 0, transparent calc(.72em - 1px), var(--ice) calc(.72em - 1px), var(--ice) calc(.72em + .5px), transparent calc(.72em + .5px), transparent 1.45em);
+  }
+
+  /* The picture starts as a wireframe outline; then the glass and the filled picture come in */
+  .tc-page .tc-relief[data-live] .tc-glass-wire { display: block; opacity: calc(1 - var(--f) * 2); }
+  .tc-page .tc-relief[data-live] .tc-glass { opacity: clamp(0, calc(var(--f) * 2.5), 1); }
+  .tc-page .tc-relief[data-live] .tc-glass svg { clip-path: inset(0 calc((1 - var(--f)) * 100%) 0 0); }
+}
+
+@media (max-width: 720px) {
+  .tc-page .tc-relief { --mock-head: 66px; }
+  .tc-page .tc-mock-nav li:nth-child(n + 3) { display: none; }
+  .tc-page .tc-mock-hero { display: flex; flex-direction: column; align-items: stretch; gap: 18px; padding-block: 22px 14px; }
+  .tc-page .tc-mock-copy { max-width: 100%; }
+  .tc-page .tc-mock-visual { height: 180px; aspect-ratio: auto; }
+  .tc-page .tc-glass { -webkit-backdrop-filter: blur(.8px) saturate(1.7) brightness(1.1); backdrop-filter: blur(.8px) saturate(1.7) brightness(1.1); } /* a wider blur drops frames on phones */
+  .tc-page .tc-mock-title { font-size: clamp(2.3rem, 11vw, 3.2rem); }
+  .tc-page .tc-mock-cards { grid-template-columns: 1fr; }
+  .tc-page .tc-mock-card { flex-direction: row; align-items: flex-start; gap: 10px; padding: 12px 14px; }
+  .tc-page .tc-card-icon { width: 24px; height: 24px; margin-top: 1px; }
+  .tc-page .tc-card-icon svg { width: 24px; height: 24px; }
+  .tc-page .tc-card-body { gap: 2px; }
+  .tc-page .tc-card-title { font-size: .98rem; }
+  .tc-page .tc-card-text { font-size: .82rem; line-height: 1.3; }
+  .tc-page .tc-card-glass { box-shadow: none; } /* stacked, each segment's shading would draw a second separator */
+  .tc-page .tc-card-wrap + .tc-card-wrap .tc-card-frame { border-left: 1.5px solid var(--ice); border-top: 0; }
+  .tc-page .tc-card-wrap:first-child :is(.tc-card-glass, .tc-card-frame) { border-radius: 22px 22px 0 0; }
+  .tc-page .tc-card-wrap:last-child :is(.tc-card-glass, .tc-card-frame) { border-radius: 0 0 22px 22px; }
+  .tc-page .tc-card-wrap + .tc-card-wrap::before { left: 14px; right: 14px; top: 0; bottom: auto; width: auto; height: 1px; }
+}
+/* On short phones the rows keep the icon and title and drop the paragraph */
+@media (max-width: 720px) and (max-height: 800px) {
+  .tc-page .tc-card-text { display: none; }
+}
+/* Short phones: drop the image before squeezing the rest of the page */
+@media (max-width: 720px) and (max-height: 660px) {
+  .tc-page .tc-mock-visual { display: none; }
+}

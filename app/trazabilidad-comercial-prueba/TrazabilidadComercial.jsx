@@ -4,6 +4,7 @@ import { captureClickIds, captureUtms } from '@/lib/utm'
 import { eventIds, hashedUserData } from '@/lib/tracking'
 import { createTracker } from '@/lib/landing-analytics'
 import LeadForm from './LeadForm'
+import LogoRelief from './LogoRelief'
 import ProcessStory from './ProcessStory'
 import ReportStory from './ReportStory'
 import { DashboardMock, FaqSection, HeroTrust, SymptomsSection } from './Sections'
@@ -218,6 +219,8 @@ export default function TrazabilidadComercial({ copy }) {
   const finalCopy = copy?.finalCta
   const finalCta = withDefaults(finalCopy, defaults.finalCta)
   const dashMetrics = finalCta.dashboardMetrics?.length ? finalCta.dashboardMetrics : defaults.finalCta.dashboardMetrics
+  const brandCopy = copy?.brand
+  const brand = withDefaults(brandCopy, defaults.brand)
   const sheetCopy = copy?.sheet
   const sheet = withDefaults(sheetCopy, defaults.sheet)
 
@@ -486,6 +489,8 @@ export default function TrazabilidadComercial({ copy }) {
           </div>
         </section>
       </div>
+
+      <LogoRelief copy={brand} tina={brandCopy} buttonLabel={finalCta.button} buttonTina={finalCopy} onBook={() => openBook('brand')} />
 
       <ReportStory copy={journey} tina={journeyCopy} states={journeyStates} />
 
