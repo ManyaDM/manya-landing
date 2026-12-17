@@ -260,11 +260,11 @@
     .tc-page .tc-report .rpt-text { grid-template-columns: minmax(0, 1fr); }
   }
 
-  /* a lead flies across the row into its empty cell and leaves its campaign there */
+  /* the Manya cursor taps the empty cell and its campaign appears there */
   .tc-page .tc-report .rpt-row[data-filled] .rpt-chip { transition-delay: .5s; }
   .tc-page .tc-report .rpt-row[data-filled] .rpt-empty { transition-delay: .42s; }
   .tc-page .tc-report .rpt-row[data-filled] { animation: rpt-flash 1.2s ease .5s both; }
-  .tc-page .tc-report[data-done] .rpt-row[data-filled],
+  .tc-page .tc-report[data-done] .rpt-row[data-filled] { animation: none; }
   /* «Hoy»: the empty column calls attention */
   .tc-page .tc-report .rpt-window[data-state="0"] .rpt-empty b { animation: rpt-ask 1.6s ease-in-out infinite; }
 
