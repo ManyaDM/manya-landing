@@ -4,18 +4,18 @@
 const DIR = '/desarrollo-web/portafolio'
 
 const SITES = [
-  { id: 'agama', name: 'Agama', sector: 'Entretenimiento', url: 'https://cotiza.agamasolucionesestructurales.com/' },
-  { id: 'catorce-seis', name: 'Catorce & Seis', sector: 'Entretenimiento', url: 'https://catorceseis.com/' },
-  { id: 'dos-socios', name: 'Dos Socios', sector: 'Entretenimiento', url: 'https://dossocios.com/' },
-  { id: 'mapfre-certivida', name: 'MAPFRE Certivida', sector: 'Seguros', url: 'https://www.mapfreseguros.com.pe/seguro-inversion-certivida/' },
-  { id: 'dazzler', name: 'Dazzler San Isidro', sector: 'Hotelería', url: 'https://dazzlersanisidro.com/' },
-  { id: 'cumbra', name: 'Cumbra', sector: 'Construcción', url: 'https://www.cumbra.com.pe/' },
-  { id: 'rovcal', name: 'Rovcal', sector: 'Inmobiliaria', url: 'https://www.rovcal.com/' },
-  { id: 'coopac-san-miguel', name: 'Coopac San Miguel', sector: 'Finanzas', url: 'https://coopacsanmiguel.pe/' },
-  { id: 'wilka-tika', name: 'Willka T’ika', sector: 'Turismo', url: 'https://peru.willkatika.com/' },
-  { id: 'remedia', name: 'Profonanpe Remedia', sector: 'ONG', url: 'https://remedia.profonanpe.org.pe/' },
-  { id: 'capittana', name: 'Capittana', sector: 'Moda', url: 'https://capittana.com/' },
-  { id: 'endeavor', name: 'Endeavor Perú', sector: 'Consultoría', url: 'https://endeavor.org.pe/' },
+  { id: 'agama', name: 'Agama', url: 'https://cotiza.agamasolucionesestructurales.com/' },
+  { id: 'catorce-seis', name: 'Catorce & Seis', url: 'https://catorceseis.com/' },
+  { id: 'dos-socios', name: 'Dos Socios', url: 'https://dossocios.com/' },
+  { id: 'mapfre-certivida', name: 'MAPFRE Certivida', url: 'https://www.mapfreseguros.com.pe/seguro-inversion-certivida/' },
+  { id: 'dazzler', name: 'Dazzler San Isidro', url: 'https://dazzlersanisidro.com/' },
+  { id: 'cumbra', name: 'Cumbra', url: 'https://www.cumbra.com.pe/' },
+  { id: 'rovcal', name: 'Rovcal', url: 'https://www.rovcal.com/' },
+  { id: 'coopac-san-miguel', name: 'Coopac San Miguel', url: 'https://coopacsanmiguel.pe/' },
+  { id: 'wilka-tika', name: 'Willka T’ika', url: 'https://peru.willkatika.com/' },
+  { id: 'remedia', name: 'Profonanpe Remedia', url: 'https://remedia.profonanpe.org.pe/' },
+  { id: 'capittana', name: 'Capittana', url: 'https://capittana.com/' },
+  { id: 'endeavor', name: 'Endeavor Perú', url: 'https://endeavor.org.pe/' },
 ]
 
 export const PORTFOLIO = SITES.map((s) => ({

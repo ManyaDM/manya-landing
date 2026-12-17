@@ -82,6 +82,7 @@
   .dw-page .dw-build-visual svg { transition: scale var(--m-image-out) var(--m-ease); }
   .dw-page .pf-shot img { transition: scale var(--m-image-out) var(--m-ease); }
   .dw-page .pf-ext { transition: translate var(--m-out) var(--m-ease), color var(--m-out) var(--m-ease); }
+  .dw-page .pf-name { transition: color var(--m-out) var(--m-ease); }
 }
 @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
   /* the step: 1px up (2px on the large final button) */
@@ -101,6 +102,7 @@
   /* portfolio: the screenshot grows 3% inside its frame, the link arrow lifts toward its corner */
   .dw-page .pf-link:hover .pf-shot img { scale: 1.03; transition-duration: var(--m-image); }
   .dw-page .pf-link:hover .pf-ext { translate: 2px -2px; color: #fff; transition-duration: var(--m-in); }
+  .dw-page .pf-link:hover .pf-name { color: #fff; transition-duration: var(--m-in); }
   /* the drawing grows 3% inside its own frame, which clips it, so the card never changes size */
   .dw-page .dw-build-card:hover .dw-build-visual svg { scale: 1.03; transition-duration: var(--m-image); }
 }

@@ -587,17 +587,16 @@ export default function DesarrolloWeb({ copy }) {
           <ul className="pf-grid" ref={caseRailRef} onScroll={(e) => setCaseDot(centredCard(e.currentTarget))}>
             {PORTFOLIO.map((site, i) => (
               <li className="pf-card" key={site.id} style={{ '--i': i }}>
-                <a className="pf-link" href={site.url} target="_blank" rel="noopener" aria-label={`${site.name}, ${site.sector} (abre el sitio en otra pestaña)`}>
+                <a className="pf-link" href={site.url} target="_blank" rel="noopener" aria-label={`${site.name} (abre el sitio en otra pestaña)`}>
                   <span className="pf-shot">
                     <Image src={site.shot} alt="" width={1440} height={900} sizes="(min-width: 1200px) 330px, (min-width: 640px) 45vw, 84vw" />
                   </span>
                   <span className="pf-meta">
                     <span className="pf-name">
-                      <Image className="pf-icon" src={site.icon} alt="" width={48} height={48} />
+                      <Image className="pf-icon" src={site.icon} alt="" width={40} height={40} />
                       <span>{site.name}</span>
                     </span>
-                    <span className="pf-sector">{site.sector}</span>
-                    <svg className="pf-ext" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg>
+                    <svg className="pf-ext" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg>
                   </span>
                 </a>
               </li>
