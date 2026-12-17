@@ -59,23 +59,6 @@ function newId() {
 
 const MAPS_URL = 'https://www.google.com/maps/search/?api=1&query=Manya%20Av.%20Almte.%20Miguel%20Grau%20629%2C%20Barranco%2015063&query_place_id=ChIJkX1mMB7IBZERVCPHlimm4zo'
 
-// One testimonial card. `dup` is the aria-hidden copy that closes the loop: no Tina bindings and no alt.
-function TestiCard({ t, tCopy, dup = false }) {
-  return (
-    <article className="dw-testi-card">
-      <span className="dw-testi-stars" aria-hidden="true">★★★★★</span>
-      <p className="dw-testi-text" data-tina-field={dup ? undefined : tf(tCopy, 'text')} dangerouslySetInnerHTML={{ __html: t.text }} />
-      <div className="dw-testi-author">
-        <span className="dw-testi-logo"><img src={t.logo} alt={dup ? '' : t.metric} loading="lazy" decoding="async" data-tina-field={dup ? undefined : tf(tCopy, 'logo')} /></span>
-        <span className="dw-testi-who">
-          <b data-tina-field={dup ? undefined : tf(tCopy, 'name')}>{t.name}</b>
-          <em data-tina-field={dup ? undefined : tf(tCopy, 'role')}>{t.role}</em>
-        </span>
-      </div>
-    </article>
-  )
-}
-
 function formatDayParts(ymd) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ymd || ''))
   if (!m) return { dow: '', date: ymd || '', day: '', month: '', weekdayLong: '' }
@@ -187,12 +170,6 @@ export default function DesarrolloWeb({ copy }) {
   const processItems = (process.items || defaults.process.items).map((item, i) => withDefaults(item, defaults.process.items[i] || {}))
   const casesCopy = copy?.cases
   const casesSection = withDefaults(casesCopy, defaults.cases)
-  const testimonialsCopy = copy?.testimonials
-  const testimonialsSection = withDefaults(testimonialsCopy, defaults.testimonials)
-  const testimonialItems = (testimonialsSection.items || defaults.testimonials.items).map((item, i) => withDefaults(item, defaults.testimonials.items[i] || {}))
-  const testiEntries = testimonialItems.map((t, i) => ({ t, i }))
-  const testiSplit = Math.ceil(testiEntries.length / 2)
-  const testiCols = [testiEntries.slice(0, testiSplit), testiEntries.slice(testiSplit)]
   const finalCopy = copy?.finalCta
   const finalCta = withDefaults(finalCopy, defaults.finalCta)
   const sheetCopy = copy?.sheet
@@ -252,28 +229,6 @@ export default function DesarrolloWeb({ copy }) {
     }, { threshold: 0.18 })
     els.forEach((el) => io.observe(el))
     return () => io.disconnect()
-  }, [])
-
-  // Testimonial columns: duration comes from the real group height, so both rise at 22–30 px/s.
-  useEffect(() => {
-    if (typeof ResizeObserver === 'undefined') return undefined
-    const tracks = [...document.querySelectorAll('.dw-page .dw-testi-track')]
-    if (!tracks.length) return undefined
-    const setDuration = (track) => {
-      const group = track.querySelector('.dw-testi-group')
-      if (!group) return
-      const height = group.getBoundingClientRect().height
-      if (height <= 0) return
-      const speed = Number(track.dataset.speed) || 26
-      track.style.setProperty('--dur', `${Math.max(18, height / speed).toFixed(2)}s`)
-    }
-    const ro = new ResizeObserver(() => tracks.forEach(setDuration))
-    tracks.forEach((track) => {
-      setDuration(track)
-      const group = track.querySelector('.dw-testi-group')
-      if (group) ro.observe(group)
-    })
-    return () => ro.disconnect()
   }, [])
 
   useEffect(() => {
@@ -555,28 +510,6 @@ export default function DesarrolloWeb({ copy }) {
 
       <ProcessStory copy={process} tina={processCopy} items={processItems} itemsCopy={processCopy?.items} cursors={brand.cursors} pauseLabel={brand.pause} playLabel={brand.play} />
 
-      <section className="dw-light dw-buyers" id="para-quien">
-        <div className="v4-wrap">
-          <div className="dw-head">
-            <span className="kick" data-tina-field={tf(buyersCopy, 'kicker')}>{buyersSection.kicker}</span>
-            <h2 className="dw-h2" data-tina-field={tf(buyersCopy, 'titleLead')}>{buyersSection.titleLead} <span className="mark" data-tina-field={tf(buyersCopy, 'titleAccent')}>{buyersSection.titleAccent}</span></h2>
-            <p className="dw-lead" data-tina-field={tf(buyersCopy, 'lead')}>{buyersSection.lead}</p>
-          </div>
-          <div className="dw-buyers-grid">
-            {buyerItems.map((item, i) => {
-              const itemCopy = buyersCopy?.items?.[i]
-              return (
-                <article className="dw-buyer-card" key={i} style={{ '--i': i }}>
-                  <span className="dw-buyer-tag" data-tina-field={tf(itemCopy, 'tag')}>{item.tag}</span>
-                  <h3 data-tina-field={tf(itemCopy, 'title')}>{item.title}</h3>
-                  <p data-tina-field={tf(itemCopy, 'text')}>{item.text}</p>
-                </article>
-              )
-            })}
-          </div>
-        </div>
-      </section>
-
       <section className="dw-dark dw-cases" id="casos">
         <div className="v4-wrap">
           <div className="dw-head">
@@ -614,38 +547,24 @@ export default function DesarrolloWeb({ copy }) {
         </div>
       </section>
 
-      <section className="dw-light dw-testimonials" id="testimonios">
+      <section className="dw-light dw-buyers" id="para-quien">
         <div className="v4-wrap">
-          <div className="dw-testi-layout">
-            <div className="dw-head dw-testi-head">
-              <span className="kick" data-tina-field={tf(testimonialsCopy, 'kicker')}>{testimonialsSection.kicker}</span>
-              <h2 className="dw-h2" data-tina-field={tf(testimonialsCopy, 'titleLead')}>{testimonialsSection.titleLead} <span className="mark" data-tina-field={tf(testimonialsCopy, 'titleAccent')}>{testimonialsSection.titleAccent}</span></h2>
-              <p className="dw-lead" data-tina-field={tf(testimonialsCopy, 'lead')}>{testimonialsSection.lead}</p>
-            </div>
-            <div className="dw-testi-cols">
-              {testiCols.map((col, ci) => (
-                <div className="dw-testi-col" key={ci}>
-                  <div className="dw-testi-track" data-speed={ci === 0 ? 28 : 24} style={{ '--shift': ci === 0 ? 0 : -0.24 }}>
-                    <div className="dw-testi-group">
-                      {col.map(({ t, i }) => <TestiCard key={`${ci}-${i}`} t={t} tCopy={testimonialsCopy?.items?.[i]} />)}
-                    </div>
-                    <div className="dw-testi-group" aria-hidden="true">
-                      {col.map(({ t, i }) => <TestiCard key={`d-${ci}-${i}`} t={t} tCopy={testimonialsCopy?.items?.[i]} dup />)}
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-            <div className="dw-testi-col dw-testi-mobile">
-              <div className="dw-testi-track" data-speed="26">
-                <div className="dw-testi-group">
-                  {testiEntries.map(({ t, i }) => <TestiCard key={`m-${i}`} t={t} tCopy={testimonialsCopy?.items?.[i]} />)}
-                </div>
-                <div className="dw-testi-group" aria-hidden="true">
-                  {testiEntries.map(({ t, i }) => <TestiCard key={`md-${i}`} t={t} tCopy={testimonialsCopy?.items?.[i]} dup />)}
-                </div>
-              </div>
-            </div>
+          <div className="dw-head">
+            <span className="kick" data-tina-field={tf(buyersCopy, 'kicker')}>{buyersSection.kicker}</span>
+            <h2 className="dw-h2" data-tina-field={tf(buyersCopy, 'titleLead')}>{buyersSection.titleLead} <span className="mark" data-tina-field={tf(buyersCopy, 'titleAccent')}>{buyersSection.titleAccent}</span></h2>
+            <p className="dw-lead" data-tina-field={tf(buyersCopy, 'lead')}>{buyersSection.lead}</p>
+          </div>
+          <div className="dw-buyers-grid">
+            {buyerItems.map((item, i) => {
+              const itemCopy = buyersCopy?.items?.[i]
+              return (
+                <article className="dw-buyer-card" key={i} style={{ '--i': i }}>
+                  <span className="dw-buyer-tag" data-tina-field={tf(itemCopy, 'tag')}>{item.tag}</span>
+                  <h3 data-tina-field={tf(itemCopy, 'title')}>{item.title}</h3>
+                  <p data-tina-field={tf(itemCopy, 'text')}>{item.text}</p>
+                </article>
+              )
+            })}
           </div>
         </div>
       </section>
