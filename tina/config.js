@@ -705,28 +705,6 @@ export default defineConfig({
           },
           {
             type: 'object',
-            name: 'brand',
-            label: 'Momento de marca: el logo construye la página',
-            fields: [
-              { type: 'string', name: 'title', label: 'Titular de la página simulada' },
-              { type: 'string', name: 'caption', label: 'Bajada de la página simulada' },
-              { type: 'string', name: 'menu', label: 'Menú simulado (separado por ·)' },
-              {
-                type: 'object',
-                name: 'cards',
-                label: 'Tarjetas de la página simulada',
-                list: true,
-                ui: { max: 3, itemProps: (item) => ({ label: item?.title ?? 'Tarjeta' }) },
-                fields: [
-                  { type: 'string', name: 'title', label: 'Título' },
-                  { type: 'string', name: 'text', label: 'Texto' },
-                ],
-              },
-              { type: 'string', name: 'cursors', label: 'Nombres de los tres cursores (separados por ·)' },
-            ],
-          },
-          {
-            type: 'object',
             name: 'formCard',
             label: 'Formulario del hero',
             fields: [

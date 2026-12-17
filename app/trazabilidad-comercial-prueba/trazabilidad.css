@@ -36,7 +36,7 @@ body:has(.tc-page) main { margin-top: calc(-1 * var(--mdf-header-h, 80px)); }
   background: var(--blue); color: var(--navy); font-weight: 700; font-size: 1rem; line-height: 1.15;
   text-decoration: none; cursor: pointer; white-space: nowrap;
 }
-.tc-page .v4-btn-pri { background: var(--blue); color: var(--navy); }
+.tc-page .v4-btn-pri { background: var(--blue); color: #fff; } /* every «Agenda tu reunión» button reads white */
 .tc-page .v4-btn-pri:hover { background: #46a8ff; }
 .tc-page .v4-btn-submit { background: var(--navy); color: #fff; }
 .tc-page .v4-btn-submit:hover { background: #243459; }
