@@ -84,17 +84,17 @@
     ],
     "states": [
       {
-        "label": "Sin trazabilidad",
+        "label": "Crítica",
         "title": "Vendes, pero no sabes qué anuncio vendió",
         "text": "Tus anuncios traen clientes, pero en tu CRM la columna de campaña está vacía. Sigues pagando todas las campañas sin saber cuál funciona."
       },
       {
-        "label": "La conexión",
+        "label": "Con Manya",
         "title": "Cada venta recupera su campaña",
         "text": "Conectamos tus anuncios, tu web, WhatsApp y tu CRM. El origen viaja con el lead hasta que se convierte en venta."
       },
       {
-        "label": "Con trazabilidad",
+        "label": "Saludable",
         "title": "Ves qué campaña vende",
         "text": "Tus ventas se agrupan por campaña. Inviertes más en la que vende y apagas la que solo trae clics."
       }
@@ -203,6 +203,7 @@
     ],
     "emptyCell": "Sin dato",
     "cursorName": "Manya",
+    "healthLabel": "Salud de tu trazabilidad",
     "totalsTitle": "Ventas por campaña",
     "verdict": "Ahora sabes dónde poner tu presupuesto.",
     "blindLabel": "Vendido sin saber de dónde",

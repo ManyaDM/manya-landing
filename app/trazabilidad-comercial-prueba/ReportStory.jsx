@@ -67,6 +67,14 @@ const WEB_ICON = (
   </svg>
 )
 
+// Lucide frown / meh / smile (ISC): how healthy the traceability is at each stage
+const FACE_EYES = <><path d="M9 9h.01" /><path d="M15 9h.01" /></>
+const FACES = [
+  <svg key="sad" viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="10" /><path d="M16 16s-1.5-2-4-2-4 2-4 2" />{FACE_EYES}</svg>,
+  <svg key="meh" viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="10" /><path d="M8 15h8" />{FACE_EYES}</svg>,
+  <svg key="smile" viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="10" /><path d="M8 14s1.5 2 4 2 4-2 4-2" />{FACE_EYES}</svg>,
+]
+
 function Report({ copy, tina, state, filled, count, logos }) {
   const rows = copy.rows || []
   const cols = copy.cols || []
@@ -415,16 +423,20 @@ export default function ReportStory({ copy, tina, states }) {
             {/* Pinned layout */}
             <div className="rpt" ref={root}>
               <div className="rpt-copy">
-                <ol className="rpt-steps">
-                  {states.map((state, i) => (
-                    <li key={i}>
-                      <button type="button" disabled={done} aria-current={i === active ? 'step' : undefined} onClick={() => go(i)}>
-                        <b className="rpt-step-n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</b>
-                        <span data-tina-field={tf(tina?.states?.[i], 'label')}>{state.label}</span>
-                      </button>
-                    </li>
-                  ))}
-                </ol>
+                {/* traceability health: sad without tracking, healthy once Manya connects everything */}
+                <div className="rpt-health" data-level={active}>
+                  <span className="rpt-health-title" data-tina-field={tf(tina, 'healthLabel')}>{copy.healthLabel}</span>
+                  <ol className="rpt-steps">
+                    {states.map((state, i) => (
+                      <li key={i}>
+                        <button type="button" disabled={done} aria-current={i === active ? 'step' : undefined} onClick={() => go(i)}>
+                          <span className="rpt-face" aria-hidden="true">{FACES[Math.min(i, FACES.length - 1)]}</span>
+                          <span data-tina-field={tf(tina?.states?.[i], 'label')}>{state.label}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
                 <div className="rpt-texts" aria-live="polite">
                   {states.map((state, i) => (
                     <div key={i} className="rpt-text" data-on={i === active ? '' : undefined}>

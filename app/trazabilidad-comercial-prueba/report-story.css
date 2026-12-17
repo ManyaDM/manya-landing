@@ -211,49 +211,66 @@
   /* the table is the protagonist: full width, the story text is a strip above it */
   .tc-page .tc-report .rpt { display: grid; gap: clamp(12px, 2.2svh, 22px); }
   .tc-page .tc-report .rpt-copy {
-    /* the stepper sits on its own row above the sentence, not beside it */
-    display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px;
+    /* the story sentence on the left, the traceability health meter on the right */
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: 14px clamp(28px, 4vw, 64px); align-items: center;
   }
-  .tc-page .tc-report .rpt-steps { justify-self: start; width: min(100%, 440px); margin-top: 14px; }
+  .tc-page .tc-report .rpt-health { grid-column: 2; grid-row: 1; }
+  .tc-page .tc-report .rpt-texts { grid-column: 1; grid-row: 1; }
   .tc-page .tc-report .rpt-row { transition: transform .65s var(--ease), background-color .2s ease; }
 
-  /* progress: three labels, the current one white with a pink line that fills with the scroll */
-  .tc-page .tc-report .rpt-steps { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
-  /* labels stay on one line so the three bars share a baseline; each step is as wide as its label */
-  .tc-page .tc-report .rpt-steps { gap: 14px; }
-  .tc-page .tc-report .rpt-steps li { flex: 1 1 auto; }
-  @media (max-width: 560px) {
-    /* phones: equal steps, labels may wrap; bars stay level because every button fills its row */
-    .tc-page .tc-report .rpt-steps { gap: 10px; }
-    .tc-page .tc-report .rpt-steps li { flex: 1 1 0; min-width: 0; }
-    .tc-page .tc-report .rpt-steps li button { white-space: normal; padding-right: 0; font-size: .68rem; }
-    .tc-page .tc-report .rpt-steps li .rpt-step-n { display: inline; margin: 0 4px 0 0; font-size: .64rem; }
+  /* traceability health: sad face in rose, Manya in blue, healthy in green; the bar fills with the scroll */
+  .tc-page .tc-report .rpt-health {
+    --c0: var(--rose); --c1: var(--blue); --c2: #22c55e;
+    padding: 12px 16px 14px; border: 1px solid rgba(143, 208, 255, .14); border-radius: 14px; background: rgba(255, 255, 255, .04);
   }
+  .tc-page .tc-report .rpt-health-title { display: block; margin-bottom: 10px; color: var(--on-navy-mute); font-size: .66rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+  .tc-page .tc-report .rpt-steps { display: flex; gap: 12px; margin: 0; padding: 0; list-style: none; }
+  .tc-page .tc-report .rpt-steps li { flex: 1 1 0; min-width: 0; }
+  .tc-page .tc-report .rpt-steps li:nth-child(1) { --c: var(--c0); }
+  .tc-page .tc-report .rpt-steps li:nth-child(2) { --c: var(--c1); }
+  .tc-page .tc-report .rpt-steps li:nth-child(3) { --c: var(--c2); }
   .tc-page .tc-report .rpt-steps button {
-    position: relative; display: block; width: 100%; height: 100%; padding: 0 14px 10px 0; white-space: nowrap; border: 0; background: none; cursor: pointer;
-    color: var(--on-navy-mute); font: inherit; font-size: .74rem; font-weight: 700; letter-spacing: .04em; text-align: left; text-transform: uppercase;
+    position: relative; display: flex; align-items: center; gap: 8px; width: 100%; height: 100%; padding: 0 0 12px; border: 0; background: none; cursor: pointer;
+    color: var(--on-navy-mute); font: inherit; font-size: .78rem; font-weight: 700; line-height: 1.2; text-align: left;
     transition: color .3s ease;
   }
+  .tc-page .tc-report .rpt-face { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: rgba(143, 208, 255, .1); transition: background-color .35s ease, transform .45s var(--ease); }
+  .tc-page .tc-report .rpt-face svg { width: 20px; height: 20px; fill: none; stroke: var(--on-navy-mute); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: stroke .35s ease; }
+  .tc-page .tc-report .rpt-steps button[aria-current="step"] { color: #fff; }
+  .tc-page .tc-report .rpt-steps button[aria-current="step"] .rpt-face { background: var(--c); transform: scale(1.12); }
+  .tc-page .tc-report .rpt-steps button[aria-current="step"] .rpt-face svg { stroke: #fff; }
+  /* finished: only the healthy face stays lit */
+  .tc-page .tc-report[data-done] .rpt-steps li:nth-child(3) button { color: #fff; }
+  .tc-page .tc-report[data-done] .rpt-steps li:nth-child(3) .rpt-face { background: var(--c); }
+  .tc-page .tc-report[data-done] .rpt-steps li:nth-child(3) .rpt-face svg { stroke: #fff; }
   .tc-page .tc-report .rpt-steps button::before,
-  .tc-page .tc-report .rpt-steps button::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; border-radius: 2px; }
-  .tc-page .tc-report .rpt-steps button::before { background: rgba(143, 208, 255, .16); }
-  .tc-page .tc-report .rpt-steps button::after { background: var(--rose); transform: scaleX(0); transform-origin: left center; transition: transform .12s linear; }
+  .tc-page .tc-report .rpt-steps button::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; border-radius: 2px; }
+  .tc-page .tc-report .rpt-steps button::before { background: rgba(143, 208, 255, .14); }
+  .tc-page .tc-report .rpt-steps button::after { background: var(--c); transform: scaleX(0); transform-origin: left center; transition: transform .12s linear; }
   .tc-page .tc-report .rpt-steps li:nth-child(1) button::after { transform: scaleX(clamp(0, calc(var(--p, 0) / .32), 1)); }
   .tc-page .tc-report .rpt-steps li:nth-child(2) button::after { transform: scaleX(clamp(0, calc((var(--p, 0) - .32) / .4), 1)); }
   .tc-page .tc-report .rpt-steps li:nth-child(3) button::after { transform: scaleX(clamp(0, calc((var(--p, 0) - .72) / .28), 1)); }
-  .tc-page .tc-report .rpt-steps button[aria-current="step"],
-  .tc-page .tc-report[data-done] .rpt-steps button { color: #fff; }
   .tc-page .tc-report .rpt-steps button:disabled { cursor: default; }
-  /* numbered steps: three separate stages, not one sentence */
-  .tc-page .tc-report .rpt-step-n { display: block; margin-bottom: 3px; color: var(--rose); font-size: .68rem; letter-spacing: .08em; opacity: .55; transition: opacity .3s ease; }
-  .tc-page .tc-report .rpt-steps button[aria-current="step"] .rpt-step-n,
-  .tc-page .tc-report[data-done] .rpt-step-n { opacity: 1; }
   .tc-page .tc-report .rpt-steps button:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; border-radius: 4px; }
+  @media (max-width: 919px) {
+    /* tablets and phones: the meter goes on top, the sentence under it */
+    .tc-page .tc-report .rpt-copy { grid-template-columns: minmax(0, 1fr); }
+    .tc-page .tc-report :is(.rpt-health, .rpt-texts) { grid-column: 1; grid-row: auto; }
+  }
+  @media (max-width: 560px) {
+    .tc-page .tc-report .rpt-copy { row-gap: 6px; }
+    .tc-page .tc-report .rpt-health { padding: 8px 12px 10px; }
+    .tc-page .tc-report .rpt-health-title { margin-bottom: 6px; font-size: .6rem; }
+    .tc-page .tc-report .rpt-steps { gap: 8px; }
+    .tc-page .tc-report .rpt-steps button { gap: 6px; padding-bottom: 9px; font-size: .68rem; }
+    .tc-page .tc-report .rpt-face { width: 22px; height: 22px; }
+    .tc-page .tc-report .rpt-face svg { width: 16px; height: 16px; }
+  }
 
   .tc-page .tc-report .rpt-texts { display: grid; }
   .tc-page .tc-report .rpt-text { grid-area: 1 / 1; visibility: hidden; opacity: 0; transform: translateY(8px); transition: opacity .2s ease, transform .3s var(--ease), visibility 0s linear .2s; }
   .tc-page .tc-report .rpt-text[data-on] { visibility: visible; opacity: 1; transform: none; transition: opacity .45s ease .1s, transform .5s var(--ease) .1s, visibility 0s; }
-  .tc-page .tc-report .rpt-text { display: grid; grid-template-columns: minmax(0, 21rem) minmax(0, 36rem); gap: 4px 36px; align-items: center; }
+  .tc-page .tc-report .rpt-text { display: grid; grid-template-columns: minmax(0, 46rem); gap: 6px; align-content: center; }
   .tc-page .tc-report .rpt-text h3 { margin: 0; font-size: clamp(1.1rem, 1.7vw, 1.5rem); }
   .tc-page .tc-report .rpt-text p { margin: 0; font-size: .92rem; line-height: 1.45; }
   @media (max-width: 1180px) {
@@ -270,7 +287,6 @@
 
   @media (max-width: 919px) {
     .tc-page .tc-report .rpt { gap: 14px; }
-    .tc-page .tc-report .rpt-copy { grid-template-columns: minmax(0, 1fr); }
     .tc-page .tc-report .rpt-text h3 { font-size: 1.15rem; }
     .tc-page .tc-report .rpt-text p { margin-top: 6px; font-size: .88rem; line-height: 1.45; }
   }
