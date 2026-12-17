@@ -67,14 +67,6 @@ const WEB_ICON = (
   </svg>
 )
 
-// Lucide frown / meh / smile (ISC): how healthy the traceability is at each stage
-const FACE_EYES = <><path d="M9 9h.01" /><path d="M15 9h.01" /></>
-const FACES = [
-  <svg key="sad" viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="10" /><path d="M16 16s-1.5-2-4-2-4 2-4 2" />{FACE_EYES}</svg>,
-  <svg key="meh" viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="10" /><path d="M8 15h8" />{FACE_EYES}</svg>,
-  <svg key="smile" viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="10" /><path d="M8 14s1.5 2 4 2 4-2 4-2" />{FACE_EYES}</svg>,
-]
-
 function Report({ copy, tina, state, filled, count, logos }) {
   const rows = copy.rows || []
   const cols = copy.cols || []
@@ -104,7 +96,10 @@ function Report({ copy, tina, state, filled, count, logos }) {
         <div className="rpt-tools">
           <span className="rpt-tools-label">
             <span className="is-off" data-tina-field={tf(tina, 'reportOff')}>{copy.reportOff}</span>
-            <span className="is-on" data-tina-field={tf(tina, 'reportOn')}>{copy.reportOn}</span>
+            <span className="is-on">
+              <span data-tina-field={tf(tina, 'reportOn')}>{copy.reportOn}</span>
+              <img className="rpt-on-logo" src="/mapa-de-fugas-b/manya.svg" alt="Manya" width="54" height="18" />
+            </span>
           </span>
           <ul>
             {tools.map((tool, i) => (
@@ -393,15 +388,6 @@ export default function ReportStory({ copy, tina, states }) {
     }
   }, [done, mode])
 
-  function go(i) {
-    if (mode !== 'pin' || doneRef.current || !track.current) return
-    const r = track.current.getBoundingClientRect()
-    const range = r.height - window.innerHeight
-    const starts = [0, THRESH1, THRESH2]
-    const top = window.scrollY + r.top + (i === 0 ? 0 : range * starts[i] + 2)
-    window.scrollTo({ top, behavior: 'smooth' })
-  }
-
   return (
     <section
       className="tc-report"
@@ -426,16 +412,30 @@ export default function ReportStory({ copy, tina, states }) {
                 {/* traceability health: sad without tracking, healthy once Manya connects everything */}
                 <div className="rpt-health" data-level={active}>
                   <span className="rpt-health-title" data-tina-field={tf(tina, 'healthLabel')}>{copy.healthLabel}</span>
-                  <ol className="rpt-steps">
-                    {states.map((state, i) => (
-                      <li key={i}>
-                        <button type="button" disabled={done} aria-current={i === active ? 'step' : undefined} onClick={() => go(i)}>
-                          <span className="rpt-face" aria-hidden="true">{FACES[Math.min(i, FACES.length - 1)]}</span>
-                          <span data-tina-field={tf(tina?.states?.[i], 'label')}>{state.label}</span>
-                        </button>
-                      </li>
-                    ))}
-                  </ol>
+                  <div className="rpt-health-main">
+                    {/* one face that changes its mouth: sad → neutral → smiling */}
+                    <span className="rpt-face" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" focusable="false">
+                        <circle cx="12" cy="12" r="10" /><path d="M9 9h.01M15 9h.01" />
+                        <path className="rpt-mouth is-0" d="M16 16s-1.5-2-4-2-4 2-4 2" />
+                        <path className="rpt-mouth is-1" d="M8 15h8" />
+                        <path className="rpt-mouth is-2" d="M8 14s1.5 2 4 2 4-2 4-2" />
+                      </svg>
+                    </span>
+                    <div className="rpt-health-read">
+                      <span className="rpt-health-levels">
+                        {states.map((state, i) => (
+                          <b key={i} data-on={i === active ? '' : undefined} data-tina-field={tf(tina?.states?.[i], 'label')}>{state.label}</b>
+                        ))}
+                      </span>
+                      <span className="rpt-health-bar" aria-hidden="true"><s /></span>
+                    </div>
+                    {/* from «Media» on, Manya sticks its name on the meter */}
+                    <span className="rpt-sticker" aria-hidden={active ? undefined : 'true'}>
+                      <span data-tina-field={tf(tina, 'stickerLabel')}>{copy.stickerLabel}</span>
+                      <img src="/mapa-de-fugas-b/manya.svg" alt="Manya" width="60" height="20" />
+                    </span>
+                  </div>
                 </div>
                 <div className="rpt-texts" aria-live="polite">
                   {states.map((state, i) => (

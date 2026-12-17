@@ -692,6 +692,7 @@ export default defineConfig({
               { type: 'string', name: 'emptyCell', label: 'Reporte: celda sin campaña' },
               { type: 'string', name: 'cursorName', label: 'Reporte: nombre del cursor que completa la tabla' },
               { type: 'string', name: 'healthLabel', label: 'Reporte: título del medidor de salud (etapas)' },
+              { type: 'string', name: 'stickerLabel', label: 'Reporte: texto del sticker antes del logo de Manya' },
               { type: 'string', name: 'blindLabel', label: 'Reporte: ventas sin campaña (título)' },
               { type: 'string', name: 'blindCount', label: 'Reporte: ventas sin campaña (usa {n} y {total})' },
               { type: 'string', name: 'channelWhatsapp', label: 'Reporte: canal WhatsApp' },
