@@ -4,10 +4,9 @@
    .at-3 sale and dashboard) only says where things are and how they are painted, and transitions do
    the rest. */
 
-.tc-page .tc-process {
-  background: var(--paper); color: var(--navy);
-  padding-block: clamp(44px, 5vw, 68px);
-}
+/* White, between the navy deliverables and the grey testimonials (.tc-light paints paper, hence the doubled class) */
+.tc-page .tc-light.tc-process { background: #fff; color: var(--navy); }
+.tc-page .tc-process { padding-block: clamp(44px, 5vw, 68px); }
 
 /* ---------- steps: one line, equal connectors ---------- */
 /* Seven tracks: [step] [line] [step] [line] [step] [line] [step]. The steps size to their content and

@@ -8,14 +8,14 @@
 .tc-page .tc-buyers, .tc-page .tc-cases, .tc-page .tc-testimonials { padding: clamp(56px, 8vw, 110px) 0; }
 
 /* ---------- who it is for ---------- */
-.tc-page .tc-buyers { background: #fff; color: var(--navy); }
+.tc-page .tc-buyers { background: var(--paper); color: var(--navy); } /* grey, after the white symptoms */
 .tc-page .tc-buyers-grid {
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px; margin-top: 28px;
 }
 .tc-page .tc-buyer-card {
   display: flex; flex-direction: column; gap: 10px; min-width: 0;
-  background: var(--paper); border: 1px solid var(--line); border-radius: var(--r);
+  background: #fff; border: 1px solid var(--line); border-radius: var(--r);
   padding: 26px 24px;
 }
 .tc-page .tc-buyer-tag {

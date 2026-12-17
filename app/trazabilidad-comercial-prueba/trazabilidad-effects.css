@@ -64,8 +64,8 @@
   /* deliverable cards rise 2px and their shadow deepens; never tilt or follow the pointer */
   .tc-page .tc-deliverable:hover {
     translate: 0 -2px; transition-duration: var(--m-card-in);
-    border-color: #b9cbe5;
-    box-shadow: 0 1px 2px rgb(0 0 0 / .06), 0 14px 32px -18px rgb(8 14 32 / .22);
+    border-color: rgba(143, 208, 255, .34);
+    box-shadow: 0 1px 2px rgb(0 0 0 / .1), 0 14px 32px -18px rgb(0 0 0 / .6);
   }
   .tc-page .tc-deliverable:hover .tc-deliverable-ic svg { scale: 1.08; transition-duration: var(--m-image); }
 }
@@ -115,5 +115,5 @@
     border-color: #b9cbe5;
     box-shadow: 0 1px 2px rgb(0 0 0 / .06), 0 14px 32px -18px rgb(8 14 32 / .22);
   }
-  .tc-page .tc-faq-item:not([data-open]) button:hover svg { background: #c3d6f2; transition-duration: var(--m-in), var(--m-in), var(--m-in); }
+  .tc-page .tc-faq-item:not([data-open]) button:hover svg { background: var(--line); transition-duration: var(--m-in), var(--m-in), var(--m-in); }
 }

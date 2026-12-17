@@ -595,6 +595,42 @@ export default function TrazabilidadComercial({ copy }) {
 
       <ProcessStory copy={process} tina={processCopy} items={processItems} itemsCopy={processCopy?.items} />
 
+      <section className="tc-testimonials" id="testimonios">
+        <div className="v4-wrap">
+          <div className="tc-testi-layout">
+            <div className="tc-head tc-testi-head">
+              <span className="kick" data-tina-field={tf(testimonialsCopy, 'kicker')}>{testimonialsSection.kicker}</span>
+              <h2 className="tc-h2" data-tina-field={tf(testimonialsCopy, 'titleLead')}>{testimonialsSection.titleLead} <span className="mark" data-tina-field={tf(testimonialsCopy, 'titleAccent')}>{testimonialsSection.titleAccent}</span></h2>
+              <p className="tc-lead" data-tina-field={tf(testimonialsCopy, 'lead')}>{testimonialsSection.lead}</p>
+            </div>
+            <div className="tc-testi-cols">
+              {testiCols.map((col, ci) => (
+                <div className="tc-testi-col" key={ci}>
+                  <div className="tc-testi-track" data-speed={ci === 0 ? 28 : 24} style={{ '--shift': ci === 0 ? 0 : -0.24 }}>
+                    <div className="tc-testi-group">
+                      {col.map(({ t, i }) => <TestiCard key={`${ci}-${i}`} t={t} tCopy={testimonialsCopy?.items?.[i]} />)}
+                    </div>
+                    <div className="tc-testi-group" aria-hidden="true">
+                      {col.map(({ t, i }) => <TestiCard key={`d-${ci}-${i}`} t={t} tCopy={testimonialsCopy?.items?.[i]} dup />)}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="tc-testi-col tc-testi-mobile">
+              <div className="tc-testi-track" data-speed="26">
+                <div className="tc-testi-group">
+                  {testiEntries.map(({ t, i }) => <TestiCard key={`m-${i}`} t={t} tCopy={testimonialsCopy?.items?.[i]} />)}
+                </div>
+                <div className="tc-testi-group" aria-hidden="true">
+                  {testiEntries.map(({ t, i }) => <TestiCard key={`md-${i}`} t={t} tCopy={testimonialsCopy?.items?.[i]} dup />)}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section className="tc-cases" id="casos">
         <svg width="0" height="0" aria-hidden="true" style={{ position: 'absolute' }}>
           <filter id="tc-to-navy" colorInterpolationFilters="sRGB">
@@ -646,42 +682,6 @@ export default function TrazabilidadComercial({ copy }) {
           <p className="tc-case-note" data-tina-field={tf(casesCopy, 'footNote')}>{casesSection.footNote} <a href="https://manya.pe/presentacion" target="_blank" rel="noopener" data-tina-field={tf(casesCopy, 'footLink')}>{casesSection.footLink}</a></p>
           <div className="tc-case-cta">
             <button className="v4-btn v4-btn-pri" data-tina-field={tf(finalCopy, 'button')} onClick={() => openBook('cases')}>{finalCta.button}</button>
-          </div>
-        </div>
-      </section>
-
-      <section className="tc-testimonials" id="testimonios">
-        <div className="v4-wrap">
-          <div className="tc-testi-layout">
-            <div className="tc-head tc-testi-head">
-              <span className="kick" data-tina-field={tf(testimonialsCopy, 'kicker')}>{testimonialsSection.kicker}</span>
-              <h2 className="tc-h2" data-tina-field={tf(testimonialsCopy, 'titleLead')}>{testimonialsSection.titleLead} <span className="mark" data-tina-field={tf(testimonialsCopy, 'titleAccent')}>{testimonialsSection.titleAccent}</span></h2>
-              <p className="tc-lead" data-tina-field={tf(testimonialsCopy, 'lead')}>{testimonialsSection.lead}</p>
-            </div>
-            <div className="tc-testi-cols">
-              {testiCols.map((col, ci) => (
-                <div className="tc-testi-col" key={ci}>
-                  <div className="tc-testi-track" data-speed={ci === 0 ? 28 : 24} style={{ '--shift': ci === 0 ? 0 : -0.24 }}>
-                    <div className="tc-testi-group">
-                      {col.map(({ t, i }) => <TestiCard key={`${ci}-${i}`} t={t} tCopy={testimonialsCopy?.items?.[i]} />)}
-                    </div>
-                    <div className="tc-testi-group" aria-hidden="true">
-                      {col.map(({ t, i }) => <TestiCard key={`d-${ci}-${i}`} t={t} tCopy={testimonialsCopy?.items?.[i]} dup />)}
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-            <div className="tc-testi-col tc-testi-mobile">
-              <div className="tc-testi-track" data-speed="26">
-                <div className="tc-testi-group">
-                  {testiEntries.map(({ t, i }) => <TestiCard key={`m-${i}`} t={t} tCopy={testimonialsCopy?.items?.[i]} />)}
-                </div>
-                <div className="tc-testi-group" aria-hidden="true">
-                  {testiEntries.map(({ t, i }) => <TestiCard key={`md-${i}`} t={t} tCopy={testimonialsCopy?.items?.[i]} dup />)}
-                </div>
-              </div>
-            </div>
           </div>
         </div>
       </section>
