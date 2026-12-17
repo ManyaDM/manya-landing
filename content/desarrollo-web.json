@@ -4,7 +4,7 @@
     "titleLine2Before": "es fácil. Saber qué construir",
     "titleLine2Highlight": "es el valor.",
     "subtitle": "16 años construyendo webs. Hoy sumamos la velocidad de la IA para explorar más, validar antes y construir lo que tu negocio necesita.",
-    "cta": "Evaluemos tu proyecto",
+    "cta": "Pide tu diagnóstico gratuito",
     "meta": "Empresas que han trabajado con nosotros",
     "logos": [
       {
@@ -90,8 +90,8 @@
     ]
   },
   "formCard": {
-    "title": "Cuéntanos qué necesitas construir",
-    "lead": "Déjanos tus datos y te escribimos por WhatsApp el mismo día hábil. Sin costo."
+    "title": "¿Qué tendría que lograr tu nueva web?",
+    "lead": "Pide un diagnóstico gratuito para tu web. Al enviar, te escribimos por WhatsApp el mismo día hábil."
   },
   "build": {
     "kicker": "Qué construimos",
@@ -353,13 +353,13 @@
   "finalCta": {
     "titleLead": "¿Sabes qué web",
     "titleAccent": "necesita tu negocio?",
-    "body": "Conversamos sobre tu objetivo y te decimos qué construir primero, tengas web o estés por empezar. Sin costo y sin compromiso.",
-    "button": "Evaluemos tu proyecto"
+    "body": "Pide un diagnóstico gratuito para tu web. Diseñamos y desarrollamos sitios a medida según los objetivos de tu negocio, tengas web o estés por empezar.",
+    "button": "Pide tu diagnóstico gratuito"
   },
   "sheet": {
-    "step1Title": "Cuéntanos qué necesitas construir",
+    "step1Title": "¿Qué tendría que lograr tu nueva web?",
     "hintFreeBold": "Sin costo.",
-    "hintFreeBody": "No es una llamada de ventas: sales con claridad sobre qué construir y por qué, contrates o no.",
+    "hintFreeBody": "Al enviar, te escribimos por WhatsApp el mismo día hábil para coordinar tu diagnóstico gratuito.",
     "nameLabel": "Nombre y apellidos",
     "namePlaceholder": "Ej. Juana Pérez",
     "emailLabel": "Correo de empresa",
@@ -402,6 +402,6 @@
     "doneModalityVirtual": "Virtual",
     "doneMapsLink": "Ver en Google Maps",
     "doneMeetLink": "Abrir el link de Meet",
-    "doneClose": "Te escribimos por WhatsApp el mismo día hábil para coordinar tu diagnóstico gratuito. Ahí vemos qué necesita tu web y qué conviene construir primero."
+    "doneClose": "Te escribimos por WhatsApp el mismo día hábil para coordinar tu diagnóstico gratuito. En el diagnóstico vemos qué necesita tu web para traer consultas y qué conviene construir primero."
   }
 }

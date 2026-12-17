@@ -4,10 +4,10 @@ import DesarrolloWebPageClient from './page-client'
 export const metadata = {
   title: 'Desarrollo Web | Manya',
   description:
-    'Diseñamos y construimos el activo digital que tu negocio necesita: landings, webs corporativas, e-commerce y páginas de producto, con 16 años de experiencia y la velocidad de la IA. Agenda una reunión sin costo.',
+    'Diseñamos y construimos el activo digital que tu negocio necesita: landings, webs corporativas, e-commerce y páginas de producto, con 16 años de experiencia y la velocidad de la IA. Pide un diagnóstico gratuito.',
   openGraph: {
     title: 'Desarrollo Web | Manya',
-    description: 'Hacer una web con IA es fácil. Saber qué construir es donde está el valor. Conversemos.',
+    description: 'Hacer una web con IA es fácil. Saber qué construir es donde está el valor. Pide un diagnóstico gratuito.',
     type: 'website',
     locale: 'es_PE',
     url: 'https://go.manya.pe/desarrollo-web',
