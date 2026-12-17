@@ -6,15 +6,20 @@
   --rh: 50px;
   position: relative; isolation: isolate; overflow: clip;
   padding-block: clamp(56px, 7vw, 96px);
+  background: #fff; color: var(--navy);
+}
+/* a very soft blue wash behind the report, and a pink glow in the top-left and bottom-right corners */
+.tc-page .tc-report .rpt-pin { isolation: isolate; }
+.tc-page .tc-report .rpt-pin::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background:
-    radial-gradient(ellipse 85% 75% at 82% 12%, rgba(35, 150, 254, .22), transparent 65%),
-    radial-gradient(ellipse 60% 55% at 8% 88%, rgba(255, 0, 110, .08), transparent 70%),
-    var(--navy);
-  color: #fff;
+    radial-gradient(ellipse 62% 52% at 58% 62%, rgba(35, 150, 254, .11), rgba(35, 150, 254, .04) 55%, transparent 78%),
+    radial-gradient(circle 520px at 0% 0%, rgba(255, 0, 110, .11), transparent 70%),
+    radial-gradient(circle 520px at 100% 100%, rgba(255, 0, 110, .11), transparent 70%);
 }
 .tc-page .tc-report .rpt-head { max-width: 820px; margin-bottom: clamp(22px, 3vw, 34px); }
 .tc-page .tc-report .rpt-head .kick { color: var(--rose); }
-.tc-page .tc-report .rpt-head .tc-h2 { color: #fff; font-size: clamp(1.8rem, 3.1vw, 2.8rem); }
+.tc-page .tc-report .rpt-head .tc-h2 { color: var(--navy); font-size: clamp(1.8rem, 3.1vw, 2.8rem); }
 .tc-page .tc-report .rpt-head .tc-h2 .mark { color: var(--rose); }
 .tc-page .tc-report .rpt-track,
 .tc-page .tc-report .rpt-pin { position: relative; }
@@ -25,7 +30,7 @@
 .tc-page .tc-report .rpt-window {
   position: relative; min-width: 0; border-radius: 18px; overflow: hidden;
   background: #fff; color: var(--navy);
-  box-shadow: 0 40px 80px -40px rgba(0, 0, 0, .9), 0 0 0 1px rgba(143, 208, 255, .2);
+  box-shadow: 0 34px 70px -34px rgba(24, 35, 69, .38), 0 0 0 1px var(--line);
 }
 .tc-page .tc-report .rpt-bar {
   display: flex; align-items: center; gap: 12px; padding: 12px 18px;
@@ -63,17 +68,18 @@
 .tc-page .tc-report .rpt-table { min-width: 0; padding: 4px 22px 8px; }
 .tc-page .tc-report .rpt-thead,
 .tc-page .tc-report .rpt-row,
-.tc-page .tc-report .rpt-lane,
 .tc-page .tc-report .rpt-foot {
   display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .55fr) minmax(0, .8fr) minmax(0, .65fr) minmax(0, .85fr); gap: 20px; align-items: center;
 }
 .tc-page .tc-report .rpt-date { color: #7a88a6; font-weight: 600; white-space: nowrap; }
 /* where the lead wrote from: the channel the campaign gets lost in */
-.tc-page .tc-report .rpt-channel { display: inline-flex; align-items: center; gap: 7px; min-width: 0; color: #4a5a7d; font-size: .82rem; font-weight: 600; white-space: nowrap; }
-.tc-page .tc-report .rpt-channel img,
-.tc-page .tc-report .rpt-channel svg { display: block; flex: none; width: 15px; height: 15px; }
-.tc-page .tc-report .rpt-channel svg { fill: none; stroke: #4a5a7d; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.tc-page .tc-report .rpt-channel > span { overflow: hidden; text-overflow: ellipsis; }
+.tc-page .tc-report .rpt-channel { display: grid; align-items: center; min-width: 0; height: 100%; }
+.tc-page .tc-report .rpt-via { grid-area: 1 / 1; display: inline-flex; align-items: center; gap: 7px; min-width: 0; color: #4a5a7d; font-size: .82rem; font-weight: 600; white-space: nowrap; opacity: 0; transform: translateY(4px); transition: opacity .25s ease, transform .35s var(--ease); }
+.tc-page .tc-report .rpt-via img,
+.tc-page .tc-report .rpt-via svg { display: block; flex: none; width: 15px; height: 15px; }
+.tc-page .tc-report .rpt-via svg { fill: none; stroke: #4a5a7d; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tc-page .tc-report .rpt-via > span { overflow: hidden; text-overflow: ellipsis; }
+.tc-page .tc-report .rpt-row[data-filled] .rpt-via { opacity: 1; transform: none; }
 /* money reads right-aligned, like in any report */
 .tc-page .tc-report :is(.rpt-amount, .rpt-thead .is-amount) { text-align: right; }
 .tc-page .tc-report .rpt-table .rpt-thead {
@@ -101,13 +107,12 @@
 }
 .tc-page .tc-report .rpt-amount { font-weight: 800; font-variant-numeric: tabular-nums; }
 .tc-page .tc-report .rpt-camp { position: relative; display: grid; align-items: center; min-width: 0; height: 100%; }
-.tc-page .tc-report .rpt-empty,
+.tc-page .tc-report .rpt-blank,
 .tc-page .tc-report .rpt-chip { grid-area: 1 / 1; transition: opacity .25s ease, transform .35s var(--ease); }
-.tc-page .tc-report .rpt-empty { display: inline-flex; align-items: center; gap: 7px; color: #a3afc6; font-size: .78rem; font-style: italic; font-weight: 600; }
-.tc-page .tc-report .rpt-empty b {
-  display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%;
-  background: rgba(255, 0, 110, .12); color: var(--rose); font-size: .66rem; font-style: normal; font-weight: 800;
-}
+/* an empty cell: just a faint placeholder line, nothing written */
+.tc-page .tc-report .rpt-blank { display: block; width: min(70%, 84px); height: 8px; border-radius: 4px; background: #edf1f7; }
+.tc-page .tc-report .rpt-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.tc-page .tc-report .rpt-row[data-filled] .rpt-blank { opacity: 0; transform: scaleX(.4); transform-origin: left center; }
 .tc-page .tc-report .rpt-chip {
   display: inline-flex; align-items: center; gap: 6px; justify-self: start; max-width: 100%;
   padding: 4px 10px 4px 6px; border-radius: 999px; font-size: .76rem; font-weight: 800; white-space: nowrap;
@@ -117,7 +122,6 @@
 .tc-page .tc-report .rpt-chip > span { overflow: hidden; text-overflow: ellipsis; }
 .tc-page .tc-report .rpt-chip.is-a { background: rgba(255, 0, 110, .1); color: #d6005d; }
 .tc-page .tc-report .rpt-chip.is-b { background: rgba(35, 150, 254, .12); color: #0b6fd0; }
-.tc-page .tc-report .rpt-row[data-filled] .rpt-empty { opacity: 0; transform: scale(.85); }
 .tc-page .tc-report .rpt-row[data-filled] .rpt-chip { opacity: 1; transform: none; }
 
 /* the problem, then the answer: money sold with no campaign (going down as Manya fills the cells),
@@ -169,14 +173,14 @@
 
 /* ---------- static stack ---------- */
 .tc-page .tc-report .rpt-stack-states { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
-.tc-page .tc-report .rpt-stack-states li { padding: 14px 16px; border-radius: 16px; background: rgba(255, 255, 255, .04); border: 1px solid rgba(143, 208, 255, .14); }
+.tc-page .tc-report .rpt-stack-states li { padding: 14px 16px; border-radius: 16px; background: var(--paper); border: 1px solid var(--line); }
 .tc-page .tc-report .rpt-label {
-  display: inline-block; padding: 3px 10px; border-radius: 999px; background: rgba(255, 0, 110, .18); border: 1px solid rgba(255, 0, 110, .45);
-  color: #fff; font-size: .68rem; font-weight: 700; line-height: 1.25; letter-spacing: .04em; text-transform: uppercase;
+  display: inline-block; padding: 3px 10px; border-radius: 999px; background: rgba(255, 0, 110, .1); border: 1px solid rgba(255, 0, 110, .35);
+  color: var(--rose-text); font-size: .68rem; font-weight: 700; line-height: 1.25; letter-spacing: .04em; text-transform: uppercase;
 }
-.tc-page .tc-report h3 { margin: 10px 0 0; color: #fff; font-size: clamp(1.2rem, 1.8vw, 1.6rem); font-weight: 800; line-height: 1.14; letter-spacing: -.02em; text-wrap: balance; }
+.tc-page .tc-report h3 { margin: 10px 0 0; color: var(--navy); font-size: clamp(1.2rem, 1.8vw, 1.6rem); font-weight: 800; line-height: 1.14; letter-spacing: -.02em; text-wrap: balance; }
 .tc-page .tc-report .rpt-stack-states p,
-.tc-page .tc-report .rpt-text p { margin: 8px 0 0; color: var(--on-navy-soft); font-size: .98rem; line-height: 1.55; text-wrap: pretty; }
+.tc-page .tc-report .rpt-text p { margin: 8px 0 0; color: var(--ink-soft); font-size: .98rem; line-height: 1.55; text-wrap: pretty; }
 @media (min-width: 920px) {
   /* totals beside the table, like the side panel of a report */
   .tc-page .tc-report .rpt-main { grid-template-columns: minmax(0, 1fr) clamp(240px, 24vw, 320px); }
@@ -222,11 +226,11 @@
   /* traceability health: one face that goes from sad (critical) to neutral (medium) to smiling (healthy) */
   .tc-page .tc-report .rpt-health {
     --hc: var(--rose);
-    position: relative; padding: 12px 16px 14px; border: 1px solid rgba(143, 208, 255, .14); border-radius: 14px; background: rgba(255, 255, 255, .04);
+    position: relative; padding: 12px 16px 14px; border: 1px solid var(--line); border-radius: 14px; background: #fff; box-shadow: 0 18px 40px -28px rgba(24, 35, 69, .35);
   }
   .tc-page .tc-report .rpt-health[data-level="1"] { --hc: #ffb020; }
   .tc-page .tc-report .rpt-health[data-level="2"] { --hc: #22c55e; }
-  .tc-page .tc-report .rpt-health-title { display: block; margin-bottom: 10px; color: var(--on-navy-mute); font-size: .66rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+  .tc-page .tc-report .rpt-health-title { display: block; margin-bottom: 10px; color: var(--ink-mute); font-size: .66rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
   .tc-page .tc-report .rpt-health-main { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: center; }
   .tc-page .tc-report .rpt-face { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--hc); box-shadow: 0 0 0 6px color-mix(in srgb, var(--hc) 18%, transparent); transition: background-color .45s ease, box-shadow .45s ease; }
   .tc-page .tc-report .rpt-face svg { width: 32px; height: 32px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
@@ -236,10 +240,10 @@
   .tc-page .tc-report .rpt-health[data-level="2"] .rpt-mouth.is-2 { opacity: 1; transform: none; }
   .tc-page .tc-report .rpt-health-read { display: grid; gap: 8px; min-width: 0; }
   .tc-page .tc-report .rpt-health-levels { display: grid; }
-  .tc-page .tc-report .rpt-health-levels b { grid-area: 1 / 1; color: #fff; font-size: 1.05rem; line-height: 1.2; opacity: 0; transform: translateY(6px); transition: opacity .25s ease, transform .4s var(--ease); }
+  .tc-page .tc-report .rpt-health-levels b { grid-area: 1 / 1; color: var(--navy); font-size: 1.05rem; line-height: 1.2; opacity: 0; transform: translateY(6px); transition: opacity .25s ease, transform .4s var(--ease); }
   .tc-page .tc-report .rpt-health-levels b[data-on] { opacity: 1; transform: none; }
   /* one bar for the whole story, coloured by the current health */
-  .tc-page .tc-report .rpt-health-bar { display: block; height: 6px; border-radius: 3px; background: rgba(143, 208, 255, .14); overflow: hidden; }
+  .tc-page .tc-report .rpt-health-bar { display: block; height: 6px; border-radius: 3px; background: #e7eefa; overflow: hidden; }
   .tc-page .tc-report .rpt-health-bar s { display: block; height: 100%; border-radius: inherit; background: var(--hc); transform: scaleX(clamp(.06, var(--p, 0), 1)); transform-origin: left center; transition: transform .12s linear, background-color .45s ease; }
   .tc-page .tc-report[data-done] .rpt-health-bar s { transform: none; }
   /* «Con Manya» sticker: pops in, straight, on the card's top-right corner from «Media» on */
@@ -247,7 +251,7 @@
     position: absolute; top: 10px; right: 12px;
     display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 8px; background: #fff;
     color: var(--navy); font-size: .72rem; font-weight: 700; white-space: nowrap;
-    box-shadow: 0 8px 20px -10px rgba(0, 0, 0, .55);
+    box-shadow: 0 8px 20px -10px rgba(24, 35, 69, .45), 0 0 0 1px var(--line);
     transform: translateY(-6px) scale(.6); opacity: 0; visibility: hidden;
     transition: transform .25s ease, opacity .2s ease, visibility 0s linear .25s;
   }
@@ -283,13 +287,27 @@
     .tc-page .tc-report .rpt-text { grid-template-columns: minmax(0, 1fr); }
   }
 
-  /* the Manya cursor taps the empty cell and its campaign appears there */
-  .tc-page .tc-report .rpt-row[data-filled] .rpt-chip { transition-delay: .5s; }
-  .tc-page .tc-report .rpt-row[data-filled] .rpt-empty { transition-delay: .42s; }
-  .tc-page .tc-report .rpt-row[data-filled] { animation: rpt-flash 1.2s ease .5s both; }
+  /* the Manya cursor taps «Llegó por», then «Campaña»; each value appears right after its tap */
+  .tc-page .tc-report .rpt-row[data-filled] .rpt-via { transition-delay: .42s; }
+  .tc-page .tc-report .rpt-row[data-filled] .rpt-channel .rpt-blank { transition-delay: .38s; }
+  .tc-page .tc-report .rpt-row[data-filled] .rpt-chip { transition-delay: .95s; }
+  .tc-page .tc-report .rpt-row[data-filled] .rpt-camp .rpt-blank { transition-delay: .9s; }
+  .tc-page .tc-report .rpt-row[data-filled] { animation: rpt-flash 1.2s ease .4s both; }
   .tc-page .tc-report[data-done] .rpt-row[data-filled] { animation: none; }
-  /* «Hoy»: the empty column calls attention */
-  .tc-page .tc-report .rpt-window[data-state="0"] .rpt-empty b { animation: rpt-ask 1.6s ease-in-out infinite; }
+
+  /* «Hoy» is grey. From «Manya conecta» the colour floods out of the Manya logo (--ox/--oy, set by
+     ReportStory) like a paint bucket: a grey backdrop layer whose hole grows until it covers everything. */
+  .tc-page .tc-report .rpt-paint {
+    --paint: 0px;
+    position: absolute; inset: 0; z-index: 6; border-radius: inherit; pointer-events: none;
+    -webkit-backdrop-filter: grayscale(1); backdrop-filter: grayscale(1);
+    -webkit-mask-image: radial-gradient(circle at var(--ox, 100%) var(--oy, 0px), transparent calc(var(--paint) - 120px), #000 var(--paint));
+    mask-image: radial-gradient(circle at var(--ox, 100%) var(--oy, 0px), transparent calc(var(--paint) - 120px), #000 var(--paint));
+    transition: --paint .9s cubic-bezier(.5, 0, .75, 0);
+  }
+  .tc-page .tc-report:not([data-state="0"]) .rpt-paint { --paint: var(--reach, 2400px); transition: --paint 1.7s cubic-bezier(.25, .6, .3, 1); }
+  .tc-page .tc-report[data-done] .rpt-paint,
+  .tc-page .tc-report .rpt-stack .rpt-paint { display: none; }
 
   @media (max-width: 919px) {
     .tc-page .tc-report .rpt { gap: 14px; }
@@ -299,7 +317,7 @@
   .tc-page .tc-report .rpt:not([data-ready]) { animation: rpt-wait .3s ease 1.2s backwards; }
 }
 @keyframes rpt-flash { from { background: rgba(35, 150, 254, .1); } to { background: transparent; } }
-@keyframes rpt-ask { 50% { transform: scale(1.18); } }
+@property --paint { syntax: "<length>"; inherits: false; initial-value: 0px; }
 @keyframes rpt-wait { from { opacity: 0; } }
 .tc-page .tc-report [data-instant] *, .tc-page .tc-report [data-instant] *::before, .tc-page .tc-report [data-instant] *::after { transition: none !important; animation: none !important; }
 
@@ -317,12 +335,10 @@
   .tc-page .tc-report .rpt-tools img { width: 14px; height: 14px; }
   .tc-page .tc-report .rpt-table { padding: 2px 14px 4px; }
   .tc-page .tc-report .rpt-thead,
-  .tc-page .tc-report .rpt-lane,
   .tc-page .tc-report .rpt-row { grid-template-columns: minmax(0, 1fr) minmax(0, .8fr) minmax(0, 1.15fr); gap: 8px; }
   .tc-page .tc-report .rpt-row { font-size: .76rem; }
   .tc-page .tc-report .rpt-name > i { display: none; }
   .tc-page .tc-report .rpt-chip { padding: 3px 8px 3px 5px; font-size: .68rem; }
-  .tc-page .tc-report .rpt-empty { font-size: .7rem; }
   .tc-page .tc-report .rpt-sum { padding: 10px 14px 12px; }
   .tc-page .tc-report .rpt-sum-title { margin-bottom: 6px; }
   .tc-page .tc-report .rpt-blind { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 12px; align-items: center; }
@@ -345,8 +361,16 @@
   transition: transform .55s var(--ease), opacity .3s ease, visibility 0s linear .3s;
 }
 .tc-page .tc-report .rpt-lane[data-on] { opacity: 1; visibility: visible; transition: transform .55s var(--ease), opacity .3s ease, visibility 0s; }
-.tc-page .tc-report .rpt-lane > .is-camp { position: relative; height: 100%; }
-.tc-page .tc-report .rpt-cursor { position: absolute; left: clamp(14px, 42%, 84px); top: 48%; display: block; filter: drop-shadow(0 4px 10px rgba(22, 31, 60, .22)); }
+/* where the cursor taps: inside «Llegó por» and inside «Campaña» (from the 5-column template, gap 20px) */
+.tc-page .tc-report .rpt-lane {
+  --c1: calc((100% - 80px) * 1.8 / 4.1 + 40px + 30px);
+  --c2: calc((100% - 80px) * 3.25 / 4.1 + 80px + 52px);
+}
+@media (max-width: 560px) {
+  /* phones hide «Llegó por»: the cursor only taps «Campaña» (3 columns, gap 8px) */
+  .tc-page .tc-report .rpt-lane { --c1: calc((100% - 16px) * 1.8 / 2.95 + 16px + 40px); --c2: var(--c1); }
+}
+.tc-page .tc-report .rpt-cursor { position: absolute; left: var(--c2); top: 48%; display: block; filter: drop-shadow(0 4px 10px rgba(22, 31, 60, .22)); }
 .tc-page .tc-report .rpt-cursor svg { display: block; fill: var(--rose); stroke: #fff; stroke-width: 1.4; stroke-linejoin: round; }
 .tc-page .tc-report .rpt-cursor b {
   position: absolute; left: 13px; top: 15px; padding: 3px 8px; border-radius: 4px 999px 999px 999px;
@@ -354,8 +378,16 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   /* each new cell: the cursor taps it, the chip appears right after */
-  .tc-page .tc-report .rpt-lane[data-on] .rpt-cursor { animation: rpt-tap .5s var(--ease) .45s both; }
+  .tc-page .tc-report .rpt-lane[data-on] .rpt-cursor { animation: rpt-walk 1.15s ease .1s both; }
 }
-@keyframes rpt-tap { 0% { transform: none; } 40% { transform: scale(.84); } 100% { transform: none; } }
+@keyframes rpt-walk {
+  0% { left: var(--c1); transform: none; }
+  22% { left: var(--c1); transform: none; }
+  30% { left: var(--c1); transform: scale(.82); }
+  38% { left: var(--c1); transform: none; animation-timing-function: cubic-bezier(.6, 0, .3, 1); }
+  70% { left: var(--c2); transform: none; }
+  78% { left: var(--c2); transform: scale(.82); }
+  88%, 100% { left: var(--c2); transform: none; }
+}
 .tc-page .tc-report[data-done] .rpt-lane,
 .tc-page .tc-report .rpt-stack .rpt-lane { display: none; }

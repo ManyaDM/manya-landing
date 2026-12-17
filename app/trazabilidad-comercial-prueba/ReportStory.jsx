@@ -4,8 +4,8 @@ import { tf } from '@/components/tina-copy'
 import './report-story.css'
 
 // Section 2 «El camino de una venta» told with what the client actually looks at: the sales list of
-// their CRM. In «Hoy» the Campaign column is empty; in «Manya conecta» a lead flies into each empty
-// cell and leaves its campaign there, row by row; in «Con trazabilidad» the rows sort by campaign and
+// their CRM. In «Hoy» the report is grey and «Llegó por» and «Campaña» are blank; in «Manya conecta» the
+// colour spreads out of the Manya logo and Manya's cursor fills both cells, row by row; in «Con trazabilidad» the rows sort by campaign and
 // the totals per campaign fill their bars. The scroll drives it inside a pinned frame.
 // Pin, settle and snap follow JourneyStory (and LogoRelief): the long track drops once the story is seen
 // and the scroll is compensated; after that it snaps only when approaching, within 13% of the viewport.
@@ -139,16 +139,19 @@ function Report({ copy, tina, state, filled, count, logos }) {
                     <span data-tina-field={tf(tina?.rows?.[i], 'name')}>{row.name}</span>
                   </span>
                   <span role="cell" className="rpt-date" data-tina-field={tf(tina?.rows?.[i], 'date')}>{row.date}</span>
-                  <span role="cell" className={`rpt-channel ${web ? 'is-web' : 'is-wa'}`}>
-                    {web ? WEB_ICON : <img src={tools[3]?.src || '/trazabilidad-comercial/whatsapp.svg'} alt="" width="14" height="14" loading="lazy" decoding="async" />}
-                    <span data-tina-field={tf(tina, web ? 'channelWeb' : 'channelWhatsapp')}>{web ? copy.channelWeb : copy.channelWhatsapp}</span>
+                  {/* «Llegó por» and «Campaña» start blank: Manya's cursor fills both, row by row */}
+                  <span role="cell" className="rpt-channel">
+                    <span className="rpt-blank" aria-hidden="true" />
+                    {!isFilled && <span className="rpt-sr">{copy.emptyCell}</span>}
+                    <span className={`rpt-via ${web ? 'is-web' : 'is-wa'}`} aria-hidden={isFilled ? undefined : 'true'}>
+                      {web ? WEB_ICON : <img src={tools[3]?.src || '/trazabilidad-comercial/whatsapp.svg'} alt="" width="14" height="14" loading="lazy" decoding="async" />}
+                      <span data-tina-field={tf(tina, web ? 'channelWeb' : 'channelWhatsapp')}>{web ? copy.channelWeb : copy.channelWhatsapp}</span>
+                    </span>
                   </span>
                   <span role="cell" className="rpt-amount" data-tina-field={tf(tina?.rows?.[i], 'amount')}>{money(row.amount)}</span>
                   <span role="cell" className="rpt-camp">
-                    <span className="rpt-empty" aria-hidden={isFilled ? 'true' : undefined}>
-                      <b aria-hidden="true">?</b>
-                      <span data-tina-field={tf(tina, 'emptyCell')}>{copy.emptyCell}</span>
-                    </span>
+                    <span className="rpt-blank" aria-hidden="true" />
+                    {!isFilled && <span className="rpt-sr" data-tina-field={tf(tina, 'emptyCell')}>{copy.emptyCell}</span>}
                     <span className={`rpt-chip is-${t}`} aria-hidden={isFilled ? undefined : 'true'}>
                       <img src={logos[row.source] || logos.meta} alt="" width="14" height="14" loading="lazy" decoding="async" />
                       <span data-tina-field={tf(tina?.rows?.[i], 'campaign')}>{row.campaign}</span>
@@ -157,14 +160,11 @@ function Report({ copy, tina, state, filled, count, logos }) {
                 </div>
               )
             })}
-            {/* «Manya conecta»: a Figma-style cursor walks down the campaign column, fixing each cell */}
+            {/* «Manya conecta»: a Figma-style cursor taps «Llegó por», then «Campaña», on each row */}
             <div className="rpt-lane" aria-hidden="true" data-on={state === 1 ? '' : undefined} style={{ '--cur': Math.max(0, Math.min(filled, rows.length) - 1) }}>
-              <span className="is-name" /><span className="is-date" /><span className="is-channel" /><span className="is-amount" />
-              <span className="is-camp">
-                <span className="rpt-cursor" key={filled}>
-                  <svg viewBox="0 0 16 18" width="16" height="18"><path d="M1.5 1.5v13.2l3.6-3.4 2.4 5.2 2.3-1-2.4-5.1h5z" /></svg>
-                  <b data-tina-field={tf(tina, 'cursorName')}>{copy.cursorName || 'Manya'}</b>
-                </span>
+              <span className="rpt-cursor" key={filled}>
+                <svg viewBox="0 0 16 18" width="16" height="18"><path d="M1.5 1.5v13.2l3.6-3.4 2.4 5.2 2.3-1-2.4-5.1h5z" /></svg>
+                <b data-tina-field={tf(tina, 'cursorName')}>{copy.cursorName || 'Manya'}</b>
               </span>
             </div>
           </div>
@@ -201,6 +201,8 @@ function Report({ copy, tina, state, filled, count, logos }) {
           </div>
         </div>
       </div>
+      {/* «Hoy» is grey; from «Manya conecta» the colour spreads out of the Manya logo like paint */}
+      <div className="rpt-paint" aria-hidden="true" />
     </div>
   )
 }
@@ -275,6 +277,35 @@ export default function ReportStory({ copy, tina, states }) {
   }, [last, rows.length])
 
   useEffect(() => { if (done) root.current?.setAttribute('data-ready', '') }, [done])
+
+  // The colour floods out of «Conectado por Manya»: keep the flood origin and its reach on the pinned report
+  useEffect(() => {
+    if (mode !== 'pin') return undefined
+    const rootEl = root.current
+    if (!rootEl) return undefined
+    const place = () => {
+      const src = [...rootEl.querySelectorAll('.rpt-window .rpt-on-logo, .rpt-window .rpt-tools ul')]
+        .find((el) => el.getBoundingClientRect().width > 0)
+      if (!src) return
+      const b = src.getBoundingClientRect()
+      const cx = b.left + b.width / 2
+      const cy = b.top + b.height / 2
+      // one grey layer in the window and one in the health card, both flooding from the same point
+      rootEl.querySelectorAll('.rpt-paint').forEach((paint) => {
+        const a = paint.getBoundingClientRect()
+        const x = cx - a.left
+        const y = cy - a.top
+        const reach = Math.hypot(Math.max(Math.abs(x), Math.abs(a.width - x)), Math.max(Math.abs(y), Math.abs(a.height - y))) + 140
+        paint.style.setProperty('--ox', `${Math.round(x)}px`)
+        paint.style.setProperty('--oy', `${Math.round(y)}px`)
+        paint.style.setProperty('--reach', `${Math.round(reach)}px`)
+      })
+    }
+    place()
+    const ro = new ResizeObserver(place)
+    ro.observe(rootEl)
+    return () => ro.disconnect()
+  }, [mode])
 
   // Totals count up each time the report reaches «Con trazabilidad»
   useEffect(() => {
@@ -436,6 +467,7 @@ export default function ReportStory({ copy, tina, states }) {
                       <img src="/mapa-de-fugas-b/manya.svg" alt="Manya" width="60" height="20" />
                     </span>
                   </div>
+                  <div className="rpt-paint" aria-hidden="true" />
                 </div>
                 <div className="rpt-texts" aria-live="polite">
                   {states.map((state, i) => (
