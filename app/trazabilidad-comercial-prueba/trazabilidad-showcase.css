@@ -34,6 +34,33 @@
   .tc-page .tc-buyers-grid { grid-template-columns: 1fr; }
 }
 
+/* ---------- closing CTA: living dots (FinalDots) behind the copy and the dashboard ---------- */
+.tc-page .tc-final::after {
+  /* Still dotted wordmark: the fallback without WebGL2 or under reduced motion */
+  content: ""; position: absolute; z-index: 0; pointer-events: none;
+  top: 50%; right: -4%; transform: translateY(-50%);
+  width: clamp(320px, 42vw, 780px); aspect-ratio: 3 / 1; opacity: .6;
+  background-image: radial-gradient(circle, var(--ice) 2.3px, transparent 2.8px);
+  background-size: 8px 8px;
+  -webkit-mask-image: url('/desarrollo-web/manya-wordmark.svg');
+  mask-image: url('/desarrollo-web/manya-wordmark.svg');
+  -webkit-mask-size: contain; mask-size: contain;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  -webkit-mask-position: center; mask-position: center;
+}
+.tc-page .tc-final-canvas { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; }
+.tc-page .tc-final[data-dots]::after { display: none; } /* the living dots replace the still ones */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  /* The living dots are coming: no flat wordmark first; they fade in instead of popping */
+  .tc-page .tc-final::after { display: none; }
+  .tc-page .tc-final-canvas { opacity: 0; transition: opacity .5s ease; }
+  .tc-page .tc-final[data-dots] .tc-final-canvas { opacity: 1; }
+}
+/* On phones the wordmark is too small to read; from 900px the dashboard takes its place */
+@media (max-width: 720px), (min-width: 900px) {
+  .tc-page .tc-final::after { display: none; }
+}
+
 /* ---------- one-time card rise and hover layer (same as Desarrollo Web) ---------- */
 @media (prefers-reduced-motion: no-preference) {
   .tc-page :is(.tc-buyer-card, .tc-case).in {

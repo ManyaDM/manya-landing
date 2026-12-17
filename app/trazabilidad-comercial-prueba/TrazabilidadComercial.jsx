@@ -6,6 +6,7 @@ import { createTracker } from '@/lib/landing-analytics'
 import LeadForm from './LeadForm'
 import LogoRelief from './LogoRelief'
 import ProcessStory from './ProcessStory'
+import FinalDots from './FinalDots'
 import ReportStory from './ReportStory'
 import { DashboardMock, FaqSection, HeroTrust, SymptomsSection } from './Sections'
 import { playHeroEntrance } from './heroEntrance'
@@ -541,6 +542,7 @@ export default function TrazabilidadComercial({ copy }) {
       <FaqSection data={faq} tina={faqCopy} items={faqItems} />
 
       <section className="tc-final">
+        <FinalDots word={false} />
         <div className="v4-wrap tc-final-inner">
           <div className="tc-final-copy">
             <h2 className="tc-h2" data-tina-field={tf(finalCopy, 'titleLead')}>{finalCta.titleLead} <span className="mark" data-tina-field={tf(finalCopy, 'titleAccent')}>{finalCta.titleAccent}</span></h2>
