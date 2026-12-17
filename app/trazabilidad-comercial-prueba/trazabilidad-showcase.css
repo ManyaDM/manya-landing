@@ -1,0 +1,63 @@
+/* /trazabilidad-comercial — sections ported from Desarrollo Web: who it is for, cases, testimonials and
+   the living dots behind the closing CTA. Same layout and motion as the .dw-* originals, scoped to
+   .tc-page with the page tokens. All motion sits under prefers-reduced-motion: no-preference. */
+
+.tc-page .tc-buyers, .tc-page .tc-cases, .tc-page .tc-testimonials { position: relative; isolation: isolate; }
+.tc-page .tc-buyers, .tc-page .tc-testimonials { overflow: clip; }
+.tc-page .tc-buyers .v4-wrap, .tc-page .tc-cases .v4-wrap, .tc-page .tc-testimonials .v4-wrap { position: relative; z-index: 1; }
+.tc-page .tc-buyers, .tc-page .tc-cases, .tc-page .tc-testimonials { padding: clamp(56px, 8vw, 110px) 0; }
+
+/* ---------- who it is for ---------- */
+.tc-page .tc-buyers { background: #fff; color: var(--navy); }
+.tc-page .tc-buyers-grid {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px; margin-top: 28px;
+}
+.tc-page .tc-buyer-card {
+  display: flex; flex-direction: column; gap: 10px; min-width: 0;
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--r);
+  padding: 26px 24px;
+}
+.tc-page .tc-buyer-tag {
+  align-self: flex-start; padding: 4px 10px; border-radius: 999px;
+  background: var(--alice); color: var(--blue-ink);
+  font-size: .7rem; font-weight: 700; letter-spacing: .04em;
+}
+.tc-page .tc-buyer-card h3 { color: var(--navy); font-size: 1.05rem; font-weight: 800; line-height: 1.2; }
+.tc-page .tc-buyer-card p { color: var(--ink-soft); font-size: .9rem; line-height: 1.6; }
+.tc-page .tc-buyers::after {
+  content: ""; position: absolute; z-index: 0; pointer-events: none; border-radius: 50%;
+  left: -120px; top: -80px; width: 520px; height: 520px;
+  background: radial-gradient(circle, rgba(35, 150, 254, .12), transparent 66%);
+}
+@media (max-width: 999px) {
+  .tc-page .tc-buyers-grid { grid-template-columns: 1fr; }
+}
+
+/* ---------- one-time card rise and hover layer (same as Desarrollo Web) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .tc-page :is(.tc-buyer-card, .tc-case).in {
+    animation: tc-card-in .46s var(--ease) both;
+    animation-delay: calc(var(--i, 0) * 70ms);
+  }
+  @keyframes tc-card-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+  .tc-page :is(.tc-buyer-card, .tc-case) {
+    transition: translate var(--m-out) var(--m-ease), box-shadow var(--m-out) var(--m-ease), border-color var(--m-out) var(--m-ease);
+  }
+  .tc-page .tc-case-note a { transition: background-size var(--m-out) var(--m-ease), transform .2s var(--ease); }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .tc-page .tc-buyer-card:hover {
+    translate: 0 -2px; transition-duration: var(--m-card-in); border-color: #b9cbe5;
+    box-shadow: 0 1px 2px rgb(0 0 0 / .06), 0 14px 32px -18px rgb(8 14 32 / .22);
+  }
+  .tc-page .tc-case:hover {
+    translate: 0 -2px; transition-duration: var(--m-card-in);
+    box-shadow: 0 1px 2px rgb(0 0 0 / .1), 0 14px 32px -18px rgb(0 0 0 / .6);
+  }
+  .tc-page .tc-case-note a:hover { transform: translateX(3px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tc-page :is(.tc-buyer-card, .tc-case, .tc-case-dot, .tc-final-canvas) { animation: none !important; transition: none !important; }
+}

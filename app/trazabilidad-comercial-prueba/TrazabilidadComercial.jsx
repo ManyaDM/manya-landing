@@ -15,6 +15,7 @@ import './trazabilidad-sections.css'
 import './trazabilidad-blocks.css'
 import './trazabilidad-sheet.css'
 import './trazabilidad-effects.css'
+import './trazabilidad-showcase.css'
 
 const SERVICE_KEY = 'trazabilidad-comercial'
 // One prefix per service. GTM must create the tc_* triggers; Mapa de Fugas keeps mdf_* and Desarrollo Web dw_*.
@@ -202,6 +203,9 @@ export default function TrazabilidadComercial({ copy }) {
   const symptomsCopy = copy?.symptoms
   const symptoms = withDefaults(symptomsCopy, defaults.symptoms)
   const symptomItems = (symptoms.items || defaults.symptoms.items).map((item, i) => withDefaults(item, defaults.symptoms.items[i] || {}))
+  const buyersCopy = copy?.buyers
+  const buyersSection = withDefaults(buyersCopy, defaults.buyers)
+  const buyerItems = (buyersSection.items || defaults.buyers.items).map((item, i) => withDefaults(item, defaults.buyers.items[i] || {}))
   const deliverablesCopy = copy?.deliverables
   const deliverables = withDefaults(deliverablesCopy, defaults.deliverables)
   const deliverableItems = (deliverables.items || defaults.deliverables.items).map((item, i) => withDefaults(item, defaults.deliverables.items[i] || {}))
@@ -249,6 +253,19 @@ export default function TrazabilidadComercial({ copy }) {
 
   // The hero h1 enters line by line, once (heroEntrance.js; the rest of the hero enters by CSS)
   useEffect(() => playHeroEntrance(document.querySelector('.tc-page .tc-hero h1')), [])
+
+  // Cards rise once when they enter the viewport (~18% visible). Without JS they simply stay visible.
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return undefined
+    const els = document.querySelectorAll('.tc-page .tc-buyer-card, .tc-page .tc-case')
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) { entry.target.classList.add('in'); io.unobserve(entry.target) }
+      })
+    }, { threshold: 0.18 })
+    els.forEach((el) => io.observe(el))
+    return () => io.disconnect()
+  }, [])
 
   useEffect(() => {
     document.body.style.overflow = sheetOpen ? 'hidden' : ''
@@ -473,6 +490,28 @@ export default function TrazabilidadComercial({ copy }) {
       <ReportStory copy={journey} tina={journeyCopy} states={journeyStates} />
 
       <SymptomsSection data={symptoms} tina={symptomsCopy} items={symptomItems} />
+
+      <section className="tc-buyers" id="para-quien">
+        <div className="v4-wrap">
+          <div className="tc-head">
+            <span className="kick" data-tina-field={tf(buyersCopy, 'kicker')}>{buyersSection.kicker}</span>
+            <h2 className="tc-h2" data-tina-field={tf(buyersCopy, 'titleLead')}>{buyersSection.titleLead} <span className="mark" data-tina-field={tf(buyersCopy, 'titleAccent')}>{buyersSection.titleAccent}</span></h2>
+            <p className="tc-lead" data-tina-field={tf(buyersCopy, 'lead')}>{buyersSection.lead}</p>
+          </div>
+          <div className="tc-buyers-grid">
+            {buyerItems.map((item, i) => {
+              const itemCopy = buyersCopy?.items?.[i]
+              return (
+                <article className="tc-buyer-card" key={i} style={{ '--i': i }}>
+                  <span className="tc-buyer-tag" data-tina-field={tf(itemCopy, 'tag')}>{item.tag}</span>
+                  <h3 data-tina-field={tf(itemCopy, 'title')}>{item.title}</h3>
+                  <p data-tina-field={tf(itemCopy, 'text')}>{item.text}</p>
+                </article>
+              )
+            })}
+          </div>
+        </div>
+      </section>
 
       <section className="tc-light tc-deliverables" id="que-incluye">
         <div className="v4-wrap">

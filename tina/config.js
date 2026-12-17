@@ -746,6 +746,29 @@ export default defineConfig({
           },
           {
             type: 'object',
+            name: 'buyers',
+            label: '¿Para quién es?',
+            fields: [
+              { type: 'string', name: 'kicker', label: 'Kicker' },
+              { type: 'string', name: 'titleLead', label: 'Título: texto antes del acento' },
+              { type: 'string', name: 'titleAccent', label: 'Título: acento' },
+              { type: 'string', name: 'lead', label: 'Bajada', ui: { component: 'textarea' } },
+              {
+                type: 'object',
+                name: 'items',
+                label: 'Perfiles',
+                list: true,
+                ui: { itemProps: (item) => ({ label: item?.title ?? 'Perfil' }) },
+                fields: [
+                  { type: 'string', name: 'tag', label: 'Etiqueta de perfil' },
+                  { type: 'string', name: 'title', label: 'Título' },
+                  { type: 'string', name: 'text', label: 'Síntoma típico', ui: { component: 'textarea' } },
+                ],
+              },
+            ],
+          },
+          {
+            type: 'object',
             name: 'deliverables',
             label: 'Qué incluye (entregables)',
             fields: [

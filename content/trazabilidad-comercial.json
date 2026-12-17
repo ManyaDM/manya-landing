@@ -353,6 +353,29 @@
       }
     ]
   },
+  "buyers": {
+    "kicker": "¿Para quién es?",
+    "titleLead": "Para negocios que invierten",
+    "titleAccent": "y no saben qué les vende",
+    "lead": "Si te reconoces en alguno de estos casos, la trazabilidad comercial te ayuda a dejar de adivinar.",
+    "items": [
+      {
+        "tag": "Vendes por WhatsApp",
+        "title": "Los chats llegan sin origen",
+        "text": "Te escriben todos los días, pero no sabes qué anuncio trajo a cada cliente ni cuántos terminaron comprando."
+      },
+      {
+        "tag": "Tienes equipo comercial o CRM",
+        "title": "El CRM no cuenta la historia completa",
+        "text": "Tus vendedores registran leads, pero la campaña se pierde en el camino y la venta cerrada nunca vuelve a tu publicidad."
+      },
+      {
+        "tag": "Inviertes en Meta y Google Ads",
+        "title": "Varias campañas, ninguna certeza",
+        "text": "Meta, Google y tu equipo reportan números distintos. Mueves presupuesto por intuición porque no sabes qué campaña vende."
+      }
+    ]
+  },
   "finalCta": {
     "titleLead": "¿Tus números te dicen",
     "titleAccent": "qué campaña vende?",
