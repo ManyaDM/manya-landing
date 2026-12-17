@@ -10,6 +10,7 @@ import LogoRelief from './LogoRelief'
 import BuildVisual from './BuildVisual'
 import ProcessStory from './ProcessStory'
 import FinalDots from './FinalDots'
+import { PORTFOLIO } from './portfolio'
 import { playHeroEntrance } from './heroEntrance'
 import { tf, withDefaults } from '@/components/tina-copy'
 import defaults from '@/content/desarrollo-web.json'
@@ -186,7 +187,6 @@ export default function DesarrolloWeb({ copy }) {
   const processItems = (process.items || defaults.process.items).map((item, i) => withDefaults(item, defaults.process.items[i] || {}))
   const casesCopy = copy?.cases
   const casesSection = withDefaults(casesCopy, defaults.cases)
-  const caseItems = (casesSection.items || defaults.cases.items).map((item, i) => withDefaults(item, defaults.cases.items[i] || {}))
   const testimonialsCopy = copy?.testimonials
   const testimonialsSection = withDefaults(testimonialsCopy, defaults.testimonials)
   const testimonialItems = (testimonialsSection.items || defaults.testimonials.items).map((item, i) => withDefaults(item, defaults.testimonials.items[i] || {}))
@@ -244,7 +244,7 @@ export default function DesarrolloWeb({ copy }) {
   // Cards rise once when they enter the viewport (~18% visible). Without JS they simply stay visible.
   useEffect(() => {
     if (typeof IntersectionObserver === 'undefined') return undefined
-    const els = document.querySelectorAll('.dw-page .dw-build-card, .dw-page .dw-build-item, .dw-page .dw-buyer-card, .dw-page .cs')
+    const els = document.querySelectorAll('.dw-page .dw-build-card, .dw-page .dw-build-item, .dw-page .dw-buyer-card, .dw-page .pf-card')
     const io = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) { entry.target.classList.add('in'); io.unobserve(entry.target) }
@@ -584,39 +584,28 @@ export default function DesarrolloWeb({ copy }) {
             <h2 className="dw-h2" data-tina-field={tf(casesCopy, 'titleLead')}>{casesSection.titleLead} <span className="mark" data-tina-field={tf(casesCopy, 'titleAccent')}>{casesSection.titleAccent}</span></h2>
             <p className="dw-lead" data-tina-field={tf(casesCopy, 'lead')}>{casesSection.lead}</p>
           </div>
-          <div className="rail" ref={caseRailRef} onScroll={(e) => setCaseDot(centredCard(e.currentTarget))}>
-            {caseItems.map((c, i) => {
-              const caseCopy = casesCopy?.items?.[i]
-              return (
-                <article className="cs" key={i} style={{ '--i': i }}>
-                  <header className="cs-top">
-                    <div className="cs-logo">
-                      {c.logo ? (
-                        <Image
-                          src={c.logo.src}
-                          alt={c.logo.alt}
-                          width={c.logo.width}
-                          height={c.logo.height}
-                          className={`cs-logo-img${c.logo.navy ? ' cs-logo-navy' : ''}${c.logo.large ? ' cs-logo-lg' : ''}`}
-                          data-tina-field={tf(caseCopy?.logo, 'src')}
-                        />
-                      ) : (
-                        <span className="cs-wordmark">{c.wordmark}</span>
-                      )}
-                    </div>
-                    <p className="cs-tag">{casesSection.tagPrefix} <span className="cs-stage" data-tina-field={tf(caseCopy, 'tag')}>{c.tag}</span></p>
-                  </header>
-                  <div className="cs-num" data-tina-field={tf(caseCopy, 'num')}>{c.num}</div>
-                  <p className="cs-lbl" data-tina-field={tf(caseCopy, 'label')}>{c.label}</p>
-                  <p className="cs-txt" data-tina-field={tf(caseCopy, 'text')}>{c.text}</p>
-                  <span className="cs-per" data-tina-field={tf(caseCopy, 'period')}>{c.period}</span>
-                </article>
-              )
-            })}
-          </div>
-          <div className="dots">
-            {caseItems.map((_, i) => (
-              <button key={i} className="dot" aria-current={caseDot === i} aria-label={`Caso ${i + 1}`} onClick={() => caseRailRef.current?.children[i]?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' })} />
+          <ul className="pf-grid" ref={caseRailRef} onScroll={(e) => setCaseDot(centredCard(e.currentTarget))}>
+            {PORTFOLIO.map((site, i) => (
+              <li className="pf-card" key={site.id} style={{ '--i': i }}>
+                <a className="pf-link" href={site.url} target="_blank" rel="noopener" aria-label={`${site.name}, ${site.sector} (abre el sitio en otra pestaña)`}>
+                  <span className="pf-shot">
+                    <Image src={site.shot} alt="" width={1440} height={900} sizes="(min-width: 1200px) 330px, (min-width: 640px) 45vw, 84vw" />
+                  </span>
+                  <span className="pf-meta">
+                    <span className="pf-name">
+                      <Image className="pf-icon" src={site.icon} alt="" width={48} height={48} />
+                      <span>{site.name}</span>
+                    </span>
+                    <span className="pf-sector">{site.sector}</span>
+                    <svg className="pf-ext" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <div className="dots pf-dots">
+            {PORTFOLIO.map((site, i) => (
+              <button key={site.id} className="dot" aria-current={caseDot === i} aria-label={`Ver ${site.name}`} onClick={() => caseRailRef.current?.children[i]?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' })} />
             ))}
           </div>
           <p className="foot-note" data-tina-field={tf(casesCopy, 'footNote')}>{casesSection.footNote} <a href="https://manya.pe/presentacion" target="_blank" rel="noopener" data-tina-field={tf(casesCopy, 'footLink')}>{casesSection.footLink}</a></p>

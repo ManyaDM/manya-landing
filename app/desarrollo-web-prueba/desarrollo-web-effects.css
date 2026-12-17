@@ -76,10 +76,12 @@
   /* a press: 1px down with a 1.5% shrink (replaces the old scale(.98) transform) */
   .dw-page :is(.v4-btn, .ps-next):not([disabled]):active { transform: none; translate: 0 1px; scale: .985; }
 
-  .dw-page :is(.dw-build-card, .dw-buyer-card, .cs) {
+  .dw-page :is(.dw-build-card, .dw-buyer-card) {
     transition: translate var(--m-out) var(--m-ease), box-shadow var(--m-out) var(--m-ease), border-color var(--m-out) var(--m-ease);
   }
   .dw-page .dw-build-visual svg { transition: scale var(--m-image-out) var(--m-ease); }
+  .dw-page .pf-shot img { transition: scale var(--m-image-out) var(--m-ease); }
+  .dw-page .pf-ext { transition: translate var(--m-out) var(--m-ease), color var(--m-out) var(--m-ease); }
 }
 @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
   /* the step: 1px up (2px on the large final button) */
@@ -96,10 +98,9 @@
     box-shadow: 0 1px 2px rgb(0 0 0 / .06), 0 14px 32px -18px rgb(8 14 32 / .22);
   }
   .dw-page .dw-buyer-card:hover { border-color: #b9cbe5; }
-  .dw-page .cs:hover {
-    translate: 0 -2px; transition-duration: var(--m-card-in);
-    box-shadow: 0 1px 2px rgb(0 0 0 / .1), 0 14px 32px -18px rgb(0 0 0 / .6);
-  }
+  /* portfolio: the screenshot grows 3% inside its frame, the link arrow lifts toward its corner */
+  .dw-page .pf-link:hover .pf-shot img { scale: 1.03; transition-duration: var(--m-image); }
+  .dw-page .pf-link:hover .pf-ext { translate: 2px -2px; color: #fff; transition-duration: var(--m-in); }
   /* the drawing grows 3% inside its own frame, which clips it, so the card never changes size */
   .dw-page .dw-build-card:hover .dw-build-visual svg { scale: 1.03; transition-duration: var(--m-image); }
 }

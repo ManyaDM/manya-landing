@@ -208,13 +208,13 @@
     ]
   },
   "cases": {
-    "kicker": "Resultados",
-    "titleLead": "Cuando la web",
-    "titleAccent": "se arregla, se nota",
-    "lead": "Casos de clientes donde la web, el formulario o la medición fueron parte del sistema.",
+    "kicker": "Portafolio",
+    "titleLead": "Webs que ya",
+    "titleAccent": "están en línea",
+    "lead": "Una selección de webs y landings que diseñamos y desarrollamos para nuestros clientes. Entra a cualquiera y recórrela.",
     "tagPrefix": "Trabajo en",
-    "footNote": "Resultados de proyectos donde participamos en la web, el formulario o la medición.",
-    "footLink": "Ver más casos →",
+    "footNote": "Más de 150 webs, landings y diseños UX/UI desde 2017.",
+    "footLink": "Ver más proyectos →",
     "items": [
       {
         "tag": "Demanda + WhatsApp",
