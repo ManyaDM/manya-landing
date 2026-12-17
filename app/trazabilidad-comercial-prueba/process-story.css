@@ -4,11 +4,10 @@
    .at-3 sale and dashboard) only says where things are and how they are painted, and transitions do
    the rest. */
 
-/* Alice Blue, so it reads apart from the white deliverables above and the navy cases below.
-   (.tc-light also paints this section, hence the doubled class.) */
-.tc-page .tc-light.tc-process { background: var(--alice); color: var(--navy); }
-.tc-page .tc-process { padding-block: clamp(44px, 5vw, 68px); }
-.tc-page .tc-process .tc-lead { color: var(--ink-soft); }
+.tc-page .tc-process {
+  background: var(--paper); color: var(--navy);
+  padding-block: clamp(44px, 5vw, 68px);
+}
 
 /* ---------- steps: one line, equal connectors ---------- */
 /* Seven tracks: [step] [line] [step] [line] [step] [line] [step]. The steps size to their content and
@@ -29,7 +28,7 @@
 }
 .tc-page .ps-steps button {
   position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: flex-start; gap: 10px;
-  min-height: 44px; min-width: 44px; padding: 0; border: 0; background: none; color: var(--ink-soft);
+  min-height: 44px; min-width: 44px; padding: 0; border: 0; background: none; color: var(--ink-mute);
   text-align: left; cursor: pointer;
 }
 .tc-page .ps-steps button:focus-visible, .tc-page .ps-panel button:focus-visible { outline-offset: 4px; }
@@ -39,7 +38,7 @@
 .tc-page .ps-n {
   position: relative; flex: none; display: grid; place-items: center;
   width: 32px; height: 32px; border-radius: 50%;
-  border: 1.5px solid #8fa6c9; background: transparent; color: var(--ink-soft);
+  border: 1.5px solid #b4c6df; background: transparent; color: var(--ink-mute);
   font-size: .9rem; font-weight: 700; line-height: 1;
   transition: background-color .3s var(--ease), border-color .3s var(--ease), color .3s var(--ease);
 }
@@ -59,9 +58,9 @@
   position: static; width: auto; height: auto; overflow: visible; clip-path: none;
 }
 
-/* states: done (white circle + blue number, on the Alice Blue section), active (navy + bold), pending (thin outline) */
-.tc-page .ps-steps [data-state="done"] .ps-n { background: #fff; border-color: #fff; color: var(--blue-ink); }
-.tc-page .ps-steps [data-state="done"] .ps-short { color: var(--ink-soft); }
+/* states: done (celeste circle + blue number), active (navy + bold), pending (thin outline) */
+.tc-page .ps-steps [data-state="done"] .ps-n { background: var(--alice); border-color: var(--alice); color: var(--blue-ink); }
+.tc-page .ps-steps [data-state="done"] .ps-short { color: var(--ink-mute); }
 /* On completion the check shows for a second, then the number fades back in */
 .tc-page .ps-steps [data-check] .ps-num { opacity: 0; }
 .tc-page .ps-steps [data-check] .ps-check { opacity: 1; }
@@ -75,7 +74,7 @@
 /* connector: the 1fr track between two steps */
 .tc-page .ps-line {
   position: relative; display: block; align-self: center; height: 2px; margin-inline: 8px; border-radius: 1px;
-  background: #b9cbe5; overflow: hidden;
+  background: #d3dfef; overflow: hidden;
 }
 /* The fill follows the scroll (ProcessStory sets --f0..--f2 inline); a short linear catch-up smooths
    wheel steps without lagging behind the reader */

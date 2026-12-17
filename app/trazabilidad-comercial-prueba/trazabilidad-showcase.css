@@ -7,31 +7,28 @@
 .tc-page .tc-buyers .v4-wrap, .tc-page .tc-cases .v4-wrap, .tc-page .tc-testimonials .v4-wrap { position: relative; z-index: 1; }
 .tc-page .tc-buyers, .tc-page .tc-cases, .tc-page .tc-testimonials { padding: clamp(56px, 8vw, 110px) 0; }
 
-/* ---------- who it is for (dark: between the light symptoms and the white deliverables) ---------- */
-.tc-page .tc-buyers { background: var(--navy); color: #fff; }
-.tc-page .tc-buyers .tc-h2 { color: #fff; }
-.tc-page .tc-buyers .tc-lead { color: var(--on-navy-soft); }
-.tc-page .tc-buyers :focus-visible { outline-color: var(--ice); }
+/* ---------- who it is for ---------- */
+.tc-page .tc-buyers { background: #fff; color: var(--navy); }
 .tc-page .tc-buyers-grid {
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px; margin-top: 28px;
 }
 .tc-page .tc-buyer-card {
   display: flex; flex-direction: column; gap: 10px; min-width: 0;
-  background: rgba(255, 255, 255, .04); border: 1px solid rgba(143, 208, 255, .16); border-radius: var(--r);
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--r);
   padding: 26px 24px;
 }
 .tc-page .tc-buyer-tag {
   align-self: flex-start; padding: 4px 10px; border-radius: 999px;
-  background: rgba(35, 150, 254, .16); color: var(--ice);
+  background: var(--alice); color: var(--blue-ink);
   font-size: .7rem; font-weight: 700; letter-spacing: .04em;
 }
-.tc-page .tc-buyer-card h3 { color: #fff; font-size: 1.05rem; font-weight: 800; line-height: 1.2; }
-.tc-page .tc-buyer-card p { color: var(--on-navy-soft); font-size: .9rem; line-height: 1.6; }
+.tc-page .tc-buyer-card h3 { color: var(--navy); font-size: 1.05rem; font-weight: 800; line-height: 1.2; }
+.tc-page .tc-buyer-card p { color: var(--ink-soft); font-size: .9rem; line-height: 1.6; }
 .tc-page .tc-buyers::after {
   content: ""; position: absolute; z-index: 0; pointer-events: none; border-radius: 50%;
   left: -120px; top: -80px; width: 520px; height: 520px;
-  background: radial-gradient(circle, rgba(35, 150, 254, .22), transparent 66%);
+  background: radial-gradient(circle, rgba(35, 150, 254, .12), transparent 66%);
 }
 @media (max-width: 999px) {
   .tc-page .tc-buyers-grid { grid-template-columns: 1fr; }
@@ -87,7 +84,7 @@
 }
 
 /* ---------- testimonials: two rising columns ---------- */
-.tc-page .tc-testimonials { background: #fff; color: var(--navy); }
+.tc-page .tc-testimonials { background: var(--paper); color: var(--navy); }
 .tc-page .tc-testimonials::after {
   content: ""; position: absolute; z-index: 0; pointer-events: none; border-radius: 50%;
   right: -140px; bottom: -120px; width: 560px; height: 560px;
@@ -115,7 +112,7 @@
 .tc-page .tc-testi-group { display: flex; flex-direction: column; gap: 18px; padding-bottom: 18px; }
 .tc-page .tc-testi-card {
   position: relative; display: flex; flex-direction: column; min-width: 0;
-  background: var(--paper); border: 1px solid var(--line); border-radius: var(--r);
+  background: #fff; border: 1px solid var(--line); border-radius: var(--r);
   padding: 24px 22px 20px;
 }
 .tc-page .tc-testi-stars { color: var(--blue); font-size: .9rem; letter-spacing: .12em; }
@@ -166,8 +163,8 @@
 }
 @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
   .tc-page .tc-buyer-card:hover {
-    translate: 0 -2px; transition-duration: var(--m-card-in); border-color: rgba(143, 208, 255, .34);
-    box-shadow: 0 1px 2px rgb(0 0 0 / .1), 0 14px 32px -18px rgb(0 0 0 / .6);
+    translate: 0 -2px; transition-duration: var(--m-card-in); border-color: #b9cbe5;
+    box-shadow: 0 1px 2px rgb(0 0 0 / .06), 0 14px 32px -18px rgb(8 14 32 / .22);
   }
   .tc-page .tc-case:hover {
     translate: 0 -2px; transition-duration: var(--m-card-in);
