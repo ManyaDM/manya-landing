@@ -4,6 +4,8 @@
 body:has(.dw-page) { background: #182345; }
 
 body:has(.dw-page) main { margin-top: calc(-1 * var(--mdf-header-h, 80px)); }
+/* the booking sheet locks body scroll; keep the scrollbar space so the page does not shift sideways */
+html:has(.dw-page) { scrollbar-gutter: stable; }
 .dw-page {
   --navy: #182345; --navy-deep: #0f1830; --blue: #2396FE; --blue-ink: #0b63b8; --ice: #8fd0ff;
   --alice: #DEEAFB; --paper: #F8FAFF; --rose: #FF006E; --rose-ink: #FF006E; --magenta-hover: #d9005e;

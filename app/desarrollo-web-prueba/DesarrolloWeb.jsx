@@ -232,9 +232,10 @@ export default function DesarrolloWeb({ copy }) {
   }, [])
 
   useEffect(() => {
-    document.body.style.overflow = sheetOpen ? 'hidden' : ''
+    // Lock the root, not body: html carries scrollbar-gutter: stable, so the page keeps its width
+    document.documentElement.style.overflow = sheetOpen ? 'hidden' : ''
     if (sheetOpen) setTimeout(() => sheetTitleRef.current?.focus(), 60)
-    return () => { document.body.style.overflow = '' }
+    return () => { document.documentElement.style.overflow = '' }
   }, [sheetOpen, step])
 
   useEffect(() => {
