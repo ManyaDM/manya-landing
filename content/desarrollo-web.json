@@ -4,7 +4,7 @@
     "titleLine2Before": "es fácil. Saber qué construir",
     "titleLine2Highlight": "es el valor.",
     "subtitle": "16 años construyendo webs. Hoy sumamos la velocidad de la IA para explorar más, validar antes y construir lo que tu negocio necesita.",
-    "cta": "Agenda tu reunión",
+    "cta": "Evaluemos tu proyecto",
     "meta": "Empresas que han trabajado con nosotros",
     "logos": [
       {
@@ -91,7 +91,7 @@
   },
   "formCard": {
     "title": "Cuéntanos qué necesitas construir",
-    "lead": "Déjanos tus datos y elige cuándo conversamos. Sin costo."
+    "lead": "Déjanos tus datos y te escribimos por WhatsApp el mismo día hábil. Sin costo."
   },
   "build": {
     "kicker": "Qué construimos",
@@ -354,7 +354,7 @@
     "titleLead": "¿Sabes qué web",
     "titleAccent": "necesita tu negocio?",
     "body": "Conversamos sobre tu objetivo y te decimos qué construir primero, tengas web o estés por empezar. Sin costo y sin compromiso.",
-    "button": "Agenda tu reunión"
+    "button": "Evaluemos tu proyecto"
   },
   "sheet": {
     "step1Title": "Cuéntanos qué necesitas construir",
@@ -375,7 +375,7 @@
     "consentLink": "Términos y Condiciones.",
     "bitacoraBefore": "Acepto recibir, por correo electrónico, la newsletter \"Bitácora Manya\" con contenido editorial sobre marketing digital y tendencias, bajo esta",
     "bitacoraLink": "política de consentimiento.",
-    "submitStep1": "Elige cómo y cuándo nos vemos",
+    "submitStep1": "Evaluemos tu proyecto",
     "submitting": "Enviando…",
     "step2Title": "Elige cómo y cuándo conversamos",
     "modeRecommended": "Recomendado",
@@ -402,6 +402,6 @@
     "doneModalityVirtual": "Virtual",
     "doneMapsLink": "Ver en Google Maps",
     "doneMeetLink": "Abrir el link de Meet",
-    "doneClose": "En la reunión conversamos sobre tu objetivo y te decimos qué construir primero."
+    "doneClose": "Te escribimos por WhatsApp el mismo día hábil para coordinar tu diagnóstico gratuito. Ahí vemos qué necesita tu web y qué conviene construir primero."
   }
 }

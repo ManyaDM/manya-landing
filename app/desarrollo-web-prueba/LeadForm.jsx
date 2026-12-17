@@ -4,7 +4,7 @@ import { COUNTRIES } from '../mapa-de-fugas/countries'
 import { CARGO_OPTIONS, NECESIDAD_OPTIONS } from '@/lib/agenda/validation'
 import { tf } from '@/components/tina-copy'
 
-// Step 1 of the booking flow, used by the hero card and the agenda sheet. Fields mirror the official
+// The lead form, used by the hero card and the sheet. Fields mirror the official
 // manya.pe form: name, company email, WhatsApp, company, role, what to build, terms and newsletter.
 // `idPrefix` keeps element ids unique while both copies are mounted.
 
