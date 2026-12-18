@@ -28,22 +28,22 @@
   .tc-page .tc-buyers-grid { grid-template-columns: 1fr; }
 }
 
-/* ---------- cases (dark) ---------- */
-.tc-page .tc-cases { background: var(--navy); color: #fff; }
+/* ---------- cases (light blue-grey, like «Para quién»; white cards with a hairline) ---------- */
+.tc-page .tc-cases { background: var(--paper); color: var(--navy); }
 .tc-page .tc-cases .tc-head { margin-bottom: 0; }
-.tc-page .tc-cases .tc-h2 { color: #fff; }
-.tc-page .tc-cases .tc-lead { color: var(--on-navy-soft); }
+.tc-page .tc-cases .tc-h2 { color: var(--navy); }
+.tc-page .tc-cases .tc-lead { color: var(--ink-soft); }
 .tc-page .tc-cases::before {
   content: ""; position: absolute; z-index: 0; pointer-events: none;
   top: 0; right: 0; width: min(420px, 42%); height: min(260px, 55%); opacity: .34;
-  background-image: radial-gradient(circle, rgba(143, 208, 255, .5) 1.4px, transparent 1.7px);
+  background-image: radial-gradient(circle, rgba(35, 150, 254, .45) 1.4px, transparent 1.7px);
   background-size: 22px 22px;
   -webkit-mask-image: radial-gradient(circle at 100% 0%, #000, transparent 72%);
   mask-image: radial-gradient(circle at 100% 0%, #000, transparent 72%);
 }
 .tc-page .tc-case-rail { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 28px 0 0; padding: 4px 0 18px; scrollbar-width: none; }
 .tc-page .tc-case-rail::-webkit-scrollbar { display: none; }
-.tc-page .tc-case { flex: 0 0 84%; scroll-snap-align: center; background: #fff; color: var(--navy); border-radius: var(--r); padding: 24px 22px 20px; display: flex; flex-direction: column; }
+.tc-page .tc-case { flex: 0 0 84%; scroll-snap-align: center; background: #fff; color: var(--navy); border: 1px solid var(--line); border-radius: var(--r); padding: 24px 22px 20px; display: flex; flex-direction: column; }
 .tc-page .tc-case-top { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin-bottom: 22px; }
 .tc-page .tc-case-logo { display: flex; align-items: center; height: 40px; min-width: 0; }
 .tc-page .tc-case-logo-img { width: auto; height: auto; max-width: 150px; max-height: 36px; object-fit: contain; }
@@ -58,11 +58,11 @@
 .tc-page .tc-case-stage { display: inline-block; padding: 5px 12px; border-radius: 999px; border: 1.5px solid var(--navy); color: var(--navy); font-weight: 700; font-size: .8rem; line-height: 1.2; }
 .tc-page .tc-case-per { margin-top: auto; align-self: flex-end; padding-top: 16px; font-family: var(--tc-dmmono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .68rem; color: var(--ink-mute); }
 .tc-page .tc-case-dots { display: flex; gap: 8px; justify-content: center; margin-top: 4px; }
-.tc-page .tc-case-dot { width: 8px; height: 8px; border-radius: 2px; background: #3a4c7d; border: 0; padding: 0; transition: .2s; }
-.tc-page .tc-case-dot[aria-current="true"] { background: #fff; width: 22px; }
-.tc-page .tc-case-note { margin-top: 18px; font-size: .8rem; color: var(--on-navy-mute); line-height: 1.6; text-align: center; max-width: 52em; margin-inline: auto; }
+.tc-page .tc-case-dot { width: 8px; height: 8px; border-radius: 2px; background: #c3d2e8; border: 0; padding: 0; transition: .2s; }
+.tc-page .tc-case-dot[aria-current="true"] { background: var(--navy); width: 22px; }
+.tc-page .tc-case-note { margin-top: 18px; font-size: .8rem; color: var(--ink-mute); line-height: 1.6; text-align: center; max-width: 52em; margin-inline: auto; }
 .tc-page .tc-case-note a {
-  display: inline-block; color: var(--ice); font-weight: 600; text-decoration: none; padding-bottom: 2px;
+  display: inline-block; color: var(--blue-ink); font-weight: 600; text-decoration: none; padding-bottom: 2px;
   /* drawn underline, as the other links on the page: rests at 45%, draws left to right on hover */
   background-image: linear-gradient(currentColor, currentColor),
                     linear-gradient(color-mix(in oklab, currentColor 45%, transparent), color-mix(in oklab, currentColor 45%, transparent));
@@ -70,7 +70,7 @@
 }
 .tc-page .tc-case-note a:is(:hover, :focus-visible) { background-size: 100% 1px, 100% 1px; background-position: left 0 bottom 0, 0 100%; }
 .tc-page .tc-case-cta { display: flex; justify-content: center; margin-top: 30px; }
-.tc-page .tc-cases :focus-visible { outline-color: var(--ice); }
+.tc-page .tc-cases :focus-visible { outline-color: var(--blue); }
 @media (min-width: 900px) {
   .tc-page .tc-case-rail { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; overflow: visible; padding: 4px 0 0; }
   .tc-page .tc-case { flex: none; }
