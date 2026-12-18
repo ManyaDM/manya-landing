@@ -59,23 +59,6 @@ function newId() {
   return h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20)
 }
 
-// One testimonial card. `dup` is the aria-hidden copy that closes the loop: no Tina bindings and no alt.
-function TestiCard({ t, tCopy, dup = false }) {
-  return (
-    <article className="tc-testi-card">
-      <span className="tc-testi-stars" aria-hidden="true">★★★★★</span>
-      <p className="tc-testi-text" data-tina-field={dup ? undefined : tf(tCopy, 'text')} dangerouslySetInnerHTML={{ __html: t.text }} />
-      <div className="tc-testi-author">
-        <span className="tc-testi-logo"><img src={t.logo} alt={dup ? '' : t.metric} loading="lazy" decoding="async" data-tina-field={dup ? undefined : tf(tCopy, 'logo')} /></span>
-        <span className="tc-testi-who">
-          <b data-tina-field={dup ? undefined : tf(tCopy, 'name')}>{t.name}</b>
-          <em data-tina-field={dup ? undefined : tf(tCopy, 'role')}>{t.role}</em>
-        </span>
-      </div>
-    </article>
-  )
-}
-
 // Index of the card closest to the centre of a carousel
 function centredCard(rail) {
   const center = rail.scrollLeft + rail.clientWidth / 2
@@ -247,12 +230,6 @@ export default function TrazabilidadComercial({ copy }) {
   const casesCopy = copy?.cases
   const casesSection = withDefaults(casesCopy, defaults.cases)
   const caseItems = (casesSection.items || defaults.cases.items).map((item, i) => withDefaults(item, defaults.cases.items[i] || {}))
-  const testimonialsCopy = copy?.testimonials
-  const testimonialsSection = withDefaults(testimonialsCopy, defaults.testimonials)
-  const testimonialItems = (testimonialsSection.items || defaults.testimonials.items).map((item, i) => withDefaults(item, defaults.testimonials.items[i] || {}))
-  const testiEntries = testimonialItems.map((t, i) => ({ t, i }))
-  const testiSplit = Math.ceil(testiEntries.length / 2)
-  const testiCols = [testiEntries.slice(0, testiSplit), testiEntries.slice(testiSplit)]
   const faqCopy = copy?.faq
   const faq = withDefaults(faqCopy, defaults.faq)
   const faqItems = (faq.items || defaults.faq.items).map((item, i) => withDefaults(item, defaults.faq.items[i] || {}))
@@ -308,28 +285,6 @@ export default function TrazabilidadComercial({ copy }) {
     }, { threshold: 0.18 })
     els.forEach((el) => io.observe(el))
     return () => io.disconnect()
-  }, [])
-
-  // Testimonial columns: duration comes from the real group height, so both rise at 22–30 px/s.
-  useEffect(() => {
-    if (typeof ResizeObserver === 'undefined') return undefined
-    const tracks = [...document.querySelectorAll('.tc-page .tc-testi-track')]
-    if (!tracks.length) return undefined
-    const setDuration = (track) => {
-      const group = track.querySelector('.tc-testi-group')
-      if (!group) return
-      const height = group.getBoundingClientRect().height
-      if (height <= 0) return
-      const speed = Number(track.dataset.speed) || 26
-      track.style.setProperty('--dur', `${Math.max(18, height / speed).toFixed(2)}s`)
-    }
-    const ro = new ResizeObserver(() => tracks.forEach(setDuration))
-    tracks.forEach((track) => {
-      setDuration(track)
-      const group = track.querySelector('.tc-testi-group')
-      if (group) ro.observe(group)
-    })
-    return () => ro.disconnect()
   }, [])
 
   useEffect(() => {
@@ -594,42 +549,6 @@ export default function TrazabilidadComercial({ copy }) {
       </section>
 
       <ProcessStory copy={process} tina={processCopy} items={processItems} itemsCopy={processCopy?.items} />
-
-      <section className="tc-testimonials" id="testimonios">
-        <div className="v4-wrap">
-          <div className="tc-testi-layout">
-            <div className="tc-head tc-testi-head">
-              <span className="kick" data-tina-field={tf(testimonialsCopy, 'kicker')}>{testimonialsSection.kicker}</span>
-              <h2 className="tc-h2" data-tina-field={tf(testimonialsCopy, 'titleLead')}>{testimonialsSection.titleLead} <span className="mark" data-tina-field={tf(testimonialsCopy, 'titleAccent')}>{testimonialsSection.titleAccent}</span></h2>
-              <p className="tc-lead" data-tina-field={tf(testimonialsCopy, 'lead')}>{testimonialsSection.lead}</p>
-            </div>
-            <div className="tc-testi-cols">
-              {testiCols.map((col, ci) => (
-                <div className="tc-testi-col" key={ci}>
-                  <div className="tc-testi-track" data-speed={ci === 0 ? 28 : 24} style={{ '--shift': ci === 0 ? 0 : -0.24 }}>
-                    <div className="tc-testi-group">
-                      {col.map(({ t, i }) => <TestiCard key={`${ci}-${i}`} t={t} tCopy={testimonialsCopy?.items?.[i]} />)}
-                    </div>
-                    <div className="tc-testi-group" aria-hidden="true">
-                      {col.map(({ t, i }) => <TestiCard key={`d-${ci}-${i}`} t={t} tCopy={testimonialsCopy?.items?.[i]} dup />)}
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-            <div className="tc-testi-col tc-testi-mobile">
-              <div className="tc-testi-track" data-speed="26">
-                <div className="tc-testi-group">
-                  {testiEntries.map(({ t, i }) => <TestiCard key={`m-${i}`} t={t} tCopy={testimonialsCopy?.items?.[i]} />)}
-                </div>
-                <div className="tc-testi-group" aria-hidden="true">
-                  {testiEntries.map(({ t, i }) => <TestiCard key={`md-${i}`} t={t} tCopy={testimonialsCopy?.items?.[i]} dup />)}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
 
       <section className="tc-cases" id="casos">
         <svg width="0" height="0" aria-hidden="true" style={{ position: 'absolute' }}>

@@ -14,6 +14,9 @@ import './report-story.css'
 const clamp01 = (v) => Math.min(1, Math.max(0, v))
 const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
 const PIN_QUERY = '(prefers-reduced-motion: no-preference) and (min-height: 560px) and (scripting: enabled)'
+// Phones: fewer rows, so the pinned report leaves room for the browser bars
+const COMPACT_QUERY = '(max-width: 560px)'
+const COMPACT_ROWS = 5
 
 const THRESH1 = 0.32 // «Manya conecta»: the first row gets its campaign
 const FILL_END = 0.64 // the last row gets its campaign
@@ -67,8 +70,7 @@ const WEB_ICON = (
   </svg>
 )
 
-function Report({ copy, tina, state, filled, count, logos }) {
-  const rows = copy.rows || []
+function Report({ copy, tina, rows, state, filled, count, logos }) {
   const cols = copy.cols || []
   const tools = copy.tools || []
   const groups = groupByCampaign(rows)
@@ -216,21 +218,25 @@ export default function ReportStory({ copy, tina, states }) {
   const [filled, setFilled] = useState(0)
   const [done, setDone] = useState(false)
   const [count, setCount] = useState(1)
+  const [compact, setCompact] = useState(false)
   const activeRef = useRef(0)
   const filledRef = useRef(0)
   const doneRef = useRef(false)
   const armedRef = useRef(false)
   const last = Math.max(0, states.length - 1)
-  const rows = copy.rows || []
+  const allRows = copy.rows || []
+  const rows = compact ? allRows.slice(0, COMPACT_ROWS) : allRows
   const tools = copy.tools || []
   const logos = { meta: tools[2]?.src || '/trazabilidad-comercial/meta.svg', google: '/trazabilidad-comercial/google-ads.svg' }
 
   useIsoLayoutEffect(() => {
     const mq = window.matchMedia(PIN_QUERY)
-    const pick = () => setMode(mq.matches ? 'pin' : 'stack')
+    const small = window.matchMedia(COMPACT_QUERY)
+    const pick = () => { setMode(mq.matches ? 'pin' : 'stack'); setCompact(small.matches) }
     pick()
     mq.addEventListener('change', pick)
-    return () => mq.removeEventListener('change', pick)
+    small.addEventListener('change', pick)
+    return () => { mq.removeEventListener('change', pick); small.removeEventListener('change', pick) }
   }, [])
 
   // Reload below a settled section: restore it completed instead of replaying on the way back up
@@ -478,12 +484,12 @@ export default function ReportStory({ copy, tina, states }) {
                   ))}
                 </div>
               </div>
-              <Report copy={copy} tina={tina} state={active} filled={filled} count={count} logos={logos} />
+              <Report copy={copy} tina={tina} rows={rows} state={active} filled={filled} count={count} logos={logos} />
             </div>
 
             {/* Stacked / static layout: the finished report and the three texts */}
             <div className="rpt-stack">
-              <Report copy={copy} tina={tina} state={2} filled={rows.length} count={1} logos={logos} />
+              <Report copy={copy} tina={tina} rows={rows} state={2} filled={rows.length} count={1} logos={logos} />
               <ol className="rpt-stack-states">
                 {states.map((state, i) => (
                   <li key={i}>

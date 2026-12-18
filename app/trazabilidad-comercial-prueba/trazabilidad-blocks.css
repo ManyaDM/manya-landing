@@ -35,15 +35,20 @@
 }
 
 @media (max-width: 999px) {
-  /* phones/tablets: the form comes right after the hero copy, the trust block after the form */
+  /* phones/tablets: the trust block (clients) sits under the CTA, above the form, as in Desarrollo Web */
   .tc-page .tc-hero .v4-wrap { row-gap: 0; }
   .tc-page .tc-hero .hero-copy { display: contents; }
   .tc-page .tc-hero .tc-form-card { margin-top: 32px; }
-  .tc-page .tc-trust { order: 1; margin-top: 36px; max-width: none; }
+  .tc-page .tc-trust { margin-top: 28px; max-width: none; }
 }
 
 /* ---------- symptoms (white: the first break after the dark hero and report story) ---------- */
-.tc-page .tc-symptoms { background: #fff; color: var(--navy); padding: clamp(56px, 7vw, 104px) 0; }
+.tc-page .tc-symptoms { position: relative; isolation: isolate; overflow: clip; background: #fff; color: var(--navy); padding: clamp(56px, 7vw, 104px) 0; }
+/* the pink glow from the report's bottom-right corner continues here, so the two sections read as one */
+.tc-page .tc-symptoms::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(circle 520px at 100% 0%, rgba(255, 0, 110, .11), transparent 70%);
+}
 .tc-page .tc-symptoms-inner { display: grid; gap: clamp(26px, 4vw, 40px); }
 .tc-page .tc-symptoms .tc-head { margin-bottom: 0; }
 .tc-page .tc-symptom-list { display: grid; gap: 10px; }

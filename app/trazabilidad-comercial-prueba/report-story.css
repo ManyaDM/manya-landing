@@ -8,13 +8,14 @@
   padding-block: clamp(56px, 7vw, 96px);
   background: #fff; color: var(--navy);
 }
-/* a very soft blue wash behind the report, and a pink glow in the top-left and bottom-right corners */
+/* a very soft blue wash behind the report, a blue glow top-left and a pink one bottom-right that
+   carries on into the top of the next section (.tc-symptoms) */
 .tc-page .tc-report .rpt-pin { isolation: isolate; }
 .tc-page .tc-report .rpt-pin::before {
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background:
     radial-gradient(ellipse 62% 52% at 58% 62%, rgba(35, 150, 254, .11), rgba(35, 150, 254, .04) 55%, transparent 78%),
-    radial-gradient(circle 520px at 0% 0%, rgba(255, 0, 110, .11), transparent 70%),
+    radial-gradient(circle 520px at 0% 0%, rgba(35, 150, 254, .13), transparent 70%),
     radial-gradient(circle 520px at 100% 100%, rgba(255, 0, 110, .11), transparent 70%);
 }
 .tc-page .tc-report .rpt-head { max-width: 820px; margin-bottom: clamp(22px, 3vw, 34px); }
